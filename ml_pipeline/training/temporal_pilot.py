@@ -40,14 +40,22 @@ def build_model(frames=8, classes=2, weights_path=None):
             self.encoder.eval()  # frozen features and batchnorm statistics
             return self
 
-        def forward(self, x):
+        def encode(self, x):
             if x.ndim != 5 or x.shape[1] != self.frames:
                 raise ValueError('Expected tensor [batch, frames, channels, height, width]')
             b, t, c, h, w = x.shape
             with torch.no_grad():
                 z = self.pool(self.encoder(x.reshape(b*t, c, h, w))).flatten(1)
-            sequence, _ = self.gru(z.reshape(b, t, -1))
+            return z.reshape(b, t, 576)
+
+        def classify_features(self, z):
+            if z.ndim != 3 or z.shape[1:] != (self.frames, 576):
+                raise ValueError('Expected tensor [batch, frames, 576]')
+            sequence, _ = self.gru(z)
             return self.head(sequence[:, -1])
+
+        def forward(self, x):
+            return self.classify_features(self.encode(x))
 
     return TemporalClassifier().train()
 
@@ -115,8 +123,9 @@ def sha256(path):
 
 def real_pilot(args):
     import torch
-    if args.epochs > 2 or args.samples_per_class > 16 or args.epochs < 1 or args.samples_per_class < 1:
-        raise ValueError('Pi pilot bounded to 1–2 epochs and 1–16 clips per class per split')
+    limit = 8 if args.feature_cache is not None else 2
+    if not 1 <= args.epochs <= limit or not 1 <= args.samples_per_class <= 16:
+        raise ValueError(f'Pi pilot bounded to 1–{limit} epochs and 1–16 clips per class per split')
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
     root = args.root.resolve()
@@ -138,16 +147,24 @@ def real_pilot(args):
     train, val = sample('train'), sample('val')
     model = build_model(frames=args.frames, weights_path=args.weights)
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=.001)
+    if args.feature_cache is not None:
+        from .temporal_features import load_cached_feature
+        cached = {row['path']: load_cached_feature(args.feature_cache, row,
+                    args.weights_sha256, args.frames, args.size)
+                  for row in train + val}
+    else:
+        cached = {}
     def run(split, training):
         model.train(training)
         loss_sum, good = 0., 0
         matrix = [[0 for _ in labels] for _ in labels]
         for row in split:
-            x = load_clip(local_file(root,row['path']),args.frames,args.size).unsqueeze(0)
+            z = cached.get(row['path'])
+            x = None if z is not None else load_clip(local_file(root,row['path']),args.frames,args.size).unsqueeze(0)
             target = labels.index(row['label'])
             y = torch.tensor([target])
             with torch.set_grad_enabled(training):
-                pred = model(x)
+                pred = model.classify_features(z.unsqueeze(0)) if z is not None else model(x)
                 loss = torch.nn.functional.cross_entropy(pred,y)
                 if training:
                     optimizer.zero_grad(set_to_none=True)
@@ -161,7 +178,7 @@ def real_pilot(args):
     history = []
     for epoch in range(args.epochs):
         history.append({'epoch':epoch+1,'train':run(train,True),'val':run(val,False)})
-    report = {'status':'bounded_experimental_pilot','task':args.task,'label_order':labels,'dataset_audit':dataset_report,'history':history,'pretrained_sha256':args.weights_sha256,'index_sha256':sha256(args.index),'deployment':'not_deployed','note':'Small pilot is not a field-accuracy estimate; untouched test data reserved for later review.'}
+    report = {'status':'bounded_experimental_pilot','task':args.task,'label_order':labels,'dataset_audit':dataset_report,'history':history,'pretrained_sha256':args.weights_sha256,'index_sha256':sha256(args.index),'feature_cache_used':bool(cached),'deployment':'not_deployed','note':'Small pilot is not a field-accuracy estimate; untouched test data reserved for later review.'}
     # Do not store training artifacts in the deployed model directory.
     out = args.output.resolve()
     if out.exists():
@@ -183,6 +200,7 @@ def main():
     for field in ('root','index','weights','output'):
         pilot.add_argument('--'+field,type=Path,required=True)
     pilot.add_argument('--weights-sha256',required=True)
+    pilot.add_argument('--feature-cache',type=Path)
     pilot.add_argument('--epochs',type=int,default=1)
     pilot.add_argument('--samples-per-class',type=int,default=4)
     pilot.add_argument('--frames',type=int,choices=(4,8),default=4)

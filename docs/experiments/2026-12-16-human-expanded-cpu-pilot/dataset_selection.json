@@ -1,0 +1,224 @@
+{
+  "revision": "1f7747e104301ccaa82ef5a2f6804b51ced1c398",
+  "selection": "preserve all prior splits; add three paired acts per class from smaller-half source groups; seed 42",
+  "files": [
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/15.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c5e9d12d4bb33fa5623792113d46ccece3344a6",
+      "size": 8154828,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/3c5e9d12d4bb33fa5623792113d46ccece3344a6"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/15.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e434fdef614e56169eacf29c55c96cbd34c51eb",
+      "size": 6454332,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/5e434fdef614e56169eacf29c55c96cbd34c51eb"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/26.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b045de1840e39aaf0079ea47199aa24726b3523",
+      "size": 4122999,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/1b045de1840e39aaf0079ea47199aa24726b3523"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/26.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a453a2a5332c09567854ea82f9aa273eecf45565",
+      "size": 3491581,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/a453a2a5332c09567854ea82f9aa273eecf45565"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/45.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab64a509b54018beb4e12870f6d384d09ded1197",
+      "size": 2249351,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/ab64a509b54018beb4e12870f6d384d09ded1197"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/45.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e949e7ef338624aba9bf8659f49f280e7fc3bad",
+      "size": 1541524,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/5e949e7ef338624aba9bf8659f49f280e7fc3bad"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/99.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a5e73292b64c21b015b03b12b74cc02e324e3fd",
+      "size": 1746145,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/5a5e73292b64c21b015b03b12b74cc02e324e3fd"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/99.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a50b9303c499c8cbc81290d5d6cdb8a2fb237808",
+      "size": 1520642,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/a50b9303c499c8cbc81290d5d6cdb8a2fb237808"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/70.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "731d267264a4d176af9156c0d8d0df27c2d37fc0",
+      "size": 1674485,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/731d267264a4d176af9156c0d8d0df27c2d37fc0"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/70.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71416177957d462914a5229e9c2234c14b70b11c",
+      "size": 1647912,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/71416177957d462914a5229e9c2234c14b70b11c"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/93.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2aced30048fa3767554778969956550692b8a27",
+      "size": 1690082,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/e2aced30048fa3767554778969956550692b8a27"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/93.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fafcf6866588b983d798ca16684bd4b52633bc0",
+      "size": 1723654,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/2fafcf6866588b983d798ca16684bd4b52633bc0"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/49.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "980807051deb5494e7e0535c1cad1d0feb948a9c",
+      "size": 2983289,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/980807051deb5494e7e0535c1cad1d0feb948a9c"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/49.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4b92c78156569d26bfa90737c6bc532f0a30060",
+      "size": 2186404,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/a4b92c78156569d26bfa90737c6bc532f0a30060"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/25.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea671381fee26ee9dd28903b9e39682821355394",
+      "size": 1846702,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/ea671381fee26ee9dd28903b9e39682821355394"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/25.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40bf0cf0c69ba7fcd312cf1198f0900777484c44",
+      "size": 1635682,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/40bf0cf0c69ba7fcd312cf1198f0900777484c44"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam1/19.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "475a6af20d96498d71045f2d7089b53a3ba26f80",
+      "size": 1149746,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/475a6af20d96498d71045f2d7089b53a3ba26f80"
+    },
+    {
+      "path": "violence-detection-dataset/non-violent/cam2/19.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87cedba364f2e78d52055ac3ad37159df9694c02",
+      "size": 1139526,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/87cedba364f2e78d52055ac3ad37159df9694c02"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/114.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca4973dc78e2aa67855590f6b20c4beb8c67a2bf",
+      "size": 2735896,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/ca4973dc78e2aa67855590f6b20c4beb8c67a2bf"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/114.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bfd5b8b4754a5b5119c1d7339af41d4e0d11205",
+      "size": 3179801,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/8bfd5b8b4754a5b5119c1d7339af41d4e0d11205"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/39.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36fc0f8705b142e97429883460cc0e5621260791",
+      "size": 2284903,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/36fc0f8705b142e97429883460cc0e5621260791"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/39.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ceb6be0e7bfec843f0d833e1454d72ec0eb3ebbe",
+      "size": 2031135,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/ceb6be0e7bfec843f0d833e1454d72ec0eb3ebbe"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam1/17.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec9789300e7d68f90a46187e9f2048d6c8727162",
+      "size": 2191565,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/ec9789300e7d68f90a46187e9f2048d6c8727162"
+    },
+    {
+      "path": "violence-detection-dataset/violent/cam2/17.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd385567c50ef43d7da2b06e11a098831fa9f3b4",
+      "size": 2057080,
+      "url": "https://api.github.com/repos/airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos/git/blobs/cd385567c50ef43d7da2b06e11a098831fa9f3b4"
+    }
+  ],
+  "splits": {
+    "violence-detection-dataset/non-violent/cam1/15.mp4": "test",
+    "violence-detection-dataset/non-violent/cam2/15.mp4": "test",
+    "violence-detection-dataset/non-violent/cam1/26.mp4": "val",
+    "violence-detection-dataset/non-violent/cam2/26.mp4": "val",
+    "violence-detection-dataset/non-violent/cam1/45.mp4": "train",
+    "violence-detection-dataset/non-violent/cam2/45.mp4": "train",
+    "violence-detection-dataset/violent/cam1/99.mp4": "val",
+    "violence-detection-dataset/violent/cam2/99.mp4": "val",
+    "violence-detection-dataset/violent/cam1/70.mp4": "train",
+    "violence-detection-dataset/violent/cam2/70.mp4": "train",
+    "violence-detection-dataset/violent/cam1/93.mp4": "test",
+    "violence-detection-dataset/violent/cam2/93.mp4": "test",
+    "violence-detection-dataset/non-violent/cam1/49.mp4": "val",
+    "violence-detection-dataset/non-violent/cam2/49.mp4": "val",
+    "violence-detection-dataset/non-violent/cam1/25.mp4": "train",
+    "violence-detection-dataset/non-violent/cam2/25.mp4": "train",
+    "violence-detection-dataset/non-violent/cam1/19.mp4": "train",
+    "violence-detection-dataset/non-violent/cam2/19.mp4": "train",
+    "violence-detection-dataset/violent/cam1/114.mp4": "val",
+    "violence-detection-dataset/violent/cam2/114.mp4": "val",
+    "violence-detection-dataset/violent/cam1/39.mp4": "train",
+    "violence-detection-dataset/violent/cam2/39.mp4": "train",
+    "violence-detection-dataset/violent/cam1/17.mp4": "train",
+    "violence-detection-dataset/violent/cam2/17.mp4": "train"
+  }
+}

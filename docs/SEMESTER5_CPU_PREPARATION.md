@@ -55,3 +55,11 @@ Live Pi results: five dataset-audit tests passed; two synthetic optimizer steps 
 
 ## Current-card exception (2026-12-16)
 The owner subsequently approved using the running SD card for a **small subset only**, because the dedicated card was not detected. Keep at least 4 GiB free; do not download the full dataset. A 12-clip CPU mechanics pilot completed; see [the experiment report](experiments/2026-12-16-human-cpu-pilot/README.md). Previous dedicated-card instructions remain applicable to full acquisition. No experimental model is deployed.
+
+## Expanded temporal experiment (2026-12-16)
+The second bounded experiment doubled the audited dataset to 24 clips and
+introduced versioned cached frozen-encoder embeddings, preserving the
+previous test split. Training mechanics and multi-epoch CPU execution
+passed; validation 6/8 correct, but 2/4 ordinary clips were false positives.
+See [expanded experiment details](experiments/2026-12-16-human-expanded-cpu-pilot/README.md).
+This remains a research model, not a production threat classifier.
