@@ -16,6 +16,10 @@ REPO = 'airtlab/A-Dataset-for-Automatic-Violence-Detection-in-Videos'
 REVISION = '1f7747e104301ccaa82ef5a2f6804b51ced1c398'
 PREFIX = 'violence-detection-dataset'
 RESERVE = 4 * 1024**3
+ENCODER_NAME = 'mobilenet_v3_small-047dcff4.pth'
+ENCODER_URL = 'https://download.pytorch.org/models/' + ENCODER_NAME
+ENCODER_SIZE = 10_306_551
+ENCODER_SHA256 = '047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f'
 
 
 def request(url):
@@ -78,42 +82,58 @@ def storage(root, uuid, required):
     return root
 
 
+def download_file(root, target, url, size, validate):
+    if not target.resolve().is_relative_to(root):
+        raise ValueError('Destination escapes storage root')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists() or target.is_symlink():
+        if not validate(target):
+            raise ValueError(f'Existing file failed verification: {target}')
+        return
+    if shutil.disk_usage(root).free < size + RESERVE:
+        raise ValueError('Free-space reserve reached')
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as f:
+            temp = Path(f.name)
+            with request(url) as response:
+                remaining = size
+                while remaining:
+                    chunk = response.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    remaining -= len(chunk)
+                if remaining or response.read(1):
+                    raise ValueError('Unexpected source length')
+        if not validate(temp):
+            raise ValueError(f'Upstream checksum verification failed: {target.name}')
+        if target.exists() or target.is_symlink():
+            raise ValueError('Destination appeared during download')
+        temp.rename(target)
+        print('Verified', target.relative_to(root), flush=True)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
 def acquire(root, items):
     for item in items:
         target = root / 'raw' / 'airtlab' / item['path']
-        if not target.resolve().is_relative_to(root):
-            raise ValueError('Destination escapes storage root')
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() or target.is_symlink():
-            if not verify(target, item):
-                raise ValueError(f'Existing file failed verification: {target}')
-            continue
-        if shutil.disk_usage(root).free < item['size'] + RESERVE:
-            raise ValueError('Free-space reserve reached')
-        temp = None
-        try:
-            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as f:
-                temp = Path(f.name)
-                url = f'https://raw.githubusercontent.com/{REPO}/{REVISION}/{item["path"]}'
-                with request(url) as response:
-                    remaining = item['size']
-                    while remaining:
-                        chunk = response.read(min(1024 * 1024, remaining))
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                        remaining -= len(chunk)
-                    if remaining or response.read(1):
-                        raise ValueError('Unexpected source length')
-            if not verify(temp, item):
-                raise ValueError(f'Upstream blob verification failed: {item["path"]}')
-            if target.exists() or target.is_symlink():
-                raise ValueError('Destination appeared during download')
-            temp.rename(target)
-            print('Verified', item['path'], flush=True)
-        finally:
-            if temp is not None:
-                temp.unlink(missing_ok=True)
+        url = f'https://raw.githubusercontent.com/{REPO}/{REVISION}/{item["path"]}'
+        download_file(root, target, url, item['size'], lambda p: verify(p, item))
+
+
+def verify_encoder(path):
+    if not path.is_file() or path.is_symlink() or path.stat().st_size != ENCODER_SIZE:
+        return False
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest() == ENCODER_SHA256
+
+
+def acquire_encoder(root):
+    download_file(root, root / 'weights' / ENCODER_NAME, ENCODER_URL,
+                  ENCODER_SIZE, verify_encoder)
 
 
 def main():
@@ -133,18 +153,19 @@ def main():
     items = select(tree['tree'], None if a.all else a.pairs_per_class)
     total = sum(x['size'] for x in items)
     print(json.dumps({'revision': REVISION, 'clips': len(items), 'bytes': total,
-                      'mode': 'download' if a.download else 'plan'}, indent=2), flush=True)
+                      'encoder_bytes': ENCODER_SIZE, 'mode': 'download' if a.download else 'plan'}, indent=2), flush=True)
     if not a.download:
         return
     if not a.accept_research_terms:
         p.error('Review upstream research/education terms before acquisition')
-    root = storage(a.root, a.filesystem_uuid, total)
+    root = storage(a.root, a.filesystem_uuid, total + ENCODER_SIZE)
     for folder in ('raw','processed','annotations','manifests','weights','training-runs'):
         (root / folder).mkdir(parents=True, exist_ok=True)
     acquire(root, items)
+    acquire_encoder(root)
     receipt = root / 'manifests' / f'airtlab-{len(items)}-clips.json'
     if not receipt.exists():
-        receipt.write_text(json.dumps({'revision': REVISION, 'files': items}, indent=2)+'\n')
+        receipt.write_text(json.dumps({'revision': REVISION, 'files': items, 'encoder': {'name': ENCODER_NAME, 'sha256': ENCODER_SHA256, 'url': ENCODER_URL}}, indent=2)+'\n')
     print('All selected media verified; receipt:', receipt)
 
 

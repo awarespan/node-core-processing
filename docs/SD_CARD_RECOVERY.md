@@ -80,7 +80,7 @@ The default pilot is 32 clips (8 paired acts per class, 94,943,476 bytes).
 Add --all for 350 clips (1,100,846,444 bytes). Re-run the same command to
 continue: each existing blob is verified and skipped. Bad existing files
 are reported, not overwritten. A 4 GiB free-space reserve is enforced.
-Do not run full acquisition or training on the current card.
+The same download command obtains the official 10.3 MB pretrained encoder and verifies its complete SHA-256. Do not run acquisition or training on the current card.
 
 ## 4. Prepare and audit the data
 
@@ -102,10 +102,7 @@ full set later, build a new index, never silently overwrite the pilot.
 
 ## 5. CPU pilot (no GPU)
 
-Obtain the ImageNet MobileNetV3-Small weights from torchvision's official
-source, https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth .
-Save to the dedicated weights directory. Check the SHA-256 begins with
-047dcff4 (published filename hash prefix) and record the full checksum.
+The acquisition command downloads ImageNet MobileNetV3-Small from torchvision's official source, https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth, into the dedicated weights directory. The complete SHA-256 was independently verified against the streamed official file on the Pi without retaining a local copy.
 Only after the dataset is reviewed and approved for this academic pilot,
 run a single bounded experiment with the production runtime not under
 load. Check available RAM and temperatures before starting.
@@ -113,7 +110,7 @@ load. Check available RAM and temperatures before starting.
 ```sh
 WEIGHTS="$DATA/weights/mobilenet_v3_small-047dcff4.pth"
 SHA="$(sha256sum "$WEIGHTS" | cut -d' ' -f1)"
-case "$SHA" in 047dcff4*) ;; *) echo 'Wrong weights checksum'; exit 1;; esac
+test "$SHA" = 047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f || exit 1
 AWARESPAN_CPU_PILOT_APPROVED=true OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   MKL_NUM_THREADS=1 nice -n 15 "$PY" -m ml_pipeline.training.temporal_pilot pilot \
   --task human --root "$RAW" --index "$INDEX" --weights "$WEIGHTS" \

@@ -56,3 +56,18 @@ class AcquisitionTests(unittest.TestCase):
         with patch.object(a.subprocess,'check_output',return_value='actual\n'):
             with self.assertRaises(ValueError):
                 a.storage(tmp_path/'data','wrong',0)
+
+    def test_encoder_download_checks_full_sha256(self):
+        data = b'pretrained-encoder-test'
+        sha = hashlib.sha256(data).hexdigest()
+        with patch.object(a, 'ENCODER_SIZE', len(data)), patch.object(
+                a, 'ENCODER_SHA256', sha), patch.object(a, 'RESERVE', 0), patch.object(
+                a, 'request', return_value=io.BytesIO(data)) as fetch:
+            a.acquire_encoder(self.root)
+            a.acquire_encoder(self.root)
+            self.assertEqual(fetch.call_count, 1)
+            weight = self.root / 'weights' / a.ENCODER_NAME
+            self.assertTrue(a.verify_encoder(weight))
+            weight.write_bytes(b'x' * len(data))
+            with self.assertRaises(ValueError):
+                a.acquire_encoder(self.root)
