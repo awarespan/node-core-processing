@@ -63,3 +63,10 @@ previous test split. Training mechanics and multi-epoch CPU execution
 passed; validation 6/8 correct, but 2/4 ordinary clips were false positives.
 See [expanded experiment details](experiments/2026-12-16-human-expanded-cpu-pilot/README.md).
 This remains a research model, not a production threat classifier.
+
+## Temporal fine-tuning (2026-12-16)
+A six-epoch, cached-feature refinement selected epoch 3, with ordinary
+false positives 2 -> 1 but action false negatives 0 -> 1; validation
+accuracy stayed 6/8. Both candidate and initial model are retained
+locally. See [fine-tuning report](experiments/2026-12-16-human-temporal-finetune/README.md).
+Do not deploy; collect better evaluation data before further tuning.

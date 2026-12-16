@@ -1,0 +1,630 @@
+{
+  "status": "experimental_head_finetune",
+  "task": "human",
+  "dataset_audit": {
+    "task": "human",
+    "clip_count": 24,
+    "source_groups": 12,
+    "split_counts": {
+      "train": {
+        "ordinary_activity": 6,
+        "violent_action": 6
+      },
+      "val": {
+        "ordinary_activity": 4,
+        "violent_action": 4
+      },
+      "test": {
+        "ordinary_activity": 2,
+        "violent_action": 2
+      }
+    },
+    "video_metadata_checked": false,
+    "video_duration_seconds": null,
+    "training_authorized": false,
+    "note": "Metadata checks do not establish label correctness, consent, subject independence or model readiness."
+  },
+  "baseline": {
+    "clip": {
+      "n": 8,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.75,
+      "ordinary_specificity": 0.5,
+      "action_recall": 1.0,
+      "action_precision": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          2,
+          2
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "loss": 0.4875948429107666
+    },
+    "group": {
+      "n": 4,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "ordinary_specificity": 1.0,
+      "action_recall": 1.0,
+      "action_precision": 1.0,
+      "confusion_matrix": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "loss": 0.4384220242500305
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.13951930403709412
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.13401702046394348
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "ordinary_specificity": 0.5,
+          "action_recall": 1.0,
+          "action_precision": 0.6666666666666666,
+          "confusion_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "loss": 0.4635877311229706
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.4058513641357422
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.15077923238277435
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.14145655930042267
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "ordinary_specificity": 0.75,
+          "action_recall": 0.75,
+          "action_precision": 0.75,
+          "confusion_matrix": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "loss": 0.42294812202453613
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.36035606265068054
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.13123677670955658
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.12367237359285355
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "ordinary_specificity": 0.75,
+          "action_recall": 0.75,
+          "action_precision": 0.75,
+          "confusion_matrix": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "loss": 0.41273558139801025
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.3449874222278595
+        }
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.11055047065019608
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.10479992628097534
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.625,
+          "ordinary_specificity": 0.5,
+          "action_recall": 0.75,
+          "action_precision": 0.6,
+          "confusion_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "loss": 0.406666100025177
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.33262091875076294
+        }
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.0905039981007576
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.08672681450843811
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "ordinary_specificity": 0.5,
+          "action_recall": 1.0,
+          "action_precision": 0.6666666666666666,
+          "confusion_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "loss": 0.41220778226852417
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.3350899815559387
+        }
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "clip": {
+          "n": 12,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "loss": 0.07778988033533096
+        },
+        "group": {
+          "n": 6,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "loss": 0.0748467668890953
+        }
+      },
+      "val": {
+        "clip": {
+          "n": 8,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "ordinary_specificity": 0.5,
+          "action_recall": 1.0,
+          "action_precision": 0.6666666666666666,
+          "confusion_matrix": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "loss": 0.4272397756576538
+        },
+        "group": {
+          "n": 4,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "ordinary_specificity": 1.0,
+          "action_recall": 1.0,
+          "action_precision": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "loss": 0.34953466057777405
+        }
+      }
+    }
+  ],
+  "selected_epoch": 3,
+  "selected_validation": {
+    "clip": {
+      "n": 8,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.75,
+      "ordinary_specificity": 0.75,
+      "action_recall": 0.75,
+      "action_precision": 0.75,
+      "confusion_matrix": [
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "loss": 0.41273558139801025
+    },
+    "group": {
+      "n": 4,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "ordinary_specificity": 1.0,
+      "action_recall": 1.0,
+      "action_precision": 1.0,
+      "confusion_matrix": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "loss": 0.3449874222278595
+    }
+  },
+  "selection_rule": "balanced accuracy, then ordinary specificity, then cross-entropy",
+  "config": {
+    "epochs": 6,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.02,
+    "feature_dropout": 0.15,
+    "label_smoothing": 0.05,
+    "class_weights": [
+      1.5,
+      1.0
+    ],
+    "batch_size": 4,
+    "seed": 42
+  },
+  "initial_checkpoint_sha256": "15ff2def39522c1edb63df718d43a29d4ac664d3bc46231a2476d8d2b9e48396",
+  "encoder_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "index_sha256": "ca88db0be25a4a629203f531a3c3610c20c84fef6506ae00fecd24a4a7bd1b57",
+  "candidate_sha256": "1ccc05dbec85c7e2330a5f93ff35bfe20fb64bc2c8b32448a71177df81435535",
+  "encoder_unchanged": true,
+  "test_evaluated": false,
+  "deployment": "not_deployed",
+  "note": "Tiny known validation set used for candidate selection; not independent field accuracy."
+}
