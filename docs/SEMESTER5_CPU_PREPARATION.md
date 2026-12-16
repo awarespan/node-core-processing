@@ -52,3 +52,6 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m ml_pipeline.training.temporal
 ```
 
 Live Pi results: five dataset-audit tests passed; two synthetic optimizer steps succeeded; cross-entropy losses 0.693803 and 0.693372; output shape 2×2. The production service remained active and no swap was used. This is a training-mechanics check, not a measure of accuracy. No model was deployed and no Oracle resources were provisioned. The external SSD was not enumerated by Linux, so real datasets are still blocked pending the SSD connection. Do not write dataset payloads to the current unrelated SD card. A dedicated newly imaged AWARESPAN SD card is now an approved alternative; see [SD card recovery](SD_CARD_RECOVERY.md).
+
+## Current-card exception (2026-12-16)
+The owner subsequently approved using the running SD card for a **small subset only**, because the dedicated card was not detected. Keep at least 4 GiB free; do not download the full dataset. A 12-clip CPU mechanics pilot completed; see [the experiment report](experiments/2026-12-16-human-cpu-pilot/README.md). Previous dedicated-card instructions remain applicable to full acquisition. No experimental model is deployed.

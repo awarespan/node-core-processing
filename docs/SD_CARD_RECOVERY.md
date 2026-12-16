@@ -122,3 +122,6 @@ The candidate remains review-only. Do not promote it into the runtime,
 or trigger autonomous deterrence, based on this pilot. Canine behaviour
 datasets still require suitable rights and reviewed labels. No Oracle GPU
 resources until CPU results and the readiness gate are reviewed.
+
+## Current-card exception (2026-12-16)
+The owner subsequently approved using the running SD card for a **small subset only**, because the dedicated card was not detected. Keep at least 4 GiB free; do not download the full dataset. A 12-clip CPU mechanics pilot completed; see [the experiment report](experiments/2026-12-16-human-cpu-pilot/README.md). Previous dedicated-card instructions remain applicable to full acquisition. No experimental model is deployed.
