@@ -1,0 +1,378 @@
+{
+  "status": "research_smoke_only",
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "source_manifest": {
+    "repository": "karolpiczak/ESC-50",
+    "revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+    "license": "ESC-50 dataset CC BY-NC 3.0; ESC-10 CC BY 3.0; consult included LICENSE for individual source credits",
+    "media": [
+      {
+        "category": "dog",
+        "fold": "1",
+        "source_file": "100032",
+        "filename": "1-100032-A-0.wav",
+        "git_blob": "827f934e88bf940925546573d1386028efe019fe",
+        "size": 441044,
+        "esc10": "True"
+      },
+      {
+        "category": "dog",
+        "fold": "2",
+        "source_file": "114280",
+        "filename": "2-114280-A-0.wav",
+        "git_blob": "640300ef66b9eaea9d048d9eb9d621d4d7cbe9b8",
+        "size": 441044,
+        "esc10": "True"
+      },
+      {
+        "category": "rain",
+        "fold": "1",
+        "source_file": "17367",
+        "filename": "1-17367-A-10.wav",
+        "git_blob": "600d0516d95f997df769d9f259faa59b69546938",
+        "size": 441044,
+        "esc10": "True"
+      },
+      {
+        "category": "rain",
+        "fold": "2",
+        "source_file": "101676",
+        "filename": "2-101676-A-10.wav",
+        "git_blob": "1d2d1633f00742f6230c6a8d5d51a482809e0de1",
+        "size": 441044,
+        "esc10": "True"
+      },
+      {
+        "category": "clapping",
+        "fold": "1",
+        "source_file": "104089",
+        "filename": "1-104089-A-22.wav",
+        "git_blob": "c20ab5012239c15c2cbbd71a2a5b2bb04a4cb522",
+        "size": 441044,
+        "esc10": "False"
+      },
+      {
+        "category": "clapping",
+        "fold": "2",
+        "source_file": "25292",
+        "filename": "2-25292-A-22.wav",
+        "git_blob": "1517583f488f9bd6965efde190e89a9d087be8cc",
+        "size": 441044,
+        "esc10": "False"
+      },
+      {
+        "category": "siren",
+        "fold": "1",
+        "source_file": "31482",
+        "filename": "1-31482-A-42.wav",
+        "git_blob": "624bffcb009d9b94ef6134aaa156161f439f5f07",
+        "size": 441044,
+        "esc10": "False"
+      },
+      {
+        "category": "siren",
+        "fold": "2",
+        "source_file": "43802",
+        "filename": "2-43802-A-42.wav",
+        "git_blob": "5773743d333a016eb28482bb79b3e9172985bb06",
+        "size": 441044,
+        "esc10": "False"
+      },
+      {
+        "category": "door_wood_knock",
+        "fold": "1",
+        "source_file": "101336",
+        "filename": "1-101336-A-30.wav",
+        "git_blob": "d9587f8b6be7acad322344f767974f8220c32b07",
+        "size": 441044,
+        "esc10": "False"
+      },
+      {
+        "category": "door_wood_knock",
+        "fold": "2",
+        "source_file": "114254",
+        "filename": "2-114254-A-30.wav",
+        "git_blob": "467cc33f9eb7612534a12b52b403892a138d073a",
+        "size": 441044,
+        "esc10": "False"
+      }
+    ],
+    "purpose": "research smoke test only; do not redistribute recordings"
+  },
+  "clips": 10,
+  "top5_matches": 9,
+  "median_window_ms": 4.30094850162277,
+  "results": [
+    {
+      "file": "1-100032-A-0.wav",
+      "expected_category": "dog",
+      "top5": [
+        {
+          "label": "Silence",
+          "score": 0.5434027910232544
+        },
+        {
+          "label": "Animal",
+          "score": 0.1927083283662796
+        },
+        {
+          "label": "Dog",
+          "score": 0.1853298544883728
+        },
+        {
+          "label": "Domestic animals, pets",
+          "score": 0.1801215261220932
+        },
+        {
+          "label": "Bark",
+          "score": 0.1484375
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "2-114280-A-0.wav",
+      "expected_category": "dog",
+      "top5": [
+        {
+          "label": "Animal",
+          "score": 0.9500868320465088
+        },
+        {
+          "label": "Domestic animals, pets",
+          "score": 0.9205729365348816
+        },
+        {
+          "label": "Dog",
+          "score": 0.9058159589767456
+        },
+        {
+          "label": "Bark",
+          "score": 0.7552083134651184
+        },
+        {
+          "label": "Bow-wow",
+          "score": 0.2417534738779068
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "1-17367-A-10.wav",
+      "expected_category": "rain",
+      "top5": [
+        {
+          "label": "Water",
+          "score": 0.796875
+        },
+        {
+          "label": "Rain",
+          "score": 0.7782118320465088
+        },
+        {
+          "label": "Rain on surface",
+          "score": 0.55078125
+        },
+        {
+          "label": "Raindrop",
+          "score": 0.41015625
+        },
+        {
+          "label": "Waterfall",
+          "score": 0.1215277761220932
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "2-101676-A-10.wav",
+      "expected_category": "rain",
+      "top5": [
+        {
+          "label": "Water",
+          "score": 0.5859375
+        },
+        {
+          "label": "Rain",
+          "score": 0.5134548544883728
+        },
+        {
+          "label": "Raindrop",
+          "score": 0.3268229067325592
+        },
+        {
+          "label": "Rain on surface",
+          "score": 0.31640625
+        },
+        {
+          "label": "Frying (food)",
+          "score": 0.2434895783662796
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "1-104089-A-22.wav",
+      "expected_category": "clapping",
+      "top5": [
+        {
+          "label": "Clapping",
+          "score": 0.5416666865348816
+        },
+        {
+          "label": "Hands",
+          "score": 0.44921875
+        },
+        {
+          "label": "Applause",
+          "score": 0.31640625
+        },
+        {
+          "label": "Speech",
+          "score": 0.0455729179084301
+        },
+        {
+          "label": "Narration, monologue",
+          "score": 0.0403645820915699
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "2-25292-A-22.wav",
+      "expected_category": "clapping",
+      "top5": [
+        {
+          "label": "Speech",
+          "score": 0.2248263955116272
+        },
+        {
+          "label": "Cheering",
+          "score": 0.21484375
+        },
+        {
+          "label": "Crowd",
+          "score": 0.1545138955116272
+        },
+        {
+          "label": "Applause",
+          "score": 0.0512152761220932
+        },
+        {
+          "label": "Inside, large room or hall",
+          "score": 0.03515625
+        }
+      ],
+      "top5_match": false
+    },
+    {
+      "file": "1-31482-A-42.wav",
+      "expected_category": "siren",
+      "top5": [
+        {
+          "label": "Opera",
+          "score": 0.2803819477558136
+        },
+        {
+          "label": "Classical music",
+          "score": 0.2139756977558136
+        },
+        {
+          "label": "Siren",
+          "score": 0.1566840261220932
+        },
+        {
+          "label": "Alarm",
+          "score": 0.1532118022441864
+        },
+        {
+          "label": "Police car (siren)",
+          "score": 0.0959201380610466
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "2-43802-A-42.wav",
+      "expected_category": "siren",
+      "top5": [
+        {
+          "label": "Fire engine, fire truck (siren)",
+          "score": 0.5494791865348816
+        },
+        {
+          "label": "Emergency vehicle",
+          "score": 0.4761284589767456
+        },
+        {
+          "label": "Vehicle",
+          "score": 0.4691840410232544
+        },
+        {
+          "label": "Siren",
+          "score": 0.4006076455116272
+        },
+        {
+          "label": "Alarm",
+          "score": 0.3650173544883728
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "1-101336-A-30.wav",
+      "expected_category": "door_wood_knock",
+      "top5": [
+        {
+          "label": "Knock",
+          "score": 0.3428819477558136
+        },
+        {
+          "label": "Door",
+          "score": 0.2630208432674408
+        },
+        {
+          "label": "Silence",
+          "score": 0.25
+        },
+        {
+          "label": "Tap",
+          "score": 0.0750868022441864
+        },
+        {
+          "label": "Whack, thwack",
+          "score": 0.0329861119389534
+        }
+      ],
+      "top5_match": true
+    },
+    {
+      "file": "2-114254-A-30.wav",
+      "expected_category": "door_wood_knock",
+      "top5": [
+        {
+          "label": "Silence",
+          "score": 0.5477430820465088
+        },
+        {
+          "label": "Knock",
+          "score": 0.1111111119389534
+        },
+        {
+          "label": "Door",
+          "score": 0.0941840261220932
+        },
+        {
+          "label": "Music",
+          "score": 0.0824652761220932
+        },
+        {
+          "label": "Wood block",
+          "score": 0.0494791679084301
+        }
+      ],
+      "top5_match": true
+    }
+  ],
+  "limitations": "Small curated sample; possible AudioSet pretraining overlap; not independently validated threat accuracy; no alerts or actuation."
+}

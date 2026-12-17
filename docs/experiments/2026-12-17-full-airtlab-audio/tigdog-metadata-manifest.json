@@ -1,0 +1,24 @@
+{
+  "source": "https://calvin-vision.net/datasets/tigdog/",
+  "license": "Non-commercial research only; underlying internet footage may be copyrighted",
+  "files": [
+    {
+      "name": "README.txt",
+      "url": "https://calvin-vision.net/bigstuff/tigdog/README.txt",
+      "bytes": 7221,
+      "sha256": "c3c937433b219336837c3eb85b885630f035031c583aba1382be77871665f73b"
+    },
+    {
+      "name": "behaviors.tar.gz",
+      "url": "https://calvin-vision.net/bigstuff/tigdog/behaviors.tar.gz",
+      "bytes": 111547,
+      "sha256": "9f8b886b21df284f9e79879a68c6772e0670ecf7660b25c57a842cf0940f5e25"
+    },
+    {
+      "name": "ranges.tar.gz",
+      "url": "https://calvin-vision.net/bigstuff/tigdog/ranges.tar.gz",
+      "bytes": 14919,
+      "sha256": "70067124965b9d07733c452d685db1aa3b53d07971afb46a2852fd25a2ebc9e8"
+    }
+  ]
+}
