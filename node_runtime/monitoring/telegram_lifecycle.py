@@ -150,7 +150,13 @@ class TelegramLifecycleNotifier:
             return
         detected = ", ".join(sorted({str(label).strip() for label in labels if str(label).strip()})) or "Presence detected"
         selected = getattr(result, "frequency_hz", None)
-        frequency = f"{float(selected):.0f} Hz (randomly selected)" if selected is not None else "not reported"
+        threat_level = getattr(result, "threat_level", None)
+        if selected is None:
+            frequency = "not reported"
+        elif threat_level:
+            frequency = f"{float(selected):.0f} Hz (selected for {str(threat_level).upper()} threat)"
+        else:
+            frequency = f"{float(selected):.0f} Hz (randomly selected)"
         emission = int(getattr(result, "emission_count", 0))
         duration = float(getattr(result, "duration_sec", 0.0))
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

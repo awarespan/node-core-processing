@@ -33,6 +33,7 @@ class DeterrenceResult:
     speaker_device: str
     frequency_hz: Optional[float] = None
     started_at_ms: int = 0
+    threat_level: Optional[str] = None
 
 
 def _resolve_writable_path(preferred: Path, fallback: Path) -> Path:
@@ -72,6 +73,15 @@ class DeterrenceController:
     ALERT_MAX_HZ = 1100.0
     MAX_DURATION_SEC = 1.5
     MAX_AMPLITUDE = 0.08
+
+    # Distinct, configurable-by-code alert pitches for the existing threat levels.
+    # These are alert tones only; they are not validated deterrent frequencies.
+    THREAT_FREQUENCIES_HZ = {
+        "LOW": 900.0,
+        "MEDIUM": 950.0,
+        "HIGH": 1000.0,
+        "CRITICAL": 1100.0,
+    }
 
     def __init__(
         self,
@@ -281,15 +291,19 @@ class DeterrenceController:
         self.muted = False
         log.info("Speaker deterrence unmuted by operator")
 
-    def _generate_warning_asset(self) -> bool:
-        """Create a short local WAV using a fresh random pitch on every call."""
+    def _generate_warning_asset(self, frequency_hz: Optional[float] = None) -> bool:
+        """Create a short WAV using a threat-selected pitch or a random fallback."""
         try:
             self.siren_file.parent.mkdir(parents=True, exist_ok=True)
             sample_rate = 22050
             frame_count = max(1, int(sample_rate * self.duration_sec))
-            span = int(round(self.frequency_max_hz - self.frequency_min_hz))
-            frequency_hz = self.frequency_min_hz + secrets.randbelow(span + 1)
-            self.last_frequency_hz = float(frequency_hz)
+            if frequency_hz is None:
+                span = int(round(self.frequency_max_hz - self.frequency_min_hz))
+                frequency_hz = self.frequency_min_hz + secrets.randbelow(span + 1)
+            frequency_hz = float(frequency_hz)
+            if not (self.frequency_min_hz <= frequency_hz <= self.frequency_max_hz):
+                raise ValueError("Selected threat tone is outside the configured frequency range")
+            self.last_frequency_hz = frequency_hz
             attack_frames = max(1, int(sample_rate * 0.04))
             release_frames = max(1, int(sample_rate * 0.08))
             with wave.open(str(self.siren_file), "wb") as wav_file:
@@ -309,7 +323,7 @@ class DeterrenceController:
             log.error("Could not prepare local speaker warning audio: %s", exc)
             return False
 
-    def trigger(self, labels: List[str]) -> DeterrenceResult:
+    def trigger(self, labels: List[str], threat_level: Optional[str] = None) -> DeterrenceResult:
         now = time.time()
         if not self.enabled:
             return self._result(False, "speaker_disabled")
@@ -321,7 +335,12 @@ class DeterrenceController:
         remaining = self.cooldown_sec - (now - self.last_trigger_time)
         if remaining > 0:
             return self._result(False, f"cooldown_{remaining:.1f}s")
-        if not self._generate_warning_asset():
+        # Select a deterministic tone for recognized threat levels. Unknown or
+        # omitted levels retain the legacy randomized warning behaviour.
+        selected_frequency = self.THREAT_FREQUENCIES_HZ.get(str(threat_level or "").upper())
+        if selected_frequency is not None:
+            selected_frequency = min(self.frequency_max_hz, max(self.frequency_min_hz, selected_frequency))
+        if not self._generate_warning_asset(selected_frequency):
             return self._result(False, "audio_asset_unavailable")
         backend = str(hardware.get("backend") or "alsa")
         commands: List[List[str]] = []
@@ -396,6 +415,7 @@ class DeterrenceController:
             speaker_device=self.speaker_device,
             frequency_hz=self.last_frequency_hz,
             started_at_ms=int(now * 1000),
+            threat_level=str(threat_level).upper() if threat_level else None,
         )
         self.last_result = result
         log.info("Pi speaker warning started for %s; emission=%d, selected_frequency=%.0fHz, duration=%.2fs",
@@ -417,9 +437,9 @@ class DeterrenceController:
         self.last_result = result
         return result
 
-    def trigger_siren(self, labels: List[str]) -> bool:
-        """Backward-compatible boolean API; True only if aplay was started."""
-        return self.trigger(labels).started
+    def trigger_siren(self, labels: List[str], threat_level: Optional[str] = None) -> bool:
+        """Backward-compatible boolean API; True only if playback was started."""
+        return self.trigger(labels, threat_level=threat_level).started
 
     def trigger_strobe(self, duration_sec: float = 5.0) -> None:
         log.info("Visual strobe requested for %.1fs (no strobe driver configured)", duration_sec)

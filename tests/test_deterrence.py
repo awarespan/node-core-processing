@@ -144,3 +144,31 @@ def test_telegram_reports_only_real_playback_and_exact_pitch(tmp_path, monkeypat
     assert len(sent) == 1
     for expected in ("dog", "Emission: #4", "987 Hz (randomly selected)", "Duration: 1.50s", "Playback: Started", "evt-4"):
         assert expected in sent[0]
+
+
+def test_threat_level_selects_deterministic_frequency(tmp_path, monkeypatch):
+    settings = _settings(tmp_path)
+    monkeypatch.setattr(siren_module, "get_settings", lambda: settings)
+    _mock_hardware(monkeypatch)
+
+    controller = siren_module.DeterrenceController(enabled=True)
+    result = controller.trigger(["knife"], threat_level="CRITICAL")
+
+    assert result.started is True
+    assert result.frequency_hz == 1100.0
+    assert result.frequency_min_hz == 900.0
+    assert result.frequency_max_hz == 1100.0
+    assert result.threat_level == "CRITICAL"
+
+
+def test_unknown_threat_level_keeps_randomized_fallback(tmp_path, monkeypatch):
+    settings = _settings(tmp_path)
+    monkeypatch.setattr(siren_module, "get_settings", lambda: settings)
+    _mock_hardware(monkeypatch)
+    monkeypatch.setattr(siren_module.secrets, "randbelow", lambda _span: 25)
+
+    controller = siren_module.DeterrenceController(enabled=True)
+    result = controller.trigger(["person"], threat_level="UNCLASSIFIED")
+
+    assert result.started is True
+    assert result.frequency_hz == 925.0

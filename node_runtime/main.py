@@ -421,7 +421,7 @@ class RuntimeCore:
                 event_id = f"evt-{now_ms}"
                 deterrence_metadata = {"attempted": False, "started": False, "reason": "not_requested"}
                 if actions.get("siren"):
-                    deterrence_result = self.deterrence.trigger(assessment.labels)
+                    deterrence_result = self.deterrence.trigger(assessment.labels, threat_level=assessment.threat_level)
                     deterrence_metadata = {
                         "attempted": True,
                         "started": bool(deterrence_result.started),
@@ -433,7 +433,8 @@ class RuntimeCore:
                         "durationSeconds": deterrence_result.duration_sec,
                         "emissionCount": deterrence_result.emission_count,
                         "outputDevice": deterrence_result.speaker_device,
-                        "waveform": "randomized_audible_warning_tone",
+                        "waveform": "threat_level_sine_tone",
+                        "threatLevel": assessment.threat_level,
                     }
                     if deterrence_result.started:
                         action_str = "speaker_warning"
