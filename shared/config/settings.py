@@ -211,6 +211,7 @@ class Settings:
     # Arm Pi-owned warning output only when ALSA reports a playback interface.
     siren_enabled: bool = field(default_factory=lambda: _get_bool("SIREN_ENABLED", False))
     speaker_enabled: bool = field(default_factory=lambda: _get_bool("SPEAKER_ENABLED", False))
+    speaker_commissioned: bool = field(default_factory=lambda: _get_bool("SPEAKER_COMMISSIONED", False))
     presence_deterrence_enabled: bool = field(
         default_factory=lambda: _get_bool("PRESENCE_DETERRENCE_ENABLED", False)
     )

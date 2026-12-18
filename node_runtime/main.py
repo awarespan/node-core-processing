@@ -67,7 +67,7 @@ class RuntimeCore:
             cooldown_sec=self.settings.deterrence_cooldown_sec,
         )
         self.refresh_audio_capabilities(refresh=True)
-        speaker_allowed = bool(self.deterrence.enabled)
+        speaker_allowed = bool(self.deterrence.enabled and self.deterrence.commissioned)
         self.response_selector = ResponseSelector(
             siren_enabled=speaker_allowed,
             presence_deterrence_enabled=self.settings.presence_deterrence_enabled,
@@ -104,7 +104,8 @@ class RuntimeCore:
         """Detect an ALSA playback card and keep speaker ownership on the Pi."""
         status = self.deterrence.hardware_status(refresh=refresh)
         available = bool(status.get("available"))
-        armed = available and self.settings.siren_enabled and self.settings.speaker_enabled
+        armed = (available and self.settings.siren_enabled and self.settings.speaker_enabled
+                 and self.deterrence.commissioned)
         self.deterrence.enabled = bool(armed)
         if hasattr(self, "response_selector"):
             self.response_selector.siren_enabled = bool(armed)
@@ -433,7 +434,8 @@ class RuntimeCore:
                         "durationSeconds": deterrence_result.duration_sec,
                         "emissionCount": deterrence_result.emission_count,
                         "outputDevice": deterrence_result.speaker_device,
-                        "waveform": "threat_level_sine_tone",
+                        "waveform": "generated_sine_warning" if deterrence_result.started else None,
+                        "pitchSelection": deterrence_result.pitch_selection,
                         "threatLevel": assessment.threat_level,
                     }
                     if deterrence_result.started:
