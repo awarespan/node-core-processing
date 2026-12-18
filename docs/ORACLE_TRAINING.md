@@ -57,3 +57,19 @@ python -m ml_pipeline.training.portable_video train --root "$DATA_ROOT" --index 
 Set an external runtime deadline, and stop dedicated compute when finished.
 Check storage and actual spend before increasing disk capacity. A research
 checkpoint is not a production model or an authorization for physical response.
+
+## Per-epoch release archival
+
+Pass `--archive-epochs` to a research run. Every completed epoch has an
+immutable `epochs/epoch-NNNN/checkpoint.pt` (model, optimizer, and history)
+and `epoch.json` with checksum, validation and source revision. It is
+never a deployment approval. Resume restores the last complete epoch and
+recovers its snapshot if needed.
+
+On an authenticated worker, `sync_epoch_archives` copies completed archives
+from the training VM and publishes them as private research prereleases.
+It retries partial drafts, downloads assets to verify checksums, and
+never overwrites an existing release or changes the production selection.
+A local rights JSON maps an exact run name to its reviewed source commit.
+Only enter a mapping after artifact storage/distribution rights are reviewed.
+Do not copy GitHub credentials to the training VM. Keep raw footage off GitHub.

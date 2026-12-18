@@ -230,6 +230,9 @@ def fit(model, train, val, config, out, resume=False, max_minutes=30, stop_after
         scaler.load_state_dict(state["scaler"])
         history, best, best_state = state["history"], state["best"], state["best_state"]
         best_epoch, stale, first = state["best_epoch"], state["stale"], state["epoch"]+1
+        if config.get("archive_epochs") and not (out/"epochs"/f"epoch-{first-1:04d}").exists():
+            from .epoch_archive import archive_epoch
+            archive_epoch(out, latest, first-1, config, history[-1]["validation"])
     # A deterministic epoch seed makes restart at the last complete epoch reproducible.
     deadline = time.monotonic() + max_minutes * 60
     status = "completed"
@@ -295,6 +298,9 @@ def fit(model, train, val, config, out, resume=False, max_minutes=30, stop_after
                         "optimizer":optimizer.state_dict(),"scaler":scaler.state_dict(),
                         "history":history,"best":best,"best_state":best_state,
                         "best_epoch":best_epoch,"stale":stale})
+        if config.get("archive_epochs"):
+            from .epoch_archive import archive_epoch
+            archive_epoch(out, latest, epoch, config, metrics)
         atomic_json(out/"progress.json", {"status":"running","completed_epoch":epoch,
                    "history":history,"selected_epoch":best_epoch,"test_evaluated":False})
         print(json.dumps(history[-1]),flush=True)
@@ -340,6 +346,7 @@ def cli():
     train.add_argument("--cpu-threads",type=int)
     train.add_argument("--approve-research",action="store_true")
     train.add_argument("--resume",action="store_true")
+    train.add_argument("--archive-epochs",action="store_true",help="Keep immutable completed epoch checkpoints for the private research registry")
     train.add_argument("--epochs",type=int,default=10)
     train.add_argument("--patience",type=int,default=3)
     train.add_argument("--batch",type=int,default=8)
@@ -395,6 +402,8 @@ def cli():
                 "index_sha256":sha256(args.index),"encoder_sha256":args.weights_sha256.lower(),
                 "source_commit":source_commit(),"dataset_audit":summary}
         config.update(cpu_config)
+        if args.archive_epochs:
+            config["archive_epochs"] = True
         torch.manual_seed(config["seed"])
         model=model_for(config,args.weights)
         train_data=Clips(args.root,[r for r in rows if r["split"]=="train"],config)
