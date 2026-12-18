@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -65,8 +66,9 @@ def main():
         it=local.it;inp=it.get_input_details()[0];out=it.get_output_details()[0]
         if np.prod(inp["shape"])!=15600 or np.prod(out["shape"])!=521:raise ValueError("Unexpected YAMNet shape")
         x,rate=sf.read(io.BytesIO(data),dtype="float32",always_2d=True)
-        if rate!=48000 or not 0<len(x)<=48000*120 or not np.isfinite(x).all():raise ValueError("Unexpected decoded audio: "+key)
-        x=resample_poly(x.mean(axis=1),1,3)
+        if not 8000<=rate<=192000 or not 0<len(x)<=rate*120 or not np.isfinite(x).all():raise ValueError("Unexpected decoded audio: "+key)
+        divisor=math.gcd(rate,16000)
+        x=resample_poly(x.mean(axis=1),16000//divisor,rate//divisor)
         if len(x)<15600:x=np.pad(x,(0,15600-len(x)))
         starts=np.arange(0,len(x)-15600+1,7800)
         if len(starts)>24:starts=starts[np.linspace(0,len(starts)-1,24,dtype=int)]
