@@ -45,3 +45,27 @@ def test_model_forward_and_frozen_encoder():
 def test_production_output_rejected(tmp_path):
     with pytest.raises(ValueError):
         safe_output(tmp_path/"models"/"deployed"/"run")
+
+
+def test_cpu_plan_respects_capacity():
+    from ml_pipeline.training.portable_video import cpu_training_plan
+    assert cpu_training_plan(None, 6, 16)["cpu_threads"] == 10
+    with pytest.raises(ValueError, match="capacity"):
+        cpu_training_plan(12, 6, 16)
+
+
+def test_cached_encoder_matches_raw_forward():
+    from ml_pipeline.training.portable_video import cached_features
+    import time
+    torch.set_num_threads(1)
+    c = dict(config(), cpu_cached_features=True, cpu_threads=1)
+    m = model_for(c).eval()
+    inputs = torch.rand(2,4,3,96,96)
+    data = [(inputs[i], i, str(i)) for i in range(2)]
+    cached = cached_features(m,data,c,time.monotonic()+30)
+    z = torch.stack([x[0] for x in cached])
+    with torch.no_grad():
+        assert torch.allclose(m(inputs),m(z),rtol=1e-5,atol=1e-6)
+    assert [x[1:] for x in cached] == [(0,"0"),(1,"1")]
+    with pytest.raises(ValueError,match="frozen"):
+        cached_features(m,data,dict(c,unfreeze=1),time.monotonic()+30)

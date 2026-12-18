@@ -34,3 +34,26 @@ python -m ml_pipeline.training.publish_candidate --run-dir /mnt/awarespan-ml/run
 ```
 After rights review replace --dry-run with --rights-confirmed. Candidate, progress and optimizer checkpoint are release assets; registry handles splitting/checksums. Use unique snapshot tags, keep best and latest resumable checkpoints. Retain latest.pt on volume if interrupted before export.
 Select via validation; evaluate once on independently reviewed held-out data with portable_video evaluate, candidate hash, --approve-final-test and new output path. Report recall, specificity, balanced accuracy, false positives and limitations. Benchmark Pi latency/memory separately. No automatic production promotion.
+
+## Dedicated multicore CPU fallback (E5 Flex)
+
+For a dedicated training VM, use the explicit `--allow-cpu-training` mode,
+not the Raspberry Pi pilot mode. It keeps the MobileNet backbone frozen,
+extracts train/validation features once with bounded parallel decoding and
+channels-last CPU convolutions, then trains the GRU head on cached features.
+It never extracts reserved test features. The cache is in memory, capped at
+512 MiB, and is rebuilt on resume. Original source groups and checksums must
+still pass the audit; checkpoints keep the exact configuration and commit.
+The existing one-thread Pi pilot and CUDA paths remain supported.
+
+For 16 vCPUs, start with 10 inference threads and 6 decoder workers; measure
+actual throughput and adjust if affinity or CPU quotas are smaller. The small
+GRU head uses at most two threads after extraction; maximizing utilization
+of an already fast head would increase overhead rather than throughput.
+Use the same ROOT/INDEX/WEIGHTS/EXPECTED definitions above:
+```bash
+python -m ml_pipeline.training.portable_video train --root "$DATA_ROOT" --index "$INDEX" --weights "$WEIGHTS" --weights-sha256 "$EXPECTED" --task human --device cpu --allow-cpu-training --approve-research --output ~/awarespan/runs/human-cpu-v1 --epochs 12 --patience 4 --batch 8 --frames 8 --size 160 --workers 6 --cpu-threads 10 --unfreeze 0 --max-minutes 20
+```
+Set an external runtime deadline, and stop dedicated compute when finished.
+Check storage and actual spend before increasing disk capacity. A research
+checkpoint is not a production model or an authorization for physical response.

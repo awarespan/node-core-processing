@@ -79,11 +79,24 @@ def model_for(config, weights_path=None):
                 self.encoder.eval()
             return self
 
-        def forward(self, x):
+        def encode(self, x):
             b, t, c, h, w = x.shape
             with torch.set_grad_enabled(torch.is_grad_enabled() and bool(depth)):
-                z = self.pool(self.encoder(x.reshape(b*t,c,h,w))).flatten(1)
-            z = z.reshape(b,t,576)
+                frames = x.reshape(b*t,c,h,w)
+                if config.get("cpu_cached_features"):
+                    frames = frames.contiguous(memory_format=torch.channels_last)
+                z = self.pool(self.encoder(frames)).flatten(1)
+            return z.reshape(b,t,576)
+
+        def forward(self, x):
+            if x.ndim == 3:
+                if depth or not config.get("cpu_cached_features"):
+                    raise ValueError("Cached features require a frozen backbone")
+                if x.shape[1:] != (config["frames"],576):
+                    raise ValueError("Invalid cached feature shape")
+                z = x
+            else:
+                z = self.encode(x)
             z, _ = self.gru(z)
             return self.head(z[:, -1])
 
@@ -103,11 +116,60 @@ class Clips:
                 self.config["labels"].index(r["label"]), r["source_id"] + ":" + r["group_id"])
 
 
+def worker_init(_worker_id):
+    import cv2
+    cv2.setNumThreads(1)
+
+
+def cpu_capacity():
+    """Respect affinity and cgroup quotas rather than just host core count."""
+    count = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if quota != "max":
+            count = min(count, max(1, int(quota) // int(period)))
+    except (OSError, ValueError):
+        pass
+    return max(1, count)
+
+
+def cpu_training_plan(requested_threads, workers, capacity=None):
+    available = cpu_capacity() if capacity is None else capacity
+    threads = requested_threads if requested_threads is not None else max(1, available-workers)
+    if not 1 <= threads <= available or workers + threads > available:
+        raise ValueError("CPU threads plus loader workers must fit available CPU capacity")
+    return {"cpu_threads":threads, "cpu_capacity":available}
+
+
+def cached_features(model, data, config, deadline):
+    """Extract deterministic features once; call only on train or validation."""
+    import torch
+    if config["unfreeze"]:
+        raise ValueError("Feature caching requires frozen backbone")
+    model.eval()
+    features, labels, groups = [], [], []
+    extraction_config = dict(config, workers=config["workers"])
+    with torch.no_grad():
+        for x,y,group in batches(data, extraction_config, 0, False):
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Time limit during feature extraction")
+            z = model.encode(x).detach().cpu()
+            features.append(z)
+            labels.extend(y.tolist())
+            groups.extend(group)
+    z = torch.cat(features)
+    if not torch.isfinite(z).all():
+        raise RuntimeError("Non-finite cached features")
+    return [(z[i], labels[i], groups[i]) for i in range(len(groups))]
+
+
 def batches(dataset, config, epoch, shuffle):
     import torch
     generator = torch.Generator().manual_seed(config["seed"] + epoch)
     return torch.utils.data.DataLoader(dataset, batch_size=config["batch"], shuffle=shuffle,
                                         generator=generator, num_workers=config["workers"],
+                                        worker_init_fn=worker_init if config["workers"] else None,
+                                        prefetch_factor=1 if config["workers"] else None,
                                         pin_memory=config["device"] == "cuda")
 
 
@@ -171,6 +233,24 @@ def fit(model, train, val, config, out, resume=False, max_minutes=30, stop_after
     # A deterministic epoch seed makes restart at the last complete epoch reproducible.
     deadline = time.monotonic() + max_minutes * 60
     status = "completed"
+    batch_config = config
+    if config.get("cpu_cached_features"):
+        started = time.monotonic()
+        if (len(train)+len(val))*config["frames"]*576*4 > 512*1024**2:
+            raise ValueError("Feature cache exceeds 512 MiB safety limit")
+        model.encoder.to(memory_format=torch.channels_last)
+        try:
+            train = cached_features(model, train, config, deadline)
+            val = cached_features(model, val, config, deadline)
+        except TimeoutError:
+            atomic_json(out/"progress.json", {"status":"paused","completed_epoch":first-1,
+                        "history":history,"test_evaluated":False,"phase":"feature_extraction"})
+            return {"status":"paused","completed_epoch":first-1}
+        # The small GRU is faster with fewer threads; the decoder workers are no longer needed.
+        torch.set_num_threads(min(config["cpu_threads"],2))
+        batch_config = dict(config, workers=0)
+        print(json.dumps({"phase":"features_cached","train":len(train),"val":len(val),
+                          "seconds":round(time.monotonic()-started,3)}),flush=True)
     for epoch in range(first, config["epochs"]+1):
         if stale >= config["patience"]:
             status = "early_stopped"
@@ -186,7 +266,7 @@ def fit(model, train, val, config, out, resume=False, max_minutes=30, stop_after
         model.train()
         loss_sum, count = 0., 0
         interrupted = False
-        for x, y, _ in batches(train, config, epoch, True):
+        for x, y, _ in batches(train, batch_config, epoch, True):
             if time.monotonic() >= deadline:
                 interrupted = True
                 break
@@ -204,7 +284,7 @@ def fit(model, train, val, config, out, resume=False, max_minutes=30, stop_after
         if interrupted:
             status = "paused"
             break
-        metrics = evaluate(model, val, config)
+        metrics = evaluate(model, val, batch_config)
         if best is None or score(metrics) > score(best):
             best, best_state, best_epoch, stale = metrics, cpu_state(model), epoch, 0
         else:
@@ -253,7 +333,11 @@ def cli():
     train.add_argument("--weights-sha256",required=True)
     train.add_argument("--task",choices=tuple(LABELS),required=True)
     train.add_argument("--device",choices=("cuda","cpu"),default="cuda")
-    train.add_argument("--allow-cpu-pilot",action="store_true")
+    cpu_mode = train.add_mutually_exclusive_group()
+    cpu_mode.add_argument("--allow-cpu-pilot",action="store_true")
+    cpu_mode.add_argument("--allow-cpu-training",action="store_true",
+                          help="Explicit multicore research training on dedicated CPU compute; frozen backbone only")
+    train.add_argument("--cpu-threads",type=int)
     train.add_argument("--approve-research",action="store_true")
     train.add_argument("--resume",action="store_true")
     train.add_argument("--epochs",type=int,default=10)
@@ -284,16 +368,33 @@ def cli():
                 and 0<args.lr<=.01 and 0<args.max_minutes<=720 and args.reserve_gib>=4):
             p.error("Training limits invalid")
         rows, summary = data_config(args)
+        cpu_config = {}
         if args.device=="cpu":
-            if not args.allow_cpu_pilot or args.epochs>2 or args.batch>4 or summary["clip_count"]>64:
-                p.error("CPU mode is only for explicit small pilots")
-            torch.set_num_threads(1)
+            if args.allow_cpu_training:
+                if args.unfreeze or args.epochs>30 or args.batch>16 or args.max_minutes>120:
+                    p.error("Dedicated CPU training requires a frozen backbone, <=30 epochs, <=16 batch and <=120 minutes")
+                try:
+                    cpu_config = cpu_training_plan(args.cpu_threads, args.workers)
+                except ValueError as exc:
+                    p.error(str(exc))
+                cpu_config["cpu_cached_features"] = True
+                torch.set_num_threads(cpu_config["cpu_threads"])
+                torch.set_num_interop_threads(1)
+            else:
+                if not args.allow_cpu_pilot or args.epochs>2 or args.batch>4 or summary["clip_count"]>64:
+                    p.error("CPU mode requires explicit pilot or dedicated training authorization")
+                if args.cpu_threads is not None:
+                    p.error("Pi pilot uses one CPU thread")
+                torch.set_num_threads(1)
+        elif args.allow_cpu_pilot or args.allow_cpu_training or args.cpu_threads is not None:
+            p.error("CPU flags require --device cpu")
         config={"task":args.task,"labels":sorted(LABELS[args.task]),"frames":args.frames,
                 "size":args.size,"batch":args.batch,"workers":args.workers,"device":args.device,
                 "amp":not args.no_amp,"unfreeze":args.unfreeze,"epochs":args.epochs,
                 "patience":args.patience,"lr":args.lr,"seed":42,"reserve_gib":args.reserve_gib,
                 "index_sha256":sha256(args.index),"encoder_sha256":args.weights_sha256.lower(),
                 "source_commit":source_commit(),"dataset_audit":summary}
+        config.update(cpu_config)
         torch.manual_seed(config["seed"])
         model=model_for(config,args.weights)
         train_data=Clips(args.root,[r for r in rows if r["split"]=="train"],config)
