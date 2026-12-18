@@ -26,13 +26,12 @@ def inventory(rows):
         if Path(n).name != n or n in names or not n.endswith(".wav") or f not in range(1,6):
             raise ValueError("Invalid inventory")
         names.add(n)
-        if groups.setdefault(s,f) != f:
-            raise ValueError("Cross-fold source leakage")
+        groups.setdefault(s,set()).add(f)
         counts[c,f] += 1
     labels = sorted(set(r["category"] for r in rows))
     if len(rows) != 2000 or len(labels) != 50 or any(counts[c,f]!=8 for c in labels for f in range(1,6)):
         raise ValueError("Unexpected ESC-50 census")
-    return labels
+    return labels, {s for s, folds in groups.items() if len(folds)>1}
 
 def read_verified(z, prefix, path, index):
     b = z.read(prefix + path)
@@ -73,12 +72,16 @@ def main():
     index={x["path"]:x for x in tree["tree"] if x["type"]=="blob"}
     with zipfile.ZipFile(archive) as z:
         rows=list(csv.DictReader(io.StringIO(read_verified(z,prefix,"meta/esc50.csv",index).decode())))
-        labels=inventory(rows)
+        labels,cross_fold=inventory(rows)
         (run/"LICENSE.dataset").write_bytes(read_verified(z,prefix,"LICENSE",index))
         for r in rows:
             read_verified(z,prefix,"audio/"+r["filename"],index)
-    print("Verified all 2000 source blobs; fold 5 quarantined; 1600 feature inputs",flush=True)
-    rows=[r for r in rows if int(r["fold"])!=5]
+    counts=Counter(int(r["fold"]) for r in rows if r["src_file"] not in cross_fold)
+    excluded=sum(r["src_file"] in cross_fold for r in rows)
+    print(json.dumps({"verified_blobs":2000,"cross_fold_sources":len(cross_fold),"quarantined_cross_fold_clips":excluded,"remaining_fold_counts":dict(counts)}),flush=True)
+    rows=[r for r in rows if int(r["fold"])!=5 and r["src_file"] not in cross_fold]
+    for group in (lambda r:int(r["fold"])<=3,lambda r:int(r["fold"])==4):
+        if set(r["category"] for r in rows if group(r)) != set(labels): raise ValueError("Missing class after quarantine")
     local=threading.local()
     def extract(r):
         if not hasattr(local,"it"):
@@ -106,7 +109,7 @@ def main():
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         for i,v in enumerate(pool.map(extract,rows),1):
             vectors.append(v)
-            if i%100==0: print(f"Extracted {i}/1600",flush=True)
+            if i%100==0: print(f"Extracted {i}/{len(rows)}",flush=True)
     x=torch.tensor(np.stack(vectors),dtype=torch.float32)
     y=torch.tensor([labels.index(r["category"]) for r in rows])
     tr=torch.tensor([int(r["fold"])<=3 for r in rows]); va=~tr
@@ -117,7 +120,7 @@ def main():
     opt=torch.optim.AdamW(net.parameters(),lr=.001)
     loss=torch.nn.CrossEntropyLoss()
     commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
-    config={"source_commit":commit,"dataset_revision":REVISION,"model_sha256":MODEL_SHA,"labels":labels,"split_counts":{"train":1200,"validation":400,"quarantined_fold5":400},"test_evaluated":False}
+    config={"source_commit":commit,"dataset_revision":REVISION,"model_sha256":MODEL_SHA,"labels":labels,"split_counts":{"train":int(tr.sum()),"validation":int(va.sum()),"quarantined_fold5":counts[5],"quarantined_cross_fold_clips":excluded},"test_evaluated":False}
     (run/"config.json").write_text(json.dumps(config,indent=2))
     best=-1
     for epoch in range(1,a.epochs+1):
@@ -130,7 +133,7 @@ def main():
             pred=net(x[va]).argmax(1); cm=torch.bincount(y[va]*50+pred,minlength=2500).reshape(50,50)
             accuracy=float((pred==y[va]).float().mean())
             recall=cm.diag()/cm.sum(1).clamp_min(1)
-        metrics={"n":400,"accuracy":accuracy,"macro_recall":float(recall.mean()),"recall_by_class":dict(zip(labels,recall.tolist())),"train_loss":total/1200}
+        metrics={"n":int(va.sum()),"accuracy":accuracy,"macro_recall":float(recall.mean()),"recall_by_class":dict(zip(labels,recall.tolist())),"train_loss":total/int(tr.sum())}
         ckpt={"epoch":epoch,"model":net.state_dict(),"optimizer":opt.state_dict(),"mean":mean,"scale":scale,"config":config}
         tmp=run/"latest.tmp";torch.save(ckpt,tmp);os.replace(tmp,run/"latest.pt")
         snap=archive_epoch(run,run/"latest.pt",epoch,config,metrics)
