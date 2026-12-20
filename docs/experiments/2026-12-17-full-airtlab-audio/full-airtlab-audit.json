@@ -1,0 +1,23 @@
+{
+  "task": "human",
+  "clip_count": 350,
+  "source_groups": 175,
+  "split_counts": {
+    "train": {
+      "ordinary_activity": 94,
+      "violent_action": 180
+    },
+    "val": {
+      "ordinary_activity": 14,
+      "violent_action": 26
+    },
+    "test": {
+      "ordinary_activity": 12,
+      "violent_action": 24
+    }
+  },
+  "video_metadata_checked": true,
+  "video_duration_seconds": 1971.3,
+  "training_authorized": false,
+  "note": "Metadata checks do not establish label correctness, consent, subject independence or model readiness."
+}

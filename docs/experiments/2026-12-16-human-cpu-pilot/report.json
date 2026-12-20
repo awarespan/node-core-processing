@@ -1,0 +1,70 @@
+{
+  "status": "bounded_experimental_pilot",
+  "task": "human",
+  "label_order": [
+    "ordinary_activity",
+    "violent_action"
+  ],
+  "dataset_audit": {
+    "task": "human",
+    "clip_count": 12,
+    "source_groups": 6,
+    "split_counts": {
+      "train": {
+        "ordinary_activity": 2,
+        "violent_action": 2
+      },
+      "val": {
+        "ordinary_activity": 2,
+        "violent_action": 2
+      },
+      "test": {
+        "ordinary_activity": 2,
+        "violent_action": 2
+      }
+    },
+    "video_metadata_checked": false,
+    "video_duration_seconds": null,
+    "training_authorized": false,
+    "note": "Metadata checks do not establish label correctness, consent, subject independence or model readiness."
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "n": 4,
+        "loss": 0.9097400158643723,
+        "accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "val": {
+        "n": 4,
+        "loss": 0.7475773990154266,
+        "accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "pretrained_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "index_sha256": "8d53f3e324ada96206f9a19fd22e819e63bbdb806fb9aea8aa5af84815632c27",
+  "deployment": "not_deployed",
+  "note": "Small pilot is not a field-accuracy estimate; untouched test data reserved for later review."
+}

@@ -1,0 +1,4 @@
+# Install torch 2.5.1 and torchvision 0.20.1 separately using the CUDA 12.4 wheel index.
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+pytest==8.3.5

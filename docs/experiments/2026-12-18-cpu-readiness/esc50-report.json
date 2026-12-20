@@ -1,0 +1,227 @@
+{
+  "status": "research_only_not_deployed",
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "classes": [
+    "clapping",
+    "dog",
+    "door_wood_knock",
+    "footsteps",
+    "glass_breaking",
+    "laughing",
+    "rain",
+    "siren"
+  ],
+  "counts": {
+    "train": 192,
+    "val": 64,
+    "test": 64
+  },
+  "pretrained_top5_by_class": {
+    "clapping": 0.65,
+    "dog": 1.0,
+    "door_wood_knock": 0.85,
+    "footsteps": 0.7,
+    "glass_breaking": 0.95,
+    "laughing": 0.85,
+    "rain": 0.9,
+    "siren": 0.975
+  },
+  "median_window_ms": 6.549096997332526,
+  "classifier": {
+    "selected_epoch": 1,
+    "validation": {
+      "n": 64,
+      "accuracy": 0.921875,
+      "recall_by_class": {
+        "clapping": 1.0,
+        "dog": 1.0,
+        "door_wood_knock": 0.875,
+        "footsteps": 0.75,
+        "glass_breaking": 0.875,
+        "laughing": 0.875,
+        "rain": 1.0,
+        "siren": 1.0
+      },
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    "held_out_fold5": {
+      "n": 64,
+      "accuracy": 0.953125,
+      "recall_by_class": {
+        "clapping": 0.875,
+        "dog": 1.0,
+        "door_wood_knock": 1.0,
+        "footsteps": 0.875,
+        "glass_breaking": 1.0,
+        "laughing": 0.875,
+        "rain": 1.0,
+        "siren": 1.0
+      },
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    }
+  },
+  "limitations": "ESC-50 may overlap AudioSet pretraining; clip classes not evidence of threat. No real-world field validation; no production promotion."
+}

@@ -1,0 +1,236 @@
+{
+  "status": "bounded_experimental_pilot",
+  "task": "human",
+  "label_order": [
+    "ordinary_activity",
+    "violent_action"
+  ],
+  "dataset_audit": {
+    "task": "human",
+    "clip_count": 24,
+    "source_groups": 12,
+    "split_counts": {
+      "train": {
+        "ordinary_activity": 6,
+        "violent_action": 6
+      },
+      "val": {
+        "ordinary_activity": 4,
+        "violent_action": 4
+      },
+      "test": {
+        "ordinary_activity": 2,
+        "violent_action": 2
+      }
+    },
+    "video_metadata_checked": false,
+    "video_duration_seconds": null,
+    "training_authorized": false,
+    "note": "Metadata checks do not establish label correctness, consent, subject independence or model readiness."
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "n": 12,
+        "loss": 1.3285771462445457,
+        "accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.7648634742945433,
+        "accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "n": 12,
+        "loss": 0.4642974976450205,
+        "accuracy": 0.9166666666666666,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.7215648517012596,
+        "accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "n": 12,
+        "loss": 0.5420555708309015,
+        "accuracy": 0.8333333333333334,
+        "confusion_matrix": [
+          [
+            4,
+            2
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.5975310280919075,
+        "accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "n": 12,
+        "loss": 0.3873971315721671,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.543031245470047,
+        "accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "n": 12,
+        "loss": 0.2681847804536422,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.5297728236764669,
+        "accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "n": 12,
+        "loss": 0.20366366021335125,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      "val": {
+        "n": 8,
+        "loss": 0.48759488947689533,
+        "accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "pretrained_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "index_sha256": "ca88db0be25a4a629203f531a3c3610c20c84fef6506ae00fecd24a4a7bd1b57",
+  "feature_cache_used": true,
+  "deployment": "not_deployed",
+  "note": "Small pilot is not a field-accuracy estimate; untouched test data reserved for later review."
+}

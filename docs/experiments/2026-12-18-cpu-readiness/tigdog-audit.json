@@ -1,0 +1,12 @@
+{
+  "archive_verified": true,
+  "annotated_dog_files": 102,
+  "label_definitions": [
+    {
+      "name": "behaviors/dogBehaviors/behaviors.m",
+      "text": "possibleChoices = cell(15,1);\npossibleChoices{1} = 'walking';\npossibleChoices{2} = 'turning_head';\npossibleChoices{3} = 'turning';\npossibleChoices{4} = 'tilting_head';\npossibleChoices{5} = 'standing_up';\npossibleChoices{6} = 'walking_backwards';\npossibleChoices{7} = 'running';\npossibleChoices{8} = 'jumping';\npossibleChoices{9} = 'opening_mouth';\npossibleChoices{10} = 'closing_mouth';\npossibleChoices{11} = 'blinking';\npossibleChoices{12} = 'sliding_leg';\npossibleChoices{13} = 'licking';\npossibleChoices{14} = 'pushing_skateboard';\npossibleChoices{15} = 'standing_up';\n"
+    }
+  ],
+  "aggression_training_ready": false,
+  "reason": "Movement annotations do not label aggressive behavior or intent. Use for ordinary-motion research only after individual rights review."
+}

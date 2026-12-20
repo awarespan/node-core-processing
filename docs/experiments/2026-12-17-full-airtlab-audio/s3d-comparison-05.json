@@ -1,0 +1,373 @@
+{
+  "status": "exploratory_research_only",
+  "weights_source": "https://download.pytorch.org/models/s3d-d76dad2f.pth",
+  "weights_sha256": "d76dad2f4b2a6701ad7f64e85b294b2d1989f1ea0d3f8b240446ed2152850bbb",
+  "train_clips": 24,
+  "validation_clips": 12,
+  "selected_rows": [
+    {
+      "path": "non-violent/cam1/46.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:46",
+      "split": "train",
+      "sha256": "c08a89c9425c404682557d3a67f8c3f7dedce418a1730227fa47c58b573e423c",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/39.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:39",
+      "split": "train",
+      "sha256": "40ada6821c8137996fbe7b48750ec5cbda27df2a2ff591d2d7552e4602777713",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/4.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:4",
+      "split": "train",
+      "sha256": "b4b584f7c43b32596eb7ada515255bdfacc159fc3aa9ad0d6d6c1734abf51d28",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/20.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:20",
+      "split": "train",
+      "sha256": "247c96173d6eef2623a353bce21159b1c568f8b07eaab47a5b1a194a25615c05",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/36.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:36",
+      "split": "train",
+      "sha256": "d794afa4609d5ec26a36a7fc0aa2df4d7d9b59ca584e2ccdbc1978548ab7ad0a",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/19.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:19",
+      "split": "train",
+      "sha256": "b7f091e1033a0151e3326ae7b01ff672c45c045b33287638a4f2488bb80e7168",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/47.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:47",
+      "split": "train",
+      "sha256": "b25b2ac1854c5fc97037db1c47436ec6d2f999681a689e03fcc07072edeea083",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/55.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:55",
+      "split": "train",
+      "sha256": "6e2a67b95c8cc3dc172754222302ba6f79b93bc5bc6beda66fe7dbe98f47a3cf",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/25.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:25",
+      "split": "train",
+      "sha256": "8eaa03c5155b88991491fec57483f837b2b7bf24963e238b8e8703d2cd0b2d9b",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/12.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:12",
+      "split": "train",
+      "sha256": "b7c9675b601cfdc3b7da5acce9cd4cdca65d5655d0b68cc79bc6120391c6908a",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/52.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:52",
+      "split": "train",
+      "sha256": "e0ce4a78a8f31fc50e63938848138c5d91c92432007b8f0c4906ff61bd0be4e0",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/13.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:13",
+      "split": "train",
+      "sha256": "469c9fb05d2f3171aa40c467f44dc7c99b7c8c3dede4900a723ab956f6389ed3",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/73.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:73",
+      "split": "train",
+      "sha256": "697395492ef8e95ea8b321c6902ab698008f8dfbfcf22d924ebaaff4d7744534",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/104.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:104",
+      "split": "train",
+      "sha256": "3160a1d17100de934a5317c4bd3c3bea96d1e6c30366a0b54d11bb9125693394",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/86.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:86",
+      "split": "train",
+      "sha256": "0b9e0bc3016f8a5225745d9146597ea24cb2951ec6a9693fe1924414e2c7921a",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/112.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:112",
+      "split": "train",
+      "sha256": "cf1fe48085e36783bad80a419f1d0641ee29636ac9f86380c11f42fe2cac3943",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/80.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:80",
+      "split": "train",
+      "sha256": "79249c50f77d106d9d2435885638970c0ac98f64b61d951e427c1ca38b82c893",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/39.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:39",
+      "split": "train",
+      "sha256": "5bb5391b4339f8ed858361918170ddd3ee61632d8dfa854d4499dac16d20d7f1",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/17.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:17",
+      "split": "train",
+      "sha256": "acd844023fb325f8b5b3f21724e28536f0ac8a0e761a473c0371558a12be910c",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/3.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:3",
+      "split": "train",
+      "sha256": "c4bdd22f8763f6694b2494f266258e6055a68816c056a147656e7dd2b56e2226",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/84.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:84",
+      "split": "train",
+      "sha256": "6158f3ad0531b0e8dffae0fa81e39203fcc77c5d35fc788de660753eb5c23fb7",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/66.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:66",
+      "split": "train",
+      "sha256": "3c0a4dff9d1f9dc9e55429ee57acc9ed42639bf2ed0a7de693e8901d75737d5c",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/77.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:77",
+      "split": "train",
+      "sha256": "be34b784b83f6a9e7efbd6df19a6b26333abbdbdaf98457ac185092a95dd3391",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/98.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:98",
+      "split": "train",
+      "sha256": "ea0b41820c4883dd365dba91aa06ceb9ea95d2b5ec6c6300fd56dc31fa409092",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/40.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:40",
+      "split": "val",
+      "sha256": "84206f462a4dbdf6547baec50167eebce0bd48d5c4a83ff0373a01238326a626",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/44.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:44",
+      "split": "val",
+      "sha256": "8a455e4232f1246a19feee0b697a372909506d8933a98a6812b82dbbbe1a6160",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam2/6.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:6",
+      "split": "val",
+      "sha256": "f0c3d229b7cee1a2fef31611bae845eb492231a0f38b57eae44303ba2427f8e3",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/26.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:26",
+      "split": "val",
+      "sha256": "b8e2d4754d5b2087879a4e803a66edb863c35034cb7c8a51ba68d63ec4db661e",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/49.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:49",
+      "split": "val",
+      "sha256": "2979dcaaaa213381de78984ff27934049da5a022239d7be190c3edf010e847f9",
+      "rights": "research_education"
+    },
+    {
+      "path": "non-violent/cam1/27.mp4",
+      "label": "ordinary_activity",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:ordinary_activity:27",
+      "split": "val",
+      "sha256": "8a08f2403f2c67937d87c0871833dfd02de5f492da21662de3c9e1b048c46984",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/105.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:105",
+      "split": "val",
+      "sha256": "3f399f0131c48a1e1835ef612c99effe1051156f8d53a6bfd7890a8dd07991d5",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam2/23.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:23",
+      "split": "val",
+      "sha256": "2d6cef84f07c88e672287c6389745a66dad862766979dad588747fa7cf887fb7",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/37.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:37",
+      "split": "val",
+      "sha256": "de40befd4ada5cb3f6aa656ea86583e0a627de0b0e5ac65ed3e34815e1be2d0c",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/64.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:64",
+      "split": "val",
+      "sha256": "c61706d75451cc1f7093879e4f17fbf99990a24e68a20e2a3eb71e4d4382b189",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/90.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:90",
+      "split": "val",
+      "sha256": "5beb92eb265d5ccd88ad2e81562fe5c26a86c4ee4b4e726c6c9711d5620af9ad",
+      "rights": "research_education"
+    },
+    {
+      "path": "violent/cam1/99.mp4",
+      "label": "violent_action",
+      "source_id": "airtlab_2020",
+      "group_id": "airtlab_2020:violent_action:99",
+      "split": "val",
+      "sha256": "1becb347c461a8e73fc7f901c36eca64745ea9f05fb6f50edc0bf1d8c3447e04",
+      "rights": "research_education"
+    }
+  ],
+  "mobilenet_mean_pool_linear": {
+    "n": 12,
+    "accuracy": 0.9166666666666666,
+    "balanced_accuracy": 0.9166666666666667,
+    "ordinary_specificity": 1.0,
+    "action_recall": 0.8333333333333334,
+    "action_precision": 1.0,
+    "confusion_matrix": [
+      [
+        6,
+        0
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "loss": 0.1121293231844902
+  },
+  "s3d_16frame_linear": {
+    "n": 12,
+    "accuracy": 0.6666666666666666,
+    "balanced_accuracy": 0.6666666666666667,
+    "ordinary_specificity": 0.8333333333333334,
+    "action_recall": 0.5,
+    "action_precision": 0.75,
+    "confusion_matrix": [
+      [
+        5,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "loss": 2.0311481952667236
+  },
+  "s3d_median_encoder_ms": 4390.426912999828,
+  "note": "Same subset and linear heads; different frame counts and resolutions; not a comparison with full GRU benchmark. Internal AIRTlab validation only, no test clips or production deployment."
+}
