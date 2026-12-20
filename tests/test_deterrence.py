@@ -20,6 +20,7 @@ def _settings(tmp_path):
     return SimpleNamespace(
         siren_file=str(tmp_path / "speaker" / "warning.wav"),
         speaker_enabled=True,
+        speaker_commissioned=True,
         siren_enabled=True,
         deterrence_cooldown_sec=30.0,
         speaker_device="default",
@@ -159,6 +160,7 @@ def test_threat_level_selects_deterministic_frequency(tmp_path, monkeypatch):
     assert result.frequency_min_hz == 900.0
     assert result.frequency_max_hz == 1100.0
     assert result.threat_level == "CRITICAL"
+    assert result.pitch_selection == "severity_cue"
 
 
 def test_unknown_threat_level_keeps_randomized_fallback(tmp_path, monkeypatch):
@@ -172,3 +174,73 @@ def test_unknown_threat_level_keeps_randomized_fallback(tmp_path, monkeypatch):
 
     assert result.started is True
     assert result.frequency_hz == 925.0
+    assert result.pitch_selection == "random_warning"
+
+def test_uncommissioned_output_is_blocked(tmp_path, monkeypatch):
+    settings = _settings(tmp_path)
+    settings.speaker_commissioned = False
+    monkeypatch.setattr(siren_module, "get_settings", lambda: settings)
+    popen = Mock()
+    monkeypatch.setattr(siren_module.subprocess, "Popen", popen)
+    result = siren_module.DeterrenceController(enabled=True).trigger(["person"])
+    assert not result.started
+    assert result.reason == "speaker_not_commissioned"
+    popen.assert_not_called()
+
+
+def test_concurrent_warning_cannot_bypass_cooldown(tmp_path, monkeypatch):
+    import threading
+    settings = _settings(tmp_path)
+    monkeypatch.setattr(siren_module, "get_settings", lambda: settings)
+    _mock_hardware(monkeypatch)
+    controller = siren_module.DeterrenceController(enabled=True)
+    entered, unblock = threading.Event(), threading.Event()
+    original = controller._generate_warning_asset
+    def generate(pitch):
+        entered.set()
+        assert unblock.wait(3)
+        return original(pitch)
+    monkeypatch.setattr(controller, "_generate_warning_asset", generate)
+    results = []
+    active = threading.Thread(target=lambda: results.append(controller.trigger(["person"])))
+    active.start()
+    try:
+        assert entered.wait(3)
+        assert controller.trigger(["person"]).reason == "speaker_busy"
+    finally:
+        unblock.set()
+        active.join(3)
+    assert not active.is_alive()
+    assert results[0].started
+    assert controller.emission_count == 1
+    assert controller.trigger(["person"]).reason.startswith("cooldown_")
+
+
+def test_generated_waveform_has_bounded_amplitude_and_no_prerecorded_dependency(tmp_path, monkeypatch):
+    import struct
+    settings = _settings(tmp_path)
+    monkeypatch.setattr(siren_module, "get_settings", lambda: settings)
+    controller = siren_module.DeterrenceController(enabled=True)
+    assert not Path(settings.siren_file).exists()
+    assert controller._generate_warning_asset()
+    with wave.open(settings.siren_file, "rb") as audio:
+        assert audio.getnframes() == int(audio.getframerate() * settings.deterrence_duration_sec)
+        pcm = list(struct.iter_unpack("<h", audio.readframes(audio.getnframes())))
+        assert 0 < max(abs(v[0]) for v in pcm) <= 32767 * settings.deterrence_output_amplitude
+        assert pcm[0][0] == 0
+    assert not list(Path(settings.siren_file).parent.glob(".warning-*.wav"))
+
+def test_notification_distinguishes_selection_from_unknown_severity(tmp_path, monkeypatch):
+    from node_runtime.monitoring import telegram_lifecycle as telegram_module
+    settings = _settings(tmp_path)
+    settings.node_id = "test-node"
+    settings.telegram_queue_path = str(tmp_path / "telegram.db")
+    monkeypatch.setattr(telegram_module, "get_settings", lambda: settings)
+    sent = []
+    monkeypatch.setattr(telegram_module, "send_message", lambda text, chat_id=None: sent.append(text) or True)
+    notifier = telegram_module.TelegramLifecycleNotifier(db_path=str(tmp_path / "telegram.db"))
+    common = dict(started=True, emission_count=1, frequency_hz=950.0, duration_sec=.08)
+    notifier.notify_deterrence(["person"], SimpleNamespace(**common, threat_level="UNCLASSIFIED", pitch_selection="random_warning"), "one")
+    notifier.notify_deterrence(["person"], SimpleNamespace(**common, threat_level="MEDIUM", pitch_selection="severity_cue"), "two")
+    assert "randomly selected" in sent[0]
+    assert "severity cue: MEDIUM" in sent[1]
