@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _run_setup(tmp_path, *options, api_key=None, profile="linux", python_minor="3.11", old_venv_minor=None,
-               bot_token=None, primary_chat_id=None, allowed_chat_ids=None):
+               bot_token=None, primary_chat_id=None, allowed_chat_ids=None, discover_python=False):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir(exist_ok=True)
     log = tmp_path / "install.log"
@@ -43,6 +43,12 @@ def _run_setup(tmp_path, *options, api_key=None, profile="linux", python_minor="
         "fi\n"
         "exit 0\n"
     )
+    if discover_python:
+        bootstrap.rename(fake_bin / "python3.12")
+    (fake_bin / "uname").write_text(
+        "#!/usr/bin/env bash\n"
+        "if [[ \"$1\" == -m ]]; then echo x86_64; else exec /usr/bin/uname \"$@\"; fi\n"
+    )
     (fake_bin / "dnf").write_text("#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >>\"$AWARESPAN_TEST_INSTALL_LOG.dnf\"\n")
     (fake_bin / "sudo").write_text("#!/usr/bin/env bash\nexec \"$@\"\n")
     for executable in fake_bin.iterdir():
@@ -59,6 +65,9 @@ def _run_setup(tmp_path, *options, api_key=None, profile="linux", python_minor="
     })
     for key in ("BACKEND_API_KEY", "PI_DEVICE_SECRET", "PI_NODE_ID", "BOT_TOKEN", "PRIMARY_CHAT_ID", "ALLOWED_CHAT_IDS"):
         env.pop(key, None)
+    env.pop("AWARESPAN_PYTHON_BIN", None)
+    if not discover_python:
+        env["AWARESPAN_PYTHON_BIN"] = str(bootstrap)
     if api_key:
         env["BACKEND_API_KEY"] = api_key
     if bot_token is not None:
@@ -363,3 +372,10 @@ def test_noninteractive_telegram_bot_requires_valid_token_and_allowlist_before_i
         assert expected_error in result.stderr
         assert not log.exists()
         assert not (case_dir / ".env").exists()
+
+
+def test_installer_discovers_python_312_without_an_override(tmp_path):
+    result, _, log = _run_setup(tmp_path, "--no-train", "--no-production", "--no-service",
+                                python_minor="3.12", discover_python=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "requirements/bootstrap.txt" in log.read_text()
