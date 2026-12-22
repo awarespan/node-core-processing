@@ -7,10 +7,19 @@ VENV="${AWARESPAN_VENV:-$ROOT/.venv}"
 PYTHON="${VENV}/bin/python"
 if [[ -n "${AWARESPAN_PYTHON_BIN:-}" ]]; then
   PYTHON_BOOTSTRAP="$AWARESPAN_PYTHON_BIN"
-elif command -v python3.11 >/dev/null 2>&1; then
-  PYTHON_BOOTSTRAP="python3.11"
 else
-  PYTHON_BOOTSTRAP="python3"
+  PYTHON_BOOTSTRAP=""
+  for candidate in python3.12 python3.11; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      PYTHON_BOOTSTRAP="$candidate"
+      break
+    fi
+  done
+
+  # Fall back only to produce a useful version error.
+  if [[ -z "$PYTHON_BOOTSTRAP" ]]; then
+    PYTHON_BOOTSTRAP="python3"
+  fi
 fi
 PYTHON_MINOR=""
 PROFILE="auto"
@@ -30,7 +39,8 @@ Usage:
   ./scripts/setup.sh [options]
 
 Requires CPython 3.11 or 3.12. The installer uses the host-supported interpreter
-(python3 by default) and validates its version before creating the virtualenv.
+(preferring python3.12, then python3.11) and validates its version before
+creating the virtualenv. Set AWARESPAN_PYTHON_BIN to select an interpreter.
 
 Interactive by default: detects Raspberry Pi vs Linux and asks about ML training,
 production backend connectivity and (on a Pi) system services.

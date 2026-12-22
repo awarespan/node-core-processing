@@ -2,10 +2,10 @@ name: AWARESPAN Edge CI
 on:
   push:
     branches: [main]
-    paths: ['**/*.py', 'requirements/**', 'tests/**', '.github/workflows/edge-ci.yml']
+    paths: ['**/*.py', 'requirements/**', 'tests/**', 'scripts/setup.sh', '.github/workflows/edge-ci.yml']
   pull_request:
     branches: [main]
-    paths: ['**/*.py', 'requirements/**', 'tests/**', '.github/workflows/edge-ci.yml']
+    paths: ['**/*.py', 'requirements/**', 'tests/**', 'scripts/setup.sh', '.github/workflows/edge-ci.yml']
 jobs:
   python-tests:
     runs-on: ubuntu-latest
