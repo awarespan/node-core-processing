@@ -28,8 +28,13 @@ Existing candidate:
 - Held-out report: 36 clips across 18 groups.
 - Clip-level balanced accuracy: 0.875.
 - Group-level balanced accuracy: 0.833.
+- Candidate checkpoint SHA-256: 5ecf7fa6416ec13456811412db77958154c40db8aad60eb5c81264839a7464c2.
+- Held-out report SHA-256: 31747d38a0f212abf29bdf2192e3410d99ffea5b85a218c56bf168a68b690ab4.
+- Test index SHA-256: eb2082612feb138483c85a4fcec672818bc1e7331b4e3d06b721e345ad3d4334.
 
-This is promising enough to preserve and investigate, but the test sample is too small to establish robust generalization. The report also records that video metadata had not been checked. Before any further training or promotion, verify recording/source grouping, label quality, subject separation, metadata, and performance on a genuinely separate source/domain. The task remains general human aggression, not bus-only violence classification.
+The report records that the grouped test was evaluated once after validation-based checkpoint selection, with no retuning after the test. Preserve that locked result; do not reuse it for threshold selection or additional training.
+
+This is promising enough to preserve and investigate, but the test sample is too small to establish robust generalization. The groups only keep paired camera views of the same source action together; there are no participant identity labels, and the report records that video metadata was not checked. The manifest explicitly marks the candidate as not participant-independent. Before any further training or promotion, verify recording/source grouping, label quality, subject separation and metadata, then obtain a genuinely separate source/domain test. The task remains a limited physical-aggression proxy, not a comprehensive human-aggression detector and not bus-only violence classification.
 
 ### Visible weapon detection
 
@@ -103,7 +108,7 @@ These issues mean the experiment's own training summary and split construction a
 
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
-- [ ] Independently reproduce the human candidate's report and audit its source groups.
+- [ ] Audit human candidate provenance and source groups; preserve its once-used test set and obtain participant/source-independent external evaluation.
 - [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
