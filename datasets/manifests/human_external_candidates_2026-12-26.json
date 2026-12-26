@@ -77,7 +77,10 @@
           "Use only the official held-out test partition for the first external evaluation. Never fine-tune or threshold-tune on it.",
           "Participant identity and repeated source-video relationships must be verified before participant-level metrics."
         ]
-      }
+      },
+      "access_review_manifest": "datasets/manifests/dvd_2025_access_review.json",
+      "window_adapter": "ml_pipeline/training/frame_window_manifest.py",
+      "temporal_window_ingestion": "Intermediate reviewed segment CSV only; native DVD format not yet reviewed."
     },
     {
       "source_id": "vid_2024",

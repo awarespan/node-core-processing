@@ -58,7 +58,7 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def validate(self, rows=None, reference_hashes=None):
+    def validate(self, rows=None, reference_hashes=None, expected_variant="blurred"):
         return EVALUATOR.validate_rows(
             self.rows if rows is None else rows,
             self.root,
@@ -66,6 +66,7 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             self.mapping,
             self.labels,
             set() if reference_hashes is None else reference_hashes,
+            expected_variant=expected_variant,
         )
 
     def valid_source_authorization(self):
@@ -83,6 +84,14 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             "variant": "blurred",
             "group_unit": "clip_only",
         }
+
+    def test_source_authorization_supports_a_verified_eula_controlled_source(self):
+        authorization = self.valid_source_authorization()
+        authorization["dataset_license_spdx"] = "NOASSERTION"
+        authorization["dataset_license_reference"] = "DVD Academic Research EULA v1"
+        authorization["variant"] = "official-original"
+        authorization["source_id"] = "dvd-2025"
+        EVALUATOR.validate_source_authorization(authorization, "dvd-2025")
 
     def test_source_authorization_blocks_missing_file_manifest(self):
         authorization = self.valid_source_authorization()
@@ -191,6 +200,102 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate external media"):
             self.validate(rows)
 
+    def test_timestamped_windows_allow_repeated_source_file_with_unique_ranges(self):
+        rows = []
+        for index, start in enumerate((0, 2000)):
+            row = dict(self.rows[0])
+            row.update({
+                "label": "non-violent" if index == 0 else "violent",
+                "clip_id": f"window-{index}",
+                "source_group_id": "source-video-1",
+                "start_ms": str(start),
+                "end_ms": str(start + 4000),
+            })
+            rows.append(row)
+        result = self.validate(rows)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["sha256"], result[1]["sha256"])
+        self.assertEqual(result[0]["source_group_id"], result[1]["source_group_id"])
+        self.assertEqual((result[0]["start_ms"], result[0]["end_ms"]), (0, 4000))
+        self.assertEqual((result[1]["start_ms"], result[1]["end_ms"]), (2000, 6000))
+
+    def test_repeated_video_windows_must_keep_the_same_source_and_participant_ids(self):
+        rows = []
+        for index, (start, group, participant) in enumerate((
+            (0, "source-video-1", "person-a"),
+            (2000, "different-source-video", "person-b"),
+        )):
+            row = dict(self.rows[0])
+            row.update({
+                "label": "non-violent",
+                "clip_id": f"window-{index}",
+                "source_group_id": group,
+                "participant_id": participant,
+                "start_ms": str(start),
+                "end_ms": str(start + 4000),
+            })
+            rows.append(row)
+        with self.assertRaisesRegex(ValueError, "Inconsistent source/participant identity"):
+            self.validate(rows)
+
+    def test_duplicate_timestamped_window_is_rejected(self):
+        rows = []
+        for index in range(2):
+            row = dict(self.rows[0])
+            row.update({
+                "label": "non-violent",
+                "clip_id": f"window-{index}",
+                "source_group_id": "source-video-1",
+                "start_ms": "0",
+                "end_ms": "4000",
+            })
+            rows.append(row)
+        with self.assertRaisesRegex(ValueError, "Duplicate timestamped window"):
+            self.validate(rows)
+
+    def test_mixed_whole_video_and_window_rows_are_rejected(self):
+        window = dict(self.rows[0])
+        window.update({"clip_id": "window-0", "source_group_id": "source-video-1",
+                       "start_ms": "0", "end_ms": "4000"})
+        whole = dict(self.rows[1])
+        with self.assertRaisesRegex(ValueError, "cannot mix whole-video"):
+            self.validate([window, whole])
+
+    def test_timestamped_window_requires_source_group_id(self):
+        row = dict(self.rows[0])
+        row.update({"clip_id": "window-0", "source_group_id": "", "start_ms": "0", "end_ms": "4000"})
+        with self.assertRaisesRegex(ValueError, "require source_group_id"):
+            self.validate([row])
+
+    def test_timestamped_window_rejects_invalid_interval(self):
+        row = dict(self.rows[0])
+        row.update({"clip_id": "window-0", "source_group_id": "source-video-1",
+                    "start_ms": "5000", "end_ms": "4000"})
+        with self.assertRaisesRegex(ValueError, "Invalid window interval"):
+            self.validate([row])
+
+    def test_source_variant_is_manifest_driven_not_hardcoded_to_blurred(self):
+        rows = [dict(row) for row in self.rows]
+        for row in rows:
+            row["variant"] = "official-original"
+        result = self.validate(rows, expected_variant="official-original")
+        self.assertEqual(len(result), 2)
+
+    def test_window_frame_indices_are_confined_to_the_requested_interval(self):
+        indices = EVALUATOR.frame_indices_for_window(
+            fps=25.0, frame_count=1000, frames=8, start_ms=4000, end_ms=8000
+        )
+        self.assertEqual(len(indices), 8)
+        self.assertGreaterEqual(min(indices), 100)
+        self.assertLessEqual(max(indices), 199)
+        self.assertEqual(indices, sorted(indices))
+
+    def test_window_frame_indices_reject_short_or_invalid_windows(self):
+        with self.assertRaisesRegex(ValueError, "too short"):
+            EVALUATOR.frame_indices_for_window(1.0, 100, 8, 0, 1000)
+        with self.assertRaisesRegex(ValueError, "timestamps"):
+            EVALUATOR.frame_indices_for_window(25.0, 1000, 8, 5000, 4000)
+
     def test_metrics_return_confusion_and_macro_scores(self):
         result = EVALUATOR.metrics(
             [0, 0, 1, 1],
@@ -230,11 +335,12 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             {"source_group_id": "guessed-recording-a", "participant_id": "guessed-person-a", "label_index": 0},
             {"source_group_id": "guessed-recording-b", "participant_id": "guessed-person-b", "label_index": 1},
         ]
-        group_result, participant_result = EVALUATOR.identity_metrics(
+        group_result, source_bootstrap, participant_result = EVALUATOR.identity_metrics(
             rows, [[2.0, 0.0], [0.0, 2.0]], [0, 1], [0, 1],
             self.labels, "clip_only", seed=42, reps=100
         )
         self.assertIsNone(group_result)
+        self.assertIsNone(source_bootstrap)
         self.assertIsNone(participant_result)
 
     def test_source_recording_granularity_never_claims_participant_bootstrap(self):
@@ -242,11 +348,37 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             {"source_group_id": "recording-a", "participant_id": "person-a", "label_index": 0},
             {"source_group_id": "recording-b", "participant_id": "person-b", "label_index": 1},
         ]
-        group_result, participant_result = EVALUATOR.identity_metrics(
+        group_result, source_bootstrap, participant_result = EVALUATOR.identity_metrics(
             rows, [[2.0, 0.0], [0.0, 2.0]], [0, 1], [0, 1],
             self.labels, "source_recording", seed=42, reps=100
         )
         self.assertEqual(group_result["source_groups"], 2)
+        self.assertEqual(source_bootstrap["status"], "not_computed")
+        self.assertIsNone(participant_result)
+
+    def test_source_recording_bootstrap_preserves_mixed_window_labels(self):
+        rows=[]
+        truth=[]
+        predictions=[]
+        logits=[]
+        for group_index in range(6):
+            group=f"video-{group_index}"
+            for window_index,label_index in enumerate((0,1)):
+                rows.append({
+                    "source_group_id":group,
+                    "participant_id":"",
+                    "label_index":label_index,
+                })
+                truth.append(label_index)
+                predictions.append(label_index)
+                logits.append([2.0,0.0] if label_index==0 else [0.0,2.0])
+        group_result, source_bootstrap, participant_result = EVALUATOR.identity_metrics(
+            rows,logits,truth,predictions,self.labels,"source_recording",seed=42,reps=100
+        )
+        self.assertEqual(group_result["status"],"not_computed")
+        self.assertEqual(source_bootstrap["status"],"computed")
+        self.assertEqual(source_bootstrap["cluster_field"],"source_group_id")
+        self.assertEqual(source_bootstrap["clusters"],6)
         self.assertIsNone(participant_result)
 
     def test_participant_granularity_uses_participant_ids_for_group_metrics(self):
@@ -265,13 +397,14 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             logits.append(vector)
             truth.append(label_index)
             predictions.append(label_index)
-        group_result, participant_result = EVALUATOR.identity_metrics(
+        group_result, source_bootstrap, participant_result = EVALUATOR.identity_metrics(
             rows, logits, truth, predictions,
             self.labels, "participant_id", seed=42, reps=100
         )
         self.assertEqual(group_result["source_groups"], 6)
         self.assertEqual(group_result["grouping_field"], "participant_id")
         self.assertEqual(participant_result["status"], "computed")
+        self.assertIsNone(source_bootstrap)
         self.assertEqual(participant_result["participants"], 6)
 
     def test_participant_bootstrap_is_not_fabricated_without_ids(self):
