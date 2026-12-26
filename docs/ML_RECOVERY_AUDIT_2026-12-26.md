@@ -104,7 +104,7 @@ A useful scientific reference was identified: Cussen, Lu and Reid, PLOS ONE (pub
 A first code-level annotation foundation has now been added on this recovery branch:
 
 - ml_pipeline/taxonomy/dog_behavior_schema.py defines the observed-event vocabulary, dog/human/unknown interaction targets, human-reviewed threat/not-threat/uncertain states, timestamp/source-group metadata, evidence links, and validation rules.
-- tests/test_dog_behavior_schema.py covers eight focused cases. All eight passed using an isolated import harness; the Pi's minimal system Python lacks the repository's optional dotenv/pytest dependencies, so no packages were installed. A full project test run in the pinned training environment remains a required CI gate.
+- tests/test_dog_behavior_schema.py covers ten focused cases, including a guard against threat assessments based only on ambiguous cues and strict timestamp validation. All ten passed using an isolated import harness; the Pi's minimal system Python lacks the repository's optional dotenv/pytest dependencies, so no packages were installed. A full project test run in the pinned training environment remains a required CI gate.
 - docs/DOG_THREAT_ANNOTATION_PROTOCOL.md describes the draft annotation workflow and scientific boundary.
 
 This is a data/annotation contract only. It is not wired into inference, it does not create labels for existing footage, and it is not a dog-threat model.

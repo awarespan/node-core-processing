@@ -88,6 +88,20 @@ class DogBehaviorSchemaTests(unittest.TestCase):
                 abstention_reason=" ",
             )
 
+    def test_ambiguous_cues_alone_cannot_validate_a_threat_assessment(self):
+        growl = make_event(
+            event_type=DogBehaviorEventType.GROWL,
+            target_kind=InteractionTarget.DOG,
+        )
+        with self.assertRaisesRegex(ValueError, "ambiguous contextual cues alone"):
+            validate_dog_assessment_evidence(make_assessment(), [growl])
+
+    def test_event_and_assessment_timestamps_must_be_integer_milliseconds(self):
+        with self.assertRaisesRegex(ValueError, "integer milliseconds"):
+            make_event(start_ms=1.5)
+        with self.assertRaisesRegex(ValueError, "integer milliseconds"):
+            make_assessment(observation_end_ms=2500.5)
+
     def test_ambiguous_cues_are_explicitly_not_standalone_threats(self):
         self.assertIn(DogBehaviorEventType.GROWL, NON_STANDALONE_THREAT_CUES)
         self.assertIn(DogBehaviorEventType.GUTTURAL_GROWL, NON_STANDALONE_THREAT_CUES)

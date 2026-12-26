@@ -91,10 +91,21 @@ class DogBehaviorEvent:
             raise ValueError("event_type must be a DogBehaviorEventType")
         if not isinstance(self.target_kind, InteractionTarget):
             raise ValueError("target_kind must be an InteractionTarget")
-        if self.start_ms < 0 or self.end_ms <= self.start_ms:
-            raise ValueError("event interval must satisfy 0 <= start_ms < end_ms")
-        if not 0.0 <= self.annotator_confidence <= 1.0:
-            raise ValueError("annotator_confidence must be within [0, 1]")
+        if (
+            isinstance(self.start_ms, bool)
+            or isinstance(self.end_ms, bool)
+            or not isinstance(self.start_ms, int)
+            or not isinstance(self.end_ms, int)
+            or self.start_ms < 0
+            or self.end_ms <= self.start_ms
+        ):
+            raise ValueError("event interval must use integer milliseconds with 0 <= start < end")
+        if (
+            isinstance(self.annotator_confidence, bool)
+            or not isinstance(self.annotator_confidence, (int, float))
+            or not 0.0 <= self.annotator_confidence <= 1.0
+        ):
+            raise ValueError("annotator_confidence must be a finite number within [0, 1]")
         if self.target_id is not None and (
             not isinstance(self.target_id, str) or not self.target_id.strip()
         ):
@@ -138,12 +149,23 @@ class DogThreatAssessment:
             raise ValueError("target_kind must be an InteractionTarget")
         if not isinstance(self.state, DogThreatState):
             raise ValueError("state must be a DogThreatState")
-        if self.observation_start_ms < 0 or self.observation_end_ms <= self.observation_start_ms:
-            raise ValueError("observation interval must satisfy 0 <= start < end")
+        if (
+            isinstance(self.observation_start_ms, bool)
+            or isinstance(self.observation_end_ms, bool)
+            or not isinstance(self.observation_start_ms, int)
+            or not isinstance(self.observation_end_ms, int)
+            or self.observation_start_ms < 0
+            or self.observation_end_ms <= self.observation_start_ms
+        ):
+            raise ValueError("observation interval must use integer milliseconds with 0 <= start < end")
         if not isinstance(self.observation_complete, bool):
             raise ValueError("observation_complete must be a boolean")
-        if not 0.0 <= self.reviewer_confidence <= 1.0:
-            raise ValueError("reviewer_confidence must be within [0, 1]")
+        if (
+            isinstance(self.reviewer_confidence, bool)
+            or not isinstance(self.reviewer_confidence, (int, float))
+            or not 0.0 <= self.reviewer_confidence <= 1.0
+        ):
+            raise ValueError("reviewer_confidence must be a finite number within [0, 1]")
         if not isinstance(self.evidence_event_ids, tuple):
             raise ValueError("evidence_event_ids must be a tuple")
         if len(set(self.evidence_event_ids)) != len(self.evidence_event_ids):
@@ -198,3 +220,10 @@ def validate_dog_assessment_evidence(
             and event.target_kind not in (assessment.target_kind, InteractionTarget.UNKNOWN)
         ):
             raise ValueError(f"event {event_id} has a conflicting interaction target")
+
+    if assessment.state is DogThreatState.THREAT:
+        evidence_types = {event_by_id[event_id].event_type for event_id in assessment.evidence_event_ids}
+        if evidence_types and evidence_types.issubset(set(NON_STANDALONE_THREAT_CUES)):
+            raise ValueError(
+                "ambiguous contextual cues alone cannot support a threat assessment"
+            )
