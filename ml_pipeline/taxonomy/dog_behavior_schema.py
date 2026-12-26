@@ -189,6 +189,187 @@ class DogThreatAssessment:
             raise ValueError("uncertain assessments require an abstention_reason")
 
 
+class DogInteractionContext(str, Enum):
+    """Human-reviewed social context; this is not a threat/outcome label."""
+
+    AGGRESSIVE = "aggressive"
+    PLAYFUL = "playful"
+    NEUTRAL = "neutral"
+    UNCERTAIN = "uncertain"
+
+
+class DogInteractionOutcome(str, Enum):
+    """Observed continuation/outcome after the context window."""
+
+    ATTACK_OR_HARM = "attack_or_harm"
+    PLAYFUL_CONTINUATION = "playful_continuation"
+    NO_FURTHER_INTERACTION = "no_further_interaction"
+    OTHER = "other"
+    UNCERTAIN = "uncertain"
+
+
+@dataclass(frozen=True)
+class DogInteractionAssessment:
+    """Separate context and later outcome labels for one observed interaction.
+
+    Aggressive context is not automatically equivalent to an attack or harm
+    outcome, and neither label automatically creates a DogThreatAssessment.
+    """
+
+    assessment_id: str
+    source_group_id: str
+    source_clip_id: str
+    target_kind: InteractionTarget
+    context: DogInteractionContext
+    outcome: DogInteractionOutcome
+    context_start_ms: int
+    context_end_ms: int
+    outcome_start_ms: int
+    outcome_end_ms: int
+    context_event_ids: Tuple[str, ...]
+    outcome_event_ids: Tuple[str, ...]
+    context_observation_complete: bool
+    outcome_observation_complete: bool
+    reviewer_id: str
+    reviewer_confidence: float
+    abstention_reason: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("assessment_id", "source_group_id", "source_clip_id", "reviewer_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty")
+        if not isinstance(self.target_kind, InteractionTarget):
+            raise ValueError("target_kind must be an InteractionTarget")
+        if not isinstance(self.context, DogInteractionContext):
+            raise ValueError("context must be a DogInteractionContext")
+        if not isinstance(self.outcome, DogInteractionOutcome):
+            raise ValueError("outcome must be a DogInteractionOutcome")
+
+        intervals = (
+            self.context_start_ms,
+            self.context_end_ms,
+            self.outcome_start_ms,
+            self.outcome_end_ms,
+        )
+        if any(isinstance(value, bool) or not isinstance(value, int) for value in intervals):
+            raise ValueError("context/outcome intervals must use integer milliseconds")
+        if (
+            self.context_start_ms < 0
+            or self.context_end_ms <= self.context_start_ms
+            or self.outcome_start_ms < self.context_end_ms
+            or self.outcome_end_ms <= self.outcome_start_ms
+        ):
+            raise ValueError(
+                "outcome interval must begin at or after the end of the context interval"
+            )
+        if not isinstance(self.context_observation_complete, bool):
+            raise ValueError("context_observation_complete must be a boolean")
+        if not isinstance(self.outcome_observation_complete, bool):
+            raise ValueError("outcome_observation_complete must be a boolean")
+        if (
+            isinstance(self.reviewer_confidence, bool)
+            or not isinstance(self.reviewer_confidence, (int, float))
+            or not 0.0 <= self.reviewer_confidence <= 1.0
+        ):
+            raise ValueError("reviewer_confidence must be a finite number within [0, 1]")
+
+        for name in ("context_event_ids", "outcome_event_ids"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple):
+                raise ValueError(f"{name} must be a tuple")
+            if len(set(values)) != len(values):
+                raise ValueError(f"{name} must not contain duplicate IDs")
+            if any(not isinstance(value, str) or not value.strip() for value in values):
+                raise ValueError(f"{name} must contain non-empty strings")
+
+        if self.context is DogInteractionContext.UNCERTAIN or self.outcome is DogInteractionOutcome.UNCERTAIN:
+            if not (self.abstention_reason and self.abstention_reason.strip()):
+                raise ValueError("uncertain context/outcome requires an abstention_reason")
+        if (
+            not self.context_observation_complete
+            and self.context is not DogInteractionContext.UNCERTAIN
+        ):
+            raise ValueError("an incomplete context window must be labelled uncertain")
+        if (
+            self.context in (DogInteractionContext.AGGRESSIVE, DogInteractionContext.PLAYFUL)
+            and not self.context_event_ids
+        ):
+            raise ValueError("aggressive/playful context requires explicit context event IDs")
+        if (
+            self.outcome
+            in (DogInteractionOutcome.ATTACK_OR_HARM, DogInteractionOutcome.PLAYFUL_CONTINUATION)
+            and not self.outcome_event_ids
+        ):
+            raise ValueError("attack/play outcome requires explicit outcome event IDs")
+        if (
+            self.outcome
+            in (
+                DogInteractionOutcome.PLAYFUL_CONTINUATION,
+                DogInteractionOutcome.NO_FURTHER_INTERACTION,
+                DogInteractionOutcome.OTHER,
+            )
+            and not self.outcome_observation_complete
+        ):
+            raise ValueError(
+                "a non-harm continuation label requires a complete outcome window; otherwise use uncertain"
+            )
+
+
+def validate_dog_interaction_evidence(
+    assessment: DogInteractionAssessment,
+    context_events: Iterable[DogBehaviorEvent],
+    outcome_events: Iterable[DogBehaviorEvent],
+) -> None:
+    """Validate separately cited context-window and outcome-window evidence."""
+
+    def validate_window(
+        event_items: Iterable[DogBehaviorEvent],
+        expected_ids: Tuple[str, ...],
+        start_ms: int,
+        end_ms: int,
+        window_name: str,
+    ) -> None:
+        items = tuple(event_items)
+        by_id = {event.event_id: event for event in items}
+        if len(by_id) != len(items):
+            raise ValueError(f"{window_name} event IDs must be unique")
+        missing = set(expected_ids) - set(by_id)
+        if missing:
+            raise ValueError(f"{window_name} references unknown event IDs: {sorted(missing)}")
+        for event_id in expected_ids:
+            event = by_id[event_id]
+            if event.source_group_id != assessment.source_group_id:
+                raise ValueError(f"{window_name} event {event_id} belongs to a different source group")
+            if event.source_clip_id != assessment.source_clip_id:
+                raise ValueError(f"{window_name} event {event_id} belongs to a different source clip")
+            if not (
+                event.start_ms < end_ms
+                and event.end_ms > start_ms
+            ):
+                raise ValueError(f"{window_name} event {event_id} falls outside its annotation window")
+            if (
+                assessment.target_kind is not InteractionTarget.UNKNOWN
+                and event.target_kind not in (assessment.target_kind, InteractionTarget.UNKNOWN)
+            ):
+                raise ValueError(f"{window_name} event {event_id} has a conflicting interaction target")
+
+    validate_window(
+        context_events,
+        assessment.context_event_ids,
+        assessment.context_start_ms,
+        assessment.context_end_ms,
+        "context",
+    )
+    validate_window(
+        outcome_events,
+        assessment.outcome_event_ids,
+        assessment.outcome_start_ms,
+        assessment.outcome_end_ms,
+        "outcome",
+    )
+
+
 def validate_dog_assessment_evidence(
     assessment: DogThreatAssessment,
     events: Iterable[DogBehaviorEvent],

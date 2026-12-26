@@ -30,6 +30,30 @@ Each event records: event ID, source group ID, source clip ID, actor ID, event t
 
 Each window-level assessment records: assessment ID, source group/clip, interaction target, state (threat, not_threat, uncertain), references to event IDs, observation interval, whether the observation is complete, reviewer ID, reviewer confidence, and an abstention reason when uncertain.
 
+
+## Separate interaction context from observed outcome
+
+The current draft schema exposes two independent annotation layers in addition to the final threat assessment:
+
+- DogInteractionContext: aggressive, playful, neutral, or uncertain.
+- DogInteractionOutcome: attack_or_harm, playful_continuation, no_further_interaction, other, or uncertain.
+- DogThreatAssessment: a separate human-reviewed threat, not_threat, or uncertain judgement for the interaction target.
+
+Context and outcome are recorded in separate, ordered time windows. An aggressive context is not automatically an attack/harm outcome; a playful or neutral context is not an automatic guarantee of safety. An incomplete context window must be uncertain. Aggressive/playful context labels require explicit event references. Attack/harm and playful continuation outcomes require observed outcome events; non-harm continuation labels require a complete outcome window. These annotations do not silently convert into a threat assessment.
+
+This separation is informed by Epperlein et al. (2022), who presented the first 2–5 seconds of interaction context separately from the subsequent observed interaction and outcome. The dog subset comprised 18 clips across aggressive, playful and neutral contexts; the paper's supporting information lists three example dog videos (one per context), not an independent, large-scale dog dataset. The study concerns dog-dog interactions and must not be treated as a validated dog-human threat benchmark. The authors report 83% agreement between their context labels and independent expert ratings across the study material, so even expert context coding retains uncertainty.
+
+Source: Epperlein, T. et al. (2022). Context and prediction matter for the interpretation of social interactions across species. PLOS ONE 17(12): e0277783. https://doi.org/10.1371/journal.pone.0277783
+
+## External ontology references and access restrictions
+
+K9-Bench (Attarde et al., arXiv:2607.02680, 2026) describes an expert-curated ontology of 70 canine behaviour types with observable cues, typical contexts and activities, and five benchmark tasks: posture, action sequence, context, cause-effect and interaction analysis. It is a useful secondary reference when reviewing observable cue and context vocabulary, but it is not a dedicated dog-threat classifier or a reviewed attack/non-attack ground-truth video corpus.
+
+Its Hugging Face release is gated. The dataset card says it distributes YouTube URLs/video IDs, QA pairs and splits rather than the original video files; the CC BY-NC 4.0 license applies to its QA pairs and metadata, not underlying videos. The terms limit use to non-commercial research, prohibit sharing/redistribution, and prohibit creating a derivative dataset without written consent. Do not accept the gated terms, retrieve its metadata, or download/collect linked YouTube footage as part of this project without a separate explicit rights review and authorization. The public paper may inform taxonomy design; it does not grant rights to the linked videos.
+
+Paper: https://arxiv.org/abs/2607.02680
+Dataset card and terms: https://huggingface.co/datasets/ogmen/K9Bench
+
 ## Assessment discipline
 
 - threat must be a human-reviewed assessment with explicit event references; this schema does not automatically infer it from one event.
