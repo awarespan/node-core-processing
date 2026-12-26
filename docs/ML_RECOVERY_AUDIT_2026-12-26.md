@@ -71,6 +71,17 @@ The Barkopedia-only experiment `unified-av-research-20261224-v1` is invalidated 
 
 Do not resume or fine-tune that checkpoint. First establish one canonical, versioned label vocabulary, explicit reviewed aliases, rejection of unknown labels, and tests proving adapter/model index equality. Recompute all class distributions and baselines after the repair. Environment classification is auxiliary, not a substitute for threat detection.
 
+The source audit also found independent training/evaluation defects:
+
+- The trainer's activity and environment category arrays are ordered differently from the adapter's encoded indices. For example, adapter activity index 0 means alerting to sounds, while the trainer interprets index 0 as rest; adapter environment index 1 means indoor (general), while the trainer interprets index 1 as near window.
+- The trainer's train_epoch accumulates per-batch accuracy under a metric named macro_f1, suppresses metric exceptions, and assigns the final batch loss divided by the number of batches instead of accumulating all batch losses.
+- evaluate_epoch always returns eval_loss = NaN. Its metric keys are eval_macro_f1, but the early-stopping and final-summary code looks for macro_f1; consequently the expected validation macro-F1/best-epoch tracking is not populated.
+- The pipeline takes samples from both the publisher's train and validation folders, then randomly repartitions all those rows into new train/validation/test groups. It therefore does not preserve the supplied validation partition as a locked validation set.
+- The two CSVs reuse 500 audio_id strings, but all 500 corresponding train/validation WAV pairs have different SHA-256 hashes. The shared IDs alone do not prove duplicate media; use content/source identity, not the bare ID, for leakage checks.
+
+These issues mean the experiment's own training summary and split construction are not dependable. Fixing only class weights would leave the fundamental defects in place. Keep the old checkpoint quarantined and rebuild the experiment from a corrected data contract.
+
+
 ## Recovery sequence
 
 1. **Freeze autonomous execution.** Keep the campaign supervisor paused. No training until every run has a reviewed configuration, immutable manifest, group-disjoint splits, clear stop conditions, and an evaluation plan.
@@ -93,7 +104,7 @@ Do not resume or fine-tune that checkpoint. First establish one canonical, versi
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
 - [ ] Independently reproduce the human candidate's report and audit its source groups.
-- [ ] Implement and test the canonical Barkopedia taxonomy before any further audio experiment.
+- [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
 
