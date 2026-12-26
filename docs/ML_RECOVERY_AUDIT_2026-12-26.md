@@ -45,8 +45,11 @@ The strongest existing Open Images V6 specialist selected for independent testin
 - Checkpoint SHA-256: 4cf378391188d92bf7039563ffe3c3635d016ea49f688fcc7adfd3f7635212d5.
 - Test image+label index SHA-256: 6882798da61d059b11bf29b035b642a9f6425afa92e572d52038c411322ac0ad.
 - Evaluation log SHA-256: a1bf8d578193eaa7194fa5eda4430fe078af1279bd7a09788d464ad1bf1fa2c4.
+- Fixed-threshold diagnostic at confidence 0.25 / IoU 0.50: 421 true-positive matches, 346 false negatives, and 244 false positives across 852 images.
+- 68 images had at least one missed instance; 40 positive images had no correct detection. 22 of the 332 negative images had at least one false detection.
+- Error-audit JSON SHA-256: 610a3575578be84b2f281c2ea6d048f1efa8ad623ff806179a7a3774fd863bc1.
 
-The test was run on the dataset's separate registered test split, not on the validation split. This is a real baseline, but recall is not adequate for safety-critical alerting. Investigate false negatives and false positives, then test against an additional camera/domain before deciding whether fine-tuning is worthwhile.
+The test was run on the dataset's separate registered test split, not on the validation split. The fixed-threshold count above is a descriptive object-matching audit, separate from the PR-derived mAP metrics; it is not a threshold-selection result. Recall is not adequate for safety-critical alerting. The listed errors need manual visual review for small/occluded objects, annotation quality, and confusing negatives, followed by a separate camera/domain test before deciding whether fine-tuning is worthwhile.
 
 A CCTV-adapted non-commercial candidate is not ready for evaluation: its Cam7 test YAML points to a directory that does not exist. Correct the test manifest/path before using that split. The CCTV dataset is CC BY-NC 4.0 and research-only; do not deploy or commercially use that candidate.
 
