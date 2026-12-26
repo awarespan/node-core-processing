@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-26",
+  "task_scope": "Independent external evaluation of the existing AWARESPAN human physical-aggression video candidate. This is not an authorization to train, download, or redistribute media.",
+  "candidate_priority": [
+    "dvd_2025",
+    "vid_2024",
+    "ucf_crime_2018",
+    "xd_violence_2020"
+  ],
+  "sources": [
+    {
+      "source_id": "dvd_2025",
+      "name": "Diverse Video Violence Database (DVD)",
+      "paper": "DVD: A Comprehensive Dataset for Advancing Violence Detection in Real-World Scenarios",
+      "paper_url": "https://arxiv.org/abs/2506.05372",
+      "access_url": "https://sites.google.com/view/dimitrioskollias/databases/dvd",
+      "published": 2025,
+      "reported_size": {
+        "videos": 500,
+        "frames": 2700000,
+        "violent_frames_approx": 900000,
+        "nonviolent_frames_approx": 1600000,
+        "duration_seconds_min": 15,
+        "duration_seconds_max": 1200,
+        "resolution_min": "320x240",
+        "resolution_max": "3840x2160"
+      },
+      "annotation": {
+        "granularity": "frame_level",
+        "partition": {
+          "train_percent": 55,
+          "validation_percent": 15,
+          "test_percent": 30,
+          "leakage_reviewed_by_authors": true
+        },
+        "annotators": 4,
+        "cross_annotation_review": true,
+        "metadata": [
+          "number_of_people",
+          "event_type",
+          "event_description",
+          "footage_type",
+          "indoor_or_outdoor",
+          "sound_association"
+        ]
+      },
+      "footage_types_reported": [
+        "mobile_phone",
+        "CCTV",
+        "body_camera",
+        "dashcam",
+        "in_vehicle_camera",
+        "camcorder",
+        "doorbell_camera"
+      ],
+      "access": {
+        "rights_status": "access_controlled_eula_required",
+        "dataset_license_spdx": "NOASSERTION",
+        "evaluation_authorized": false,
+        "media_downloaded": false,
+        "redistribution_authorized": false,
+        "application_route": "Permanent/continuing/tenure-track or equivalent university faculty member applies as Lead Researcher, signs Academic Research EULA, uses official university email, and provides official university profile link. Postdoctoral researchers and PhD students must apply through their supervisor as Lead Researcher. Undergraduate eligibility is not explicitly explained on the access page and must be confirmed with the curator.",
+        "curator_contact": "d.kollias@qmul.ac.uk",
+        "required_subject": "DVD request by academic",
+        "eula_url": "https://drive.google.com/file/d/1j3J6tM57nhRYCODH3mb-TaBKrdhBloAv/view?usp=sharing",
+        "eula_review": "The link is listed by the official access page, but the EULA contents were not accessible for review in this audit. Do not assume its permitted-user, training, model, retention, or publication terms.",
+        "youtube_source_note": "The paper states that videos were sourced from YouTube. Dataset access under the EULA must be distinguished from any rights to redistribute or republish source videos."
+      },
+      "awarespan_fit": {
+        "priority": "highest_if_supervisor_led_access_is_granted",
+        "use": "external_test_only_first",
+        "limitations": [
+          "The benchmark's violence definition includes physical altercations, crowd violence and weapon-based incidents; it is broader than human physical aggression.",
+          "For the AWARESPAN human-aggression head, select only reviewed physical-aggression windows where the metadata supports that distinction; preserve other violence categories rather than silently relabeling them.",
+          "The existing evaluator samples a whole video. A temporal-window adapter is required before using long videos with frame-level labels.",
+          "Use only the official held-out test partition for the first external evaluation. Never fine-tune or threshold-tune on it.",
+          "Participant identity and repeated source-video relationships must be verified before participant-level metrics."
+        ]
+      }
+    },
+    {
+      "source_id": "vid_2024",
+      "name": "VID: A Comprehensive Dataset for Violence Detection in Various Contexts",
+      "paper_url": "https://doi.org/10.1016/j.dib.2024.110875",
+      "dataset_doi": "10.7910/DVN/N4LNZD",
+      "reported_composition": {
+        "unique_clips": 3020,
+        "violent": 1510,
+        "nonviolent": 1510,
+        "additional_processed_or_masked_variants": 3020,
+        "volunteers": 72,
+        "reported_cctv_violent": 10,
+        "reported_cctv_nonviolent": 10
+      },
+      "access": {
+        "rights_status": "doi_metadata_verified_file_manifest_unverified",
+        "dataset_license_spdx": "CC0-1.0",
+        "dataset_version": "2.0",
+        "rights_source": "DataCite DOI rightsList metadata",
+        "file_manifest_verified": false,
+        "media_checksums_verified": false,
+        "evaluation_authorized": false,
+        "media_downloaded": false,
+        "redistribution_authorized": false
+      },
+      "awarespan_fit": {
+        "priority": "secondary_volunteer_recorded_robustness_check",
+        "use": "external_test_only_after_official_file_manifest_and_hash_verification",
+        "limitations": [
+          "Most content is volunteer-recorded/staged smartphone footage, not CCTV.",
+          "The paper is CC BY-NC 4.0 while DataCite records dataset-level CC0-1.0; preserve this distinction.",
+          "Official file IDs, exact blurred variant, possible file-level terms and participant-to-clip mapping remain unverified."
+        ]
+      }
+    },
+    {
+      "source_id": "ucf_crime_2018",
+      "name": "UCF-Crime: Real-world Anomaly Detection in Surveillance Videos",
+      "paper_url": "https://arxiv.org/abs/1801.04264",
+      "official_dataset_page": "https://www.crcv.ucf.edu/research/real-world-anomaly-detection-in-surveillance-videos/",
+      "reported_composition": {
+        "videos": 1900,
+        "duration_hours": 128,
+        "categories": [
+          "Abuse",
+          "Arrest",
+          "Arson",
+          "Assault",
+          "Road Accident",
+          "Burglary",
+          "Explosion",
+          "Fighting",
+          "Robbery",
+          "Shooting",
+          "Stealing",
+          "Shoplifting",
+          "Vandalism",
+          "Normal Event"
+        ]
+      },
+      "annotation": {
+        "training_labels": "video_level_weak_labels",
+        "test_temporal_annotations": "official_page_lists_temporal_annotations_for_testing_videos"
+      },
+      "access": {
+        "official_download_listed": true,
+        "dataset_license_spdx": "NOASSERTION",
+        "rights_status": "license_and_underlying_source_rights_unverified",
+        "evaluation_authorized": false,
+        "media_downloaded": false,
+        "redistribution_authorized": false
+      },
+      "awarespan_fit": {
+        "priority": "strong_cctv_domain_candidate_after_rights_review",
+        "use": "external_test_only_first",
+        "candidate_human_categories": [
+          "Assault",
+          "Fighting",
+          "Abuse",
+          "Robbery"
+        ],
+        "limitations": [
+          "Video-level labels are weak for training and the temporal annotations are specifically identified for testing.",
+          "The 13 anomaly categories are not all human aggression; road accidents, arson, burglary and other anomalies must not be mapped to violent_action by default.",
+          "The official download page does not state a dataset license or source-video redistribution permission."
+        ]
+      }
+    },
+    {
+      "source_id": "xd_violence_2020",
+      "name": "XD-Violence: Not Only Look, but Also Listen",
+      "paper_url": "https://arxiv.org/abs/2007.04687",
+      "official_dataset_page": "https://roc-ng.github.io/XD-Violence/",
+      "reported_composition": {
+        "videos": 4754,
+        "duration_hours": 217,
+        "video_type": "untrimmed_video_with_audio",
+        "labels_per_video": "one_to_three_violent_event_labels"
+      },
+      "label_semantics": {
+        "classes": [
+          "Abuse",
+          "Car Accident",
+          "Explosion",
+          "Fighting",
+          "Riot",
+          "Shooting",
+          "Normal Activities"
+        ],
+        "multi_label": true,
+        "label_order": "importance_ordered_not_single_class"
+      },
+      "access": {
+        "official_test_video_and_annotation_links_listed": true,
+        "dataset_license_spdx": "NOASSERTION",
+        "rights_status": "license_and_underlying_source_rights_unverified",
+        "evaluation_authorized": false,
+        "media_downloaded": false,
+        "redistribution_authorized": false
+      },
+      "awarespan_fit": {
+        "priority": "secondary_multiscene_multimodal_candidate_after_rights_review",
+        "use": "external_test_only_first",
+        "limitations": [
+          "The source uses weak video-level and multi-label semantics; do not convert co-occurring event labels into arbitrary single classes.",
+          "Car accidents and explosions are not human aggression labels.",
+          "The official page lists test videos and annotations, but no dataset license or underlying media rights statement was found."
+        ]
+      }
+    }
+  ],
+  "immediate_decision": "Request DVD access through an eligible university faculty lead and confirm whether the undergraduate project researcher can be added as a permitted researcher. Keep all sources blocked from acquisition until the relevant license/EULA and file identity are verified. No media has been downloaded."
+}
