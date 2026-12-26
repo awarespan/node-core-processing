@@ -36,6 +36,21 @@ The report records that the grouped test was evaluated once after validation-bas
 
 This is promising enough to preserve and investigate, but the test sample is too small to establish robust generalization. The groups only keep paired camera views of the same source action together; there are no participant identity labels, and the report records that video metadata was not checked. The manifest explicitly marks the candidate as not participant-independent. Before any further training or promotion, verify recording/source grouping, label quality, subject separation and metadata, then obtain a genuinely separate source/domain test. The task remains a limited physical-aggression proxy, not a comprehensive human-aggression detector and not bus-only violence classification.
 
+### Human candidate reproducibility and external evaluator (updated 2026-12-26)
+
+The missing human run provenance has been recovered and verified:
+
+- Source commit: bb25c173ed8ae19953f8f30f18caa941cae92bb8 (Expand AWARESPAN training and inference pipeline).
+- Trainer: ml_pipeline/training/portable_video.py; SHA-256 99923bc40acbbf1c976e11b9a1582c3d817c44a08f97c7e7ade45ac7eda7a6c8. The hash matches the exact file stored in the source commit.
+- Encoder SHA-256: 047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f.
+- Training config: CPU, 8 frames at 128 px, batch 8, seed 42, lr 0.0005; early stopped after 21 epochs, selected epoch 15.
+- Owner authorization is recorded for non-commercial research/education on the standalone AWARESPAN training VM only. Commercial use, redistribution and Pi deployment are not authorized.
+- The recovery branch's temporal_pilot.py and temporal_features.py match the original training revision byte-for-byte. The broader portable_video.py wrapper differs, so the standalone external evaluator uses the matching temporal_pilot model and video decoder instead of that wrapper.
+- The saved checkpoint loads strictly with all 246 state tensors matching. A checksum-verified training clip decoded to an 8 x 3 x 128 x 128 tensor and produced finite two-class logits. This is a preprocessing/load smoke test only, not an accuracy result and not a held-out evaluation.
+- A new evaluation-only script, ml_pipeline/training/external_video_evaluation.py, and tests/test_external_video_evaluation.py are implemented on the recovery branch. Fifteen unit tests pass, covering locked split/variant/source checks, path traversal and symlinks, media/reference SHA-256 validation, overlap and duplicate rejection, explicit labels, metrics, recording groups and missing participant IDs. The evaluator rejects anything other than a separate external_test manifest, an explicitly blurred media variant, reviewed label mapping, SHA-256-verified files, and media not overlapping the AIRT-Lab reference set. It does not train, tune thresholds or alter the checkpoint.
+
+VID's DataCite DOI metadata records CC0 1.0 Universal at dataset level. The article itself has a different CC BY-NC 4.0 license. The official Dataverse file-list endpoint remains blocked by HTTP 403 from Oracle, so the file IDs, hashes, blurred-file mapping and participant/session fields are still unverified. No VID media has been downloaded; follow docs/VID_EXTERNAL_EVALUATION.md and do not run the external evaluator until that official file manifest is available.
+
 ### Visible weapon detection
 
 The strongest existing Open Images V6 specialist selected for independent testing was:
@@ -157,9 +172,9 @@ This is a data/annotation contract only. It is not wired into inference, it does
 
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
-- [ ] Audit human candidate provenance and source groups; preserve its once-used test set and obtain participant/source-independent external evaluation.
+- [x] Recover and verify human candidate source commit, trainer/encoder hashes, checkpoint loading and video-decoder smoke test. Preserve the once-used test set; independent participant/source evaluation remains pending VID's official file manifest.
 - [ ] Obtain lawful, temporally labelled dog threat/non-threat video; the bite-video paper is a permission/annotation lead only. The draft annotation schema/protocol is in place, but integration and data collection remain open. Keep existing pose, ordinary-behaviour and growl components explicitly auxiliary.
-- [ ] Verify official VID Dataverse file manifest, consent/terms and media rights before downloading or using it as the human external test.
+- [ ] Verify the official VID Dataverse file manifest, face-blurred file IDs/hashes, and recording/participant fields before acquisition. DataCite DOI metadata reports dataset-level CC0 1.0; Harvard file-list access is still blocked, so no files have been downloaded.
 - [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
