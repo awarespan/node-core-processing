@@ -110,6 +110,32 @@ A first code-level annotation foundation has now been added on this recovery bra
 This is a data/annotation contract only. It is not wired into inference, it does not create labels for existing footage, and it is not a dog-threat model.
 
 
+## Additional external-data audit (2026-12-26)
+
+### Human aggression sources
+
+- **VID: A Comprehensive Dataset for Violence Detection in Various Contexts** is the strongest new candidate found for an external human-video evaluation. The paper describes 3,020 balanced clips (1,510 violent / 1,510 non-violent), 3–12 seconds each, recorded by volunteer participants/non-professional actors using mostly handheld cameras. Violence labels include street, classroom, domestic and other contexts; it is not a bus-only dataset and is not equivalent to spontaneous surveillance footage. The article says it is publicly accessible for academic/research/instructional use. The official Harvard Dataverse API returned HTTP 403 from the Oracle VM during metadata verification, so the exact release files, source identifiers, consent/terms, and media checksums remain unverified. Do not download or use it until the official file manifest and actual rights/terms are confirmed. If cleared, use it as a locked external evaluation of the existing human candidate first; do not fine-tune against that test.
+  - Paper: https://doi.org/10.1016/j.dib.2024.110875
+  - Dataset: https://doi.org/10.7910/DVN/N4LNZD
+- **RWF-2000** on the Oracle volume contains only its original training folders in the available cleaned copy: 776 fight and 764 non-fight clips. No separate test split is present in this copy, so it cannot be used as an independent external test. The original project states that modification/redistribution and commercial use require SMIIP Lab approval. It is a CCTV fight dataset, not the definition of general aggression. Source: https://github.com/chuyueliao1/violence-detection.
+- **Urban Fight Scene Dataset (UFSD)** advertises 604 violence/non-violence videos across buses, trains, metro railways, shops and other enclosed spaces. Its publisher says academic research only and requires a signed request form to obtain the videos. It may be a later supplementary research source after permission, but it is not acquired and must not be treated as available. Source: https://sites.google.com/view/violencedetection/home.
+- The **Real Life Violence Situations (RLVS)** derivatives found online describe 2,000 binary-labelled clips, but third-party mirrors assert research-only/no redistribution without creator permission. Do not use a mirror as proof of rights. A frame-caption derivative called Violence-Cap is useful for understanding temporal annotation, but it is not a substitute for the original video rights or an independent raw-video test.
+
+### Dog aggression sources
+
+- Owczarczak-Garstecka et al. (2018), *Online videos indicate human and dog behaviour preceding dog bites and the context in which bites occur*, coded context for 143 YouTube bite videos and pre-bite human/dog behaviour for 56. This is highly relevant to event definitions, but it is bite-positive and not a balanced threat/not-threat dataset. The public video platform URLs are not an authorization to download/re-distribute or train on the clips. Seek author permission or use the paper to guide a consented annotation study. Source: https://doi.org/10.1038/s41598-018-25671-7.
+- The 2019 **Canine-Behaviour** research paper describes 916 clips across 'angry', 'sad', 'happy', and 'submissive' emotion categories. Its best reported test accuracy was 0.455 for the two-stream CNN+LSTM model. The 'angry' label is an emotion proxy (e.g. teeth bared/tension), not a reviewed aggression/threat outcome; the paper does not establish usable redistribution rights for the videos. Do not repurpose it as threat ground truth. Paper: https://github.com/samtwl/Deep-Learning-Fine-Grained-Action-Recognition-Canine-Behavior/blob/master/paper/Deep-Learning-Fine-Grained-Action-Recognition-Canine-Behavior.pdf.
+- The 2026 Mendeley canine-emotion collection describes approximately 127 videos in four emotion classes, with labels assigned through clustering, and is CC BY-NC-ND 4.0. It is not an aggression-event dataset; the no-derivatives restriction needs separate rights review before any transformed or model-training use. Source: https://data.mendeley.com/datasets/5g5hg9hrkv/2.
+- **Pawgaze** exposes 7,120 text multiple-choice records for 923 YouTube scene identifiers, not the corresponding video files in the dataset repository. It is a behaviour-understanding benchmark, not a dog-threat video corpus. Source: https://huggingface.co/datasets/pawgaze/pawgaze.
+
+### Weapon-domain sources
+
+- The available Simuletic sample on Zenodo is 60 synthetic CCTV images (48 train / 12 validation) under CC BY-NC 4.0; it has no independent test split and contains no real incident footage. It may be useful as a tiny synthetic stress check, but cannot establish real-camera generalization. Source: https://doi.org/10.5281/zenodo.23484059.
+- The related synthetic knife sample is likewise 60 images and CC BY-NC 4.0, not real incident footage and not a camera-independent test set. Source: https://doi.org/10.5281/zenodo.23484061.
+- The local Cam7 test path remains absent. Do not substitute Open Images files and describe them as a CCTV camera-domain test.
+
+**Data decision:** VID is the next human-source candidate pending official rights/file verification. Dog threat video remains the highest-priority data gap; the 2018 bite-video study is a permission/annotation lead, not an acquired dataset. No new media was downloaded in this audit.
+
 ## Recovery sequence
 
 1. **Freeze autonomous execution.** Keep the campaign supervisor paused. No training until every run has a reviewed configuration, immutable manifest, group-disjoint splits, clear stop conditions, and an evaluation plan.
@@ -132,7 +158,8 @@ This is a data/annotation contract only. It is not wired into inference, it does
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
 - [ ] Audit human candidate provenance and source groups; preserve its once-used test set and obtain participant/source-independent external evaluation.
-- [ ] Obtain lawful, temporally labelled dog threat/non-threat video; the draft annotation schema/protocol is in place, but integration and data collection remain open. Keep existing pose, ordinary-behaviour and growl components explicitly auxiliary.
+- [ ] Obtain lawful, temporally labelled dog threat/non-threat video; the bite-video paper is a permission/annotation lead only. The draft annotation schema/protocol is in place, but integration and data collection remain open. Keep existing pose, ordinary-behaviour and growl components explicitly auxiliary.
+- [ ] Verify official VID Dataverse file manifest, consent/terms and media rights before downloading or using it as the human external test.
 - [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
