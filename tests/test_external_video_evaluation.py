@@ -68,6 +68,57 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             set() if reference_hashes is None else reference_hashes,
         )
 
+    def valid_source_authorization(self):
+        return {
+            "source_id": "vid_harvard_2024",
+            "dataset_doi": "10.7910/DVN/N4LNZD",
+            "dataset_version": "2.0",
+            "dataset_license_spdx": "CC0-1.0",
+            "rights_status": "verified",
+            "file_manifest_verified": True,
+            "media_checksums_verified": True,
+            "evaluation_authorized": True,
+            "owner_research_authorized": True,
+            "commercial_use_authorized": False,
+            "variant": "blurred",
+            "group_unit": "clip_only",
+        }
+
+    def test_source_authorization_blocks_missing_file_manifest(self):
+        authorization = self.valid_source_authorization()
+        authorization["file_manifest_verified"] = False
+        with self.assertRaisesRegex(ValueError, "file manifest"):
+            EVALUATOR.validate_source_authorization(
+                authorization, "vid_harvard_2024"
+            )
+
+    def test_source_authorization_blocks_unverified_media_checksums(self):
+        authorization = self.valid_source_authorization()
+        authorization["media_checksums_verified"] = False
+        with self.assertRaisesRegex(ValueError, "media checksums"):
+            EVALUATOR.validate_source_authorization(
+                authorization, "vid_harvard_2024"
+            )
+
+    def test_source_authorization_accepts_fully_verified_cc0_record(self):
+        EVALUATOR.validate_source_authorization(
+            self.valid_source_authorization(), "vid_harvard_2024"
+        )
+
+    def test_current_vid_access_review_manifest_remains_blocked(self):
+        manifest_path = (
+            Path(__file__).resolve().parents[1]
+            / "datasets"
+            / "manifests"
+            / "vid_2024_access_review.json"
+        )
+        import json
+        authorization = json.loads(manifest_path.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "fully verified"):
+            EVALUATOR.validate_source_authorization(
+                authorization, "vid_harvard_2024"
+            )
+
     def test_valid_blurred_external_test_manifest(self):
         result = self.validate()
         self.assertEqual(len(result), 2)
@@ -173,6 +224,55 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
             self.labels,
         )
         self.assertEqual(result["status"], "not_computed")
+
+    def test_clip_only_manifest_withholds_unverified_group_and_participant_metrics(self):
+        rows = [
+            {"source_group_id": "guessed-recording-a", "participant_id": "guessed-person-a", "label_index": 0},
+            {"source_group_id": "guessed-recording-b", "participant_id": "guessed-person-b", "label_index": 1},
+        ]
+        group_result, participant_result = EVALUATOR.identity_metrics(
+            rows, [[2.0, 0.0], [0.0, 2.0]], [0, 1], [0, 1],
+            self.labels, "clip_only", seed=42, reps=100
+        )
+        self.assertIsNone(group_result)
+        self.assertIsNone(participant_result)
+
+    def test_source_recording_granularity_never_claims_participant_bootstrap(self):
+        rows = [
+            {"source_group_id": "recording-a", "participant_id": "person-a", "label_index": 0},
+            {"source_group_id": "recording-b", "participant_id": "person-b", "label_index": 1},
+        ]
+        group_result, participant_result = EVALUATOR.identity_metrics(
+            rows, [[2.0, 0.0], [0.0, 2.0]], [0, 1], [0, 1],
+            self.labels, "source_recording", seed=42, reps=100
+        )
+        self.assertEqual(group_result["source_groups"], 2)
+        self.assertIsNone(participant_result)
+
+    def test_participant_granularity_uses_participant_ids_for_group_metrics(self):
+        rows = []
+        logits = []
+        truth = []
+        predictions = []
+        for index in range(6):
+            label_index = 0 if index < 3 else 1
+            rows.append({
+                "source_group_id": f"recording-{index}",
+                "participant_id": f"person-{index}",
+                "label_index": label_index,
+            })
+            vector = [2.0, 0.0] if label_index == 0 else [0.0, 2.0]
+            logits.append(vector)
+            truth.append(label_index)
+            predictions.append(label_index)
+        group_result, participant_result = EVALUATOR.identity_metrics(
+            rows, logits, truth, predictions,
+            self.labels, "participant_id", seed=42, reps=100
+        )
+        self.assertEqual(group_result["source_groups"], 6)
+        self.assertEqual(group_result["grouping_field"], "participant_id")
+        self.assertEqual(participant_result["status"], "computed")
+        self.assertEqual(participant_result["participants"], 6)
 
     def test_participant_bootstrap_is_not_fabricated_without_ids(self):
         self.assertIsNone(

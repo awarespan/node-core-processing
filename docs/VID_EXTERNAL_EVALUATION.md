@@ -14,13 +14,13 @@ The dataset is useful as an external-source academic evaluation, but it is not a
 
 ## Acquisition is still blocked
 
-The official Harvard Dataverse file-list/API endpoint returned HTTP 403 / automated bot challenge from the Oracle VM. The accessible DataCite DOI record supplies dataset-level CC0 metadata, but not the official Dataverse file manifest. No VID media has been downloaded.
+The official Harvard Dataverse file-list/API endpoint returned HTTP 403 / automated bot challenge from the Oracle VM. The DataCite REST API is reachable and its deposited DOI rightsList records CC0-1.0 for version 2.0. This is the dataset rights field in the DOI metadata, not merely DataCite's own metadata license. However, the official Dataverse file manifest remains blocked by HTTP 403, so exact file IDs, the blurred variant, file-level/custom terms and media checksums are still unverified. No VID media has been downloaded.
 
 Before evaluation, obtain and verify the official Dataverse version and file list:
 
 1. Record the official file IDs, filenames, sizes, directory structure, release version and provider checksums.
 2. Identify the exact face-blurred files and confirm that the selected files are the processed/masked versions. Do not use raw identifiable footage.
-3. Verify whether participant IDs and recording/session IDs are available. Do not invent or infer these identifiers. If absent, the evaluator will omit participant-cluster confidence intervals and source-group metrics rather than fabricate them.
+3. Verify whether participant IDs and recording/session IDs are available. Do not invent or infer these identifiers. The source authorization manifest declares the available identity granularity: clip_only suppresses both source-group and participant metrics; source_recording permits recording-group metrics only; participant_id permits participant-level grouping and bootstrap confidence intervals. If IDs are absent, the evaluator withholds those metrics rather than fabricating them.
 4. Preserve the original source labels and create an explicit reviewed label-map JSON. Do not guess labels based on filenames or directory names.
 5. Keep every VID record in the external_test split. It must not be used for checkpoint selection, threshold tuning, fine-tuning, or training after evaluation.
 
@@ -50,7 +50,7 @@ Example label map only (confirm the exact official source labels before use):
       "violent": "violent_action"
     }
 
-The evaluator uses the saved two-class AIRT-Lab checkpoint and its 8-frame/128-pixel preprocessing. It computes clip-level metrics, source-group metrics where recording groups have consistent labels, and participant-cluster bootstrap confidence intervals only when genuine participant IDs are supplied. It uses argmax and exposes no threshold-tuning option.
+The evaluator requires a source-authorization JSON with matching source ID, CC0-1.0 rights metadata, owner research authorization, and explicit true flags for official file-manifest verification, media checksum verification and evaluation authorization. The current VID access-review manifest intentionally fails these gates until the missing file data is verified. The evaluator uses the saved two-class AIRT-Lab checkpoint and its 8-frame/128-pixel preprocessing. It computes clip-level metrics, source-group metrics where recording groups have consistent labels, and participant-cluster bootstrap confidence intervals only when genuine participant IDs are supplied. It uses argmax and exposes no threshold-tuning option.
 
 ## Evaluator implementation
 
@@ -67,6 +67,7 @@ The tests exercise split, source ID, blurred-variant, path traversal, file integ
       --dataset-root /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1 \
       --manifest-csv /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1/external_test.csv \
       --label-map-json /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1/label-map.json \
+      --source-authorization-json /home/ubuntu/awarespan/repo/datasets/manifests/vid_2024_access_review.json \
       --expected-source-id vid_harvard_2024 \
       --checkpoint /mnt/awarespan-training-data/runs/awarespan/human-airtlab-edge-128px-8f-20261222/candidate.pt \
       --encoder-weights /mnt/awarespan-training-data/datasets/awarespan/snapshot-20261218T190302Z/data/weights/mobilenet_v3_small-047dcff4.pth \

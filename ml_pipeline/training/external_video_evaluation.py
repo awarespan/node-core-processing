@@ -84,17 +84,38 @@ def metrics(yt,yp,labels):
         "macro_f1":sum(fs)/n,"confusion_matrix":cm,"per_class":pc}
 
 
-def grouped_metrics(rows, logits, labels):
-    if not rows or not all(r["source_group_id"] for r in rows): return None
+def grouped_metrics(rows, logits, labels, group_field="source_group_id"):
+    if group_field not in {"source_group_id", "participant_id"}:
+        raise ValueError("Unsupported grouping field")
+    if not rows or not all(r[group_field] for r in rows): return None
     groups=defaultdict(list)
-    for i,r in enumerate(rows): groups[r["source_group_id"]].append(i)
+    for i,r in enumerate(rows): groups[r[group_field]].append(i)
     yt=[];yp=[]
     for group,idx in groups.items():
         labs={rows[i]["label_index"] for i in idx}
         if len(labs)!=1: return {"status":"not_computed","reason":"group contains multiple labels"}
         avg=[sum(logits[i][c] for i in idx)/len(idx) for c in range(len(labels))]
         yt.append(next(iter(labs))); yp.append(max(range(len(avg)),key=avg.__getitem__))
-    out=metrics(yt,yp,labels);out["source_groups"]=len(groups);return out
+    out=metrics(yt,yp,labels)
+    out["source_groups"]=len(groups)
+    out["grouping_field"]=group_field
+    return out
+
+
+def identity_metrics(rows, logits, yt, yp, labels, group_unit, seed=20261226, reps=500):
+    if group_unit == "participant_id":
+        return (
+            grouped_metrics(rows, logits, labels, group_field="participant_id"),
+            participant_bootstrap(rows, yt, yp, labels, seed, reps),
+        )
+    if group_unit == "source_recording":
+        return (
+            grouped_metrics(rows, logits, labels, group_field="source_group_id"),
+            None,
+        )
+    if group_unit in {"clip_only", "unknown"}:
+        return None, None
+    raise ValueError(f"Unsupported identity granularity: {group_unit}")
 
 
 def participant_bootstrap(rows,yt,yp,labels,seed=20261226,reps=500):
@@ -113,6 +134,48 @@ def participant_bootstrap(rows,yt,yp,labels,seed=20261226,reps=500):
         "balanced_accuracy_ci95":[scores[int(.025*(len(scores)-1))],scores[int(.975*(len(scores)-1))]],"seed":seed}
 
 
+def validate_source_authorization(record, expected_source_id):
+    required = (
+        "source_id",
+        "dataset_doi",
+        "dataset_version",
+        "dataset_license_spdx",
+        "rights_status",
+        "file_manifest_verified",
+        "media_checksums_verified",
+        "evaluation_authorized",
+        "owner_research_authorized",
+        "commercial_use_authorized",
+        "variant",
+        "group_unit",
+    )
+    missing = [key for key in required if key not in record]
+    if missing:
+        raise ValueError(f"Source authorization missing fields: {missing}")
+    if record["source_id"] != expected_source_id:
+        raise ValueError("Source authorization ID does not match expected source")
+    if record["dataset_license_spdx"] != "CC0-1.0":
+        raise ValueError("VID dataset license must be reviewed as CC0-1.0 before evaluation")
+    if record["rights_status"] != "verified":
+        raise ValueError("Dataset/file rights have not been fully verified")
+    if record["file_manifest_verified"] is not True:
+        raise ValueError("Official Dataverse file manifest has not been verified")
+    if record["media_checksums_verified"] is not True:
+        raise ValueError("Official media checksums have not been verified")
+    if record["evaluation_authorized"] is not True:
+        raise ValueError("External evaluation is not authorized in the source manifest")
+    if record["owner_research_authorized"] is not True:
+        raise ValueError("Owner research authorization is not recorded")
+    if record["commercial_use_authorized"] is not False:
+        raise ValueError("Commercial use must be explicitly unauthorized")
+    if record["variant"] != "blurred":
+        raise ValueError("Only the reviewed blurred VID variant is allowed")
+    if record["group_unit"] not in {
+        "participant_id", "source_recording", "clip_only", "unknown"
+    }:
+        raise ValueError("Unsupported group identity granularity")
+
+
 def run(args):
     import numpy as np
     import torch
@@ -120,6 +183,9 @@ def run(args):
     cp=Path(args.checkpoint).resolve(strict=True); enc=Path(args.encoder_weights).resolve(strict=True)
     mf=Path(args.manifest_csv).resolve(strict=True); lm=Path(args.label_map_json).resolve(strict=True)
     ref=Path(args.reference_manifest).resolve(strict=True); out=Path(args.output).absolute()
+    auth_path=Path(args.source_authorization_json).resolve(strict=True)
+    authorization=json.loads(auth_path.read_text(encoding="utf-8"))
+    validate_source_authorization(authorization,args.expected_source_id)
     if out.exists() or out.is_symlink(): raise FileExistsError(f"Report already exists: {out}")
     ck=torch.load(cp,map_location="cpu",weights_only=True); labels=ck["labels"]
     if len(labels)!=2: raise ValueError("Only two-class checkpoint supported")
@@ -143,14 +209,24 @@ def run(args):
                 "participant_id":r["participant_id"],"actual":labels[y],"predicted":labels[p],
                 "confidence":float(prob[p]),"sha256":r["sha256"]})
     yp=[max(range(len(labels)),key=x.__getitem__) for x in logits]
+    source_group_result, participant_result = identity_metrics(
+        rows, logits, yt, yp, labels, authorization["group_unit"],
+        args.seed, args.bootstrap_replicates
+    )
     report={"status":"external_source_evaluation_completed","evaluation_only":True,
         "threshold_policy":"argmax; no threshold tuning","source_id":args.expected_source_id,
         "split":"external_test","variant":"blurred","media_count":len(rows),"labels":labels,"label_map":mapping,
+        "source_rights":{"dataset_doi":authorization["dataset_doi"],
+            "dataset_version":authorization["dataset_version"],
+            "dataset_license_spdx":authorization["dataset_license_spdx"],
+            "file_manifest_verified":authorization["file_manifest_verified"],
+            "media_checksums_verified":authorization["media_checksums_verified"],
+            "group_unit":authorization["group_unit"]},
         "model":{"checkpoint_sha256":sha(cp),"encoder_sha256":eh,"training_source_commit":cfg.get("source_commit"),
             "trainer_sha256":cfg.get("trainer_sha256"),"frames":ck["frames"],"size":ck["size"]},
         "manifest_sha256":sha(mf),"reference_manifest_sha256":sha(ref),
-        "metrics":{"clip":metrics(yt,yp,labels),"source_group":grouped_metrics(rows,logits,labels),
-            "participant_cluster_bootstrap":participant_bootstrap(rows,yt,yp,labels,args.seed,args.bootstrap_replicates)},
+        "metrics":{"clip":metrics(yt,yp,labels),"source_group":source_group_result,
+            "participant_cluster_bootstrap":participant_result},
         "predictions":pred,"evaluated_at_utc":datetime.now(timezone.utc).isoformat(),
         "limitations":["Does not establish CCTV or spontaneous real-world generalization.",
             "No training, checkpoint selection or threshold tuning was done on this source.",
@@ -165,8 +241,9 @@ def run(args):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ("dataset-root","manifest-csv","label-map-json","expected-source-id","checkpoint",
-                 "encoder-weights","reference-manifest","output"): p.add_argument("--"+name,required=True)
+    for name in ("dataset-root","manifest-csv","label-map-json","source-authorization-json",
+                 "expected-source-id","checkpoint","encoder-weights","reference-manifest","output"):
+        p.add_argument("--"+name,required=True)
     p.add_argument("--threads",type=int,default=2);p.add_argument("--seed",type=int,default=20261226)
     p.add_argument("--bootstrap-replicates",type=int,default=500)
     a=p.parse_args(argv)
