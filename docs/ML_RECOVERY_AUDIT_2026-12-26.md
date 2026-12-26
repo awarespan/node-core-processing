@@ -42,6 +42,9 @@ The strongest existing Open Images V6 specialist selected for independent testin
 - Test recall: 0.519.
 - Test mAP@0.50: 0.548.
 - Test mAP@0.50:0.95: 0.399.
+- Checkpoint SHA-256: 4cf378391188d92bf7039563ffe3c3635d016ea49f688fcc7adfd3f7635212d5.
+- Test image+label index SHA-256: 6882798da61d059b11bf29b035b642a9f6425afa92e572d52038c411322ac0ad.
+- Evaluation log SHA-256: a1bf8d578193eaa7194fa5eda4430fe078af1279bd7a09788d464ad1bf1fa2c4.
 
 The test was run on the dataset's separate registered test split, not on the validation split. This is a real baseline, but recall is not adequate for safety-critical alerting. Investigate false negatives and false positives, then test against an additional camera/domain before deciding whether fine-tuning is worthwhile.
 
@@ -84,7 +87,7 @@ Do not resume or fine-tune that checkpoint. First establish one canonical, versi
 
 ## Immediate next gates
 
-- [ ] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
+- [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
 - [ ] Independently reproduce the human candidate's report and audit its source groups.
 - [ ] Implement and test the canonical Barkopedia taxonomy before any further audio experiment.
