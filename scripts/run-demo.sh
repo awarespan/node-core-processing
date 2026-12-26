@@ -21,6 +21,13 @@ if [[ ! -f "${AWARESPAN_ENV_FILE}" ]]; then
 fi
 # Read non-secret settings without sourcing the .env (values may contain shell metacharacters).
 read_env() { sed -n "s/^$1=//p" "${AWARESPAN_ENV_FILE}" | tail -n 1 | tr -d '\r'; }
+# Optional: fetch explicitly pinned model artifacts before starting the runtime.
+# This remains off unless AWARESPAN_MODEL_AUTO_FETCH=true is set in .env.
+MODEL_AUTO_FETCH="$(read_env AWARESPAN_MODEL_AUTO_FETCH)"; MODEL_AUTO_FETCH="${MODEL_AUTO_FETCH:-false}"
+if [[ "${MODEL_AUTO_FETCH,,}" == "true" ]]; then
+  echo "Preparing pinned AWARESPAN model artifacts from the private registry..."
+  "${PYTHON}" "${ROOT}/tools/fetch_model_artifacts.py" --root "${ROOT}" --config "${ROOT}/models/deployed/sources.json"
+fi
 RUNTIME_PORT="$(read_env RUNTIME_PORT)"; RUNTIME_PORT="${RUNTIME_PORT:-8766}"
 GATEWAY_PORT="$(read_env VOLUNTEER_GATEWAY_PORT)"; GATEWAY_PORT="${GATEWAY_PORT:-8443}"
 TLS="$(read_env VOLUNTEER_GATEWAY_TLS)"; TLS="${TLS:-false}"

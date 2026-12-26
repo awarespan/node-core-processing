@@ -76,3 +76,53 @@ The Python registry API is implemented in [`LocalModelRegistry`](../ml_pipeline/
 - `get_model(model_id: str, version: Optional[str]) -> Optional[ModelRegistryEntry]`
 - `list_models(modality=None, state=None, task=None) -> List[ModelRegistryEntry]`
 - `get_deployed_models() -> List[ModelRegistryEntry]`
+
+## Deployment-time artifact retrieval
+
+The deployed baseline weights currently live under `shared/models/` in the
+`awarespan/node-core-processing` source repository. A normal clone or update of
+that repository therefore restores those baseline files without needing the
+training VM.
+
+Additional, separately versioned weights belong in the private
+`awarespan/model-registry` GitHub Releases repository. The runtime checkout now
+includes `tools/fetch_model_artifacts.py` and the machine-readable source map
+`models/deployed/sources.json`. Each source-map entry must pin all of:
+
+- a stable model ID;
+- an exact release tag (never an implicit `latest`);
+- the exact artifact name in that release's `manifest.json`;
+- a destination path relative to this repository;
+- the expected SHA-256 from the reviewed release manifest.
+
+The fetcher downloads the release manifest and binary parts, checks part sizes
+and SHA-256 values, reconstructs the artifact, verifies its full size and
+SHA-256, and only then atomically installs it at the configured destination.
+It does not extract archives or execute downloaded content. Pre-releases are
+refused unless the specific source-map entry explicitly sets
+`allow_prerelease: true`.
+
+### Enable only after a model is approved
+
+1. Review the model's held-out evaluation, provenance, and dataset/weight
+   redistribution and deployment rights.
+2. Publish the approved artifact as a versioned release in
+   `awarespan/model-registry`.
+3. Add its exact release tag, artifact name, destination, and SHA-256 to
+   `models/deployed/sources.json`.
+4. Set `AWARESPAN_MODEL_AUTO_FETCH=true` in the deployment `.env`.
+5. Provide `AWARESPAN_MODEL_REGISTRY_TOKEN` as a read-only token for that
+   private repository, or use an authenticated GitHub CLI session. Never
+   commit the token.
+
+The normal launcher (`scripts/run-demo.sh`) runs the fetcher before starting
+the runtime only when that toggle is true. The default is false. An empty
+source map intentionally downloads nothing; it does not guess which model is
+appropriate. The runtime model manifest must point to the destination path
+pinned in each source-map entry.
+
+**Important:** existing research releases are not automatically approved for
+deployment. In particular, do not configure restricted dataset-derived
+checkpoints until their license and redistribution permissions are confirmed.
+A model being present in the private registry does not itself make it
+deployment-eligible.
