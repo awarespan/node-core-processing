@@ -101,6 +101,15 @@ A useful scientific reference was identified: Cussen, Lu and Reid, PLOS ONE (pub
 
 **Dog decision:** keep the pose estimator as a perception component only; keep ordinary behaviour and growl models as auxiliary research only; do not train a dog-threat classifier until we have temporally annotated, source-identified, rights-documented threat and non-threat footage. Separate dog-directed aggression from human-directed threat, and include neutral, affiliative, play, avoidance and uncertain examples. An observed posture, emotion label, growl, or breed must not alone be treated as proof of threat. Seek lawful access to the referenced archival videos or build a consented, professionally reviewed annotation set. Keep a held-out dog/source split that is never reused for model selection.
 
+A first code-level annotation foundation has now been added on this recovery branch:
+
+- ml_pipeline/taxonomy/dog_behavior_schema.py defines the observed-event vocabulary, dog/human/unknown interaction targets, human-reviewed threat/not-threat/uncertain states, timestamp/source-group metadata, evidence links, and validation rules.
+- tests/test_dog_behavior_schema.py covers eight focused cases. All eight passed using an isolated import harness; the Pi's minimal system Python lacks the repository's optional dotenv/pytest dependencies, so no packages were installed. A full project test run in the pinned training environment remains a required CI gate.
+- docs/DOG_THREAT_ANNOTATION_PROTOCOL.md describes the draft annotation workflow and scientific boundary.
+
+This is a data/annotation contract only. It is not wired into inference, it does not create labels for existing footage, and it is not a dog-threat model.
+
+
 ## Recovery sequence
 
 1. **Freeze autonomous execution.** Keep the campaign supervisor paused. No training until every run has a reviewed configuration, immutable manifest, group-disjoint splits, clear stop conditions, and an evaluation plan.
@@ -123,7 +132,7 @@ A useful scientific reference was identified: Cussen, Lu and Reid, PLOS ONE (pub
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
 - [ ] Audit human candidate provenance and source groups; preserve its once-used test set and obtain participant/source-independent external evaluation.
-- [ ] Obtain lawful, temporally labelled dog threat/non-threat video; keep the existing pose, ordinary-behaviour and growl components explicitly auxiliary.
+- [ ] Obtain lawful, temporally labelled dog threat/non-threat video; the draft annotation schema/protocol is in place, but integration and data collection remain open. Keep existing pose, ordinary-behaviour and growl components explicitly auxiliary.
 - [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
