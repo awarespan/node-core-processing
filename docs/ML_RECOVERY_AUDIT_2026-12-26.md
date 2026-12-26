@@ -87,6 +87,20 @@ The source audit also found independent training/evaluation defects:
 These issues mean the experiment's own training summary and split construction are not dependable. Fixing only class weights would leave the fundamental defects in place. Keep the old checkpoint quarantined and rebuild the experiment from a corrected data contract.
 
 
+### Dog threat detection and data gap
+
+Existing candidates were audited on 2026-12-26:
+
+- PRS Group 28 dog behaviour: 202 source clips, 196 marked valid; 30 walking/running, 23 eating/drinking, 26 playing alone, 50 lying/sleeping, 37 sitting, 36 standing. None of these labels means aggression or threat. The fused five-class experiment's 33-clip test reports accuracy 0.667, balanced accuracy 0.669, and macro-F1 0.653. Its report marks the source test as iteratively reused, so it is not a clean final benchmark. Report SHA-256: 1831f02d1a6dc3221740c8e72c86095456ace0f6d26c1d23deb4dbfbceaa6333; fused checkpoint SHA-256: c6b843a5e4edf57dbc58eadf8ecebfc583bb322fd637c6b2cfe441467175552a; source label CSV SHA-256: c8067d0c8e036f52df1e8973cc506f9d873e34c58b46143536fe4c5eab93ab91.
+- TigDog: 192 intervals across six ordinary action labels; test accuracy 0.075 and balanced accuracy 0.10. It is not a threat dataset. Report SHA-256: af6eafe315e4e3c76c62add29e046afd7cf32ff6419ec50b9acf86e3aec892ba.
+- Growl-event classifiers: three repeated tests reported growl precision/recall of 0.731/0.826 (n=46), 0.632/0.923 (n=78), and 0.551/0.971 (n=210). Each test subset came from a single dog, and all selected recordings were dog-human social-play sessions. The model detects an acoustic growl event, not threat or aggression. The source license metadata conflicts (bundled CC BY-NC 4.0 versus Zenodo CC BY 4.0); treat as non-commercial only pending clarification. Report SHA-256 values: 4c772c4ece3967bcee52a6a54ef0b6784bd7b4984fd21ae722c53edbe9dd4a1c, e408ffea3a52f2d2840d73a2e635b8ad20c22a5072f79838d96979ff20878fc1, ee7216854bad47f87db40c0bad0d8b3a99334764678bd08ebd6d3ddcbae657f2.
+- Dog emotion image proxies use subjective facial emotion labels, not ethological threat-behaviour ground truth. The source image rights/provenance are also incomplete or inconsistent. Do not promote them as aggression models.
+- Harvard DogEmo AP face data is emotion/context image data, not temporal aggression ground truth; its supplied test covers only Fear and Frustration, and the parent Dog Clips corpus has separate copyright restrictions.
+
+A useful scientific reference was identified: Cussen, Lu and Reid, PLOS ONE (published 19 November 2025), studied violent intraspecific aggression in 137 dogs using archival model-conspecific screening videos. Its data availability points to Zenodo DOI 10.5281/zenodo.17253397; that Zenodo record contains only an 81.1 KB S2 Datasets.xlsx file, not the source video footage. The linked CC BY 4.0 Figshare behaviour inventory and tables can inform definitions and analysis, but they cannot train a video model. The paper is about dog-to-dog intraspecific aggression and must not be treated as ground truth for dog-to-human threats. Sources: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0335278 and https://zenodo.org/records/17253397.
+
+**Dog decision:** keep the pose estimator as a perception component only; keep ordinary behaviour and growl models as auxiliary research only; do not train a dog-threat classifier until we have temporally annotated, source-identified, rights-documented threat and non-threat footage. Separate dog-directed aggression from human-directed threat, and include neutral, affiliative, play, avoidance and uncertain examples. An observed posture, emotion label, growl, or breed must not alone be treated as proof of threat. Seek lawful access to the referenced archival videos or build a consented, professionally reviewed annotation set. Keep a held-out dog/source split that is never reused for model selection.
+
 ## Recovery sequence
 
 1. **Freeze autonomous execution.** Keep the campaign supervisor paused. No training until every run has a reviewed configuration, immutable manifest, group-disjoint splits, clear stop conditions, and an evaluation plan.
@@ -109,6 +123,7 @@ These issues mean the experiment's own training summary and split construction a
 - [x] Reproduce and archive the weapon test metrics with checkpoint and test-manifest SHA-256 values.
 - [ ] Review weapon false negatives and false positives; no retraining until error analysis is complete.
 - [ ] Audit human candidate provenance and source groups; preserve its once-used test set and obtain participant/source-independent external evaluation.
+- [ ] Obtain lawful, temporally labelled dog threat/non-threat video; keep the existing pose, ordinary-behaviour and growl components explicitly auxiliary.
 - [ ] Implement and test the canonical Barkopedia taxonomy, correct metric aggregation, and publisher-split preservation before any further audio experiment.
 - [ ] Repair or replace the broken CCTV Cam7 test manifest before use.
 - [ ] Keep the autopilot disabled until it becomes a review-gated scheduler with reliable process tracking and hard stop conditions.
