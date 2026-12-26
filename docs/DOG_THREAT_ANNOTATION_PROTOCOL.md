@@ -63,6 +63,14 @@ Dataset card and terms: https://huggingface.co/datasets/ogmen/K9Bench
 - Preserve neutral, affiliative, play, investigation, avoidance, and ordinary movement as distinct observed contexts.
 - Keep label provenance and reviewer identity; disagreements should be adjudicated rather than silently collapsed.
 
+## Current benign-play audio reference and no-threat boundary
+
+The Dog Play Pant dataset (Zenodo DOI 10.5281/zenodo.23806945, CC BY 4.0) contains 30 continuous dog-human social-play sessions from 17 dogs with timestamped sound-event annotations. Its expert-reviewed second layer includes 198 growl events across 10 dogs and 13 sessions, as well as pant and grunt events. These are benign-play examples and are useful to show that a growl is not a threat label.
+
+The original AWARESPAN growl-event experiments already used this exact source archive (matching published MD5), so the reacquired copy is not an independent test set. It must not be used to claim new external validation. Any future split for this corpus must be grouped by dog, not by clip or segment, and must remain strictly within the scope of acoustic sound-event recognition.
+
+A separate free-ranging-dog seasonal-fair dataset (Mendeley DOI 10.17632/gsvmfgxcfs.1, CC BY 4.0) publishes only two CSV files; its public file manifest contains no video. It includes precise site/location and individual-dog identification fields. The data table was not downloaded or imported. It can inform context/ethogram design only, not video training.
+
 ## Data and evaluation requirements
 
 Before training, obtain lawful video rights, time-bounded annotations, source/dog identity groups, and independent reviewer agreement. Keep a locked test set separated by both source group and dog identity. Evaluate dog-directed and human-directed tasks separately. Report event-level and window-level precision/recall, confusion matrices, false-positive contexts, false-negative contexts, calibration, and abstention coverage.
