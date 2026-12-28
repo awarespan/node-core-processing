@@ -116,8 +116,10 @@ class RuntimeCore:
             "speaker_output_device": str(status.get("device") or ""),
             "speaker_output_cards": status.get("cards", []),
             "speaker_output_reason": str(status.get("reason") or "unknown"),
-            # The portal supplies video only when the Pi has no usable camera.
-            "browser_camera_allowed": not bool(devices["camera_available"]),
+            # Volunteer video is independent of local V4L2 hardware. The live
+            # Pi camera-capture path is not deployed; the volunteer gateway is
+            # the supported live video source for this prototype.
+            "browser_camera_allowed": bool(self.settings.volunteer_gateway_enabled),
             # Audio capture is deliberately fail-closed until the Pi audio
             # inference path is deployed and playback/capture ownership is safe.
             "browser_microphone_allowed": False,
@@ -520,9 +522,8 @@ class RuntimeCore:
                             await websocket.send(json.dumps({"type": "source_rejected", "source": "camera",
                                                              "reason": "Pi camera is available; browser camera donation is not needed."}))
                     if mode in ("microphone", "both"):
-                        reason = ("Pi audio output is attached; browser audio capture is disabled."
-                                  if caps["speaker_output_available"] else
-                                  "Pi runtime audio ingestion is not enabled.")
+                        reason = str(caps.get("browser_microphone_reason") or
+                                     "Pi runtime audio ingestion is not enabled.")
                         await websocket.send(json.dumps({"type": "source_rejected", "source": "microphone",
                                                          "reason": reason}))
         except Exception as exc:
