@@ -127,6 +127,19 @@ class RuntimeCore:
             "audio_owner": "raspberry_pi" if available else "none",
         }
 
+    def readiness_status(self, capabilities: Optional[Dict[str, object]] = None) -> Dict[str, bool]:
+        """Expose local readiness separately from process liveness and cloud availability."""
+        caps = capabilities or self.refresh_audio_capabilities()
+        return {
+            "local_inference_ready": bool(self.detector is not None and self.assessor is not None),
+            "live_video_source_ready": bool(caps.get("camera_available") or caps.get("browser_camera_allowed")),
+            "offline_incident_queue_ready": self.event_queue is not None,
+            "backend_identity_available": bool(self.settings.node_id and self.settings.device_secret),
+            "audio_ingestion_ready": bool(getattr(self, "audio_ingestion", None)),
+            "audio_inference_ready": bool(getattr(getattr(self, "audio_classifier", None), "ready", False)),
+            "deterrence_enabled": bool(getattr(self.deterrence, "enabled", False)),
+        }
+
     def capability_message(self) -> Dict[str, object]:
         return {"type": "capabilities", "node": self.settings.node_id, **self.refresh_audio_capabilities()}
 
@@ -454,8 +467,13 @@ class RuntimeCore:
             path = websocket.request.path
 
         if path == "/health":
-            await websocket.send(json.dumps({"status": "ok", "node": self.settings.node_id,
-                                             "capabilities": self.refresh_audio_capabilities()}))
+            capabilities = self.refresh_audio_capabilities()
+            await websocket.send(json.dumps({
+                "status": "ok",
+                "node": self.settings.node_id,
+                "capabilities": capabilities,
+                "readiness": self.readiness_status(capabilities),
+            }))
             await websocket.close()
             return
         elif path == "/ingest":

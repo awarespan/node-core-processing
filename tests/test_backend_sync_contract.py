@@ -200,3 +200,33 @@ def test_telegram_bot_photo_forwards_only_test_incidents_with_annotated_evidence
     assert event.source_id == "telegram_bot_test"
     assert event.action == "test"
     assert "forwarded to Android" in messages[-1]
+
+
+def test_transient_enrollment_failure_preserves_local_identity_for_offline_operation(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    env_file = tmp_path / ".env"
+    original_env = "PI_NODE_ID='node-existing-123'\nPI_DEVICE_SECRET='local-device-secret'\n"
+    env_file.write_text(original_env)
+    settings = SimpleNamespace(
+        backend_api_url="https://backend.example.test",
+        backend_api_key="enrollment-key",
+        node_id="node-existing-123",
+        device_secret="local-device-secret",
+        mqtt_client_id="node-existing-123",
+        state_dir=str(tmp_path / "state"),
+        env_file_path=env_file,
+    )
+    monkeypatch.setattr("node_runtime.communications.backend_sync.get_settings", lambda: settings)
+    post = Mock(return_value=Mock(status_code=503, text="Service Unavailable"))
+    monkeypatch.setattr("node_runtime.communications.backend_sync.requests.post", post)
+
+    sync = BackendSync()
+
+    assert sync.ready is True
+    assert sync.node_id == "node-existing-123"
+    assert sync.device_secret == "local-device-secret"
+    assert sync.headers["X-Node-Id"] == "node-existing-123"
+    assert sync.headers["X-Device-Secret"] == "local-device-secret"
+    assert sync.last_enrollment_error == "HTTP 503: Service Unavailable"
+    assert env_file.read_text() == original_env
