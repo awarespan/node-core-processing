@@ -5,7 +5,7 @@ from ml_pipeline.training.portable_video import fit, model_for, safe_output
 
 def config():
     return dict(seed=42, epochs=2, patience=2, batch=2, workers=0, device="cpu",
-                amp=False, lr=.001, reserve_gib=4, labels=["ordinary_activity","violent_action"],
+                amp=False, lr=.001, reserve_gib=0, labels=["ordinary_activity","violent_action"],
                 frames=4, size=96, unfreeze=0)
 
 def toy():

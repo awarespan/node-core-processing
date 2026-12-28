@@ -28,7 +28,7 @@ def test_training_writes_each_epoch(tmp_path):
     from ml_pipeline.training.portable_video import fit
     torch.set_num_threads(1)
     c=dict(seed=42,epochs=2,patience=2,batch=2,workers=0,device="cpu",
-           amp=False,lr=.001,reserve_gib=4,labels=["ordinary_activity","violent_action"],
+           amp=False,lr=.001,reserve_gib=0,labels=["ordinary_activity","violent_action"],
            frames=4,size=96,unfreeze=0,archive_epochs=True,source_commit="a"*40)
     data=[(torch.tensor([float(i),1.]),i%2,str(i)) for i in range(4)]
     run=tmp_path/"test-run"
