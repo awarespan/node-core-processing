@@ -69,9 +69,9 @@ video { width: 100%; border-radius: 6px; background: #000; margin-top: 10px; tra
     <div class="field">
       <label for="capability">Device Role</label>
       <select id="capability">
-        <option value="both">Camera & Microphone</option>
-        <option value="camera">Camera Only</option>
-        <option value="microphone">Microphone Only</option>
+        <option value="camera" selected>Camera Only</option>
+        <option value="both" disabled>Camera + Microphone (audio not available)</option>
+        <option value="microphone" disabled>Microphone Only (not available)</option>
       </select>
     </div>
     <button id="btnAuth">Authorize & Connect</button>
@@ -302,18 +302,23 @@ class VolunteerPortalAPI:
                 return 400, {"ok": False, "success": False, "message": "Invalid JSON body"}
 
         code = str(data.get("totp_code", "")).strip()
-        capability_str = str(data.get("capability", data.get("scope", "both"))).lower()
-
-        caps = {"camera", "microphone"}
-        if capability_str in ("camera", "camera_only"):
-            caps = {"camera"}
-        elif capability_str in ("microphone", "mic_only"):
-            caps = {"microphone"}
+        capability_str = str(data.get("capability", data.get("scope", "camera"))).lower()
 
         success, msg = self.auth_mgr.verify_attempt(client_ip, code)
         if not success:
             return 401, {"ok": False, "success": False, "message": msg}
 
+        if capability_str in ("microphone", "mic_only"):
+            return 403, {
+                "ok": False,
+                "success": False,
+                "message": "Microphone ingestion is not enabled on this node.",
+            }
+
+        # Camera is the only currently deployed volunteer input. Legacy clients
+        # requesting both are safely downgraded; microphone is never granted.
+        caps = {"camera"}
+        rejected_caps = ["microphone"] if capability_str in ("both", "camera_microphone", "camera_and_microphone") else []
         ok, token, token_msg = self.session_mgr.issue_pairing_token(caps)
         if not ok:
             return 429, {"ok": False, "success": False, "message": token_msg}
@@ -321,11 +326,13 @@ class VolunteerPortalAPI:
         return 200, {
             "ok": True,
             "success": True,
-            "message": "Authenticated successfully",
+            "message": ("Camera authorized; microphone ingestion is not enabled on this node."
+                        if rejected_caps else "Authenticated successfully"),
             "pairing_token": token,
             "session_token": token,
             "token": token,
             "granted_capabilities": list(caps),
+            "rejected_capabilities": rejected_caps,
             # The one-use pairing token expires quickly; the redeemed session is
             # allowed to live longer. The UI tracks both lifetimes separately.
             "expires_in": int(self.session_mgr.pairing_timeout),
@@ -375,6 +382,9 @@ class VolunteerPortalAPI:
             "volunteer_max_fps": 15,
             "ideal_resolution": [640, 480],
             "audio_sample_rate": 16000,
+            "camera_enabled": bool(self.settings.volunteer_gateway_enabled),
+            "microphone_enabled": False,
+            "audio_ingestion_status": "not_deployed",
         }
 
     def render_static_file(self, relative_path: str) -> Optional[Tuple[int, str, bytes]]:

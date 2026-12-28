@@ -190,7 +190,7 @@ class VolunteerGatewayServer:
                         payload)
 
             totp_code = request_headers.get("X-TOTP-Code", "")
-            capability = request_headers.get("X-Volunteer-Capability", "both")
+            capability = request_headers.get("X-Volunteer-Capability", "camera")
             operator_id = request_headers.get("X-Operator-ID", "")
             status_code, data = self.api.handle_auth_request(
                 {"totp_code": totp_code, "capability": capability, "operator_id": operator_id},
@@ -332,19 +332,20 @@ class VolunteerGatewayServer:
                     # 2. Direct WebSocket Authentication (legacy first-time portal flow).
                     if mtype == "auth" and not session:
                         totp_code = str(data.get("totp_code", "")).strip()
-                        cap_str = str(data.get("capability", "both")).lower()
-                        caps = {"camera", "microphone"}
-                        if cap_str in ("camera", "camera_only"):
-                            caps = {"camera"}
-                        elif cap_str in ("microphone", "mic_only"):
-                            caps = {"microphone"}
-
+                        cap_str = str(data.get("capability", "camera")).lower()
                         success, msg = self.auth_mgr.verify_attempt(client_ip, totp_code)
                         if not success:
                             await websocket.send(json.dumps({"type": "error", "message": msg}))
                             await websocket.close(1008, msg)
                             return
+                        if cap_str in ("microphone", "mic_only"):
+                            msg = "Microphone ingestion is not enabled on this node."
+                            await websocket.send(json.dumps({"type": "error", "code": "microphone_unavailable", "message": msg}))
+                            await websocket.close(1008, msg)
+                            return
 
+                        caps = {"camera"}
+                        rejected_caps = ["microphone"] if cap_str in ("both", "camera_microphone", "camera_and_microphone") else []
                         ok, sess, msg = self.session_mgr.create_direct_session(client_ip, caps)
                         if not ok or not sess:
                             await websocket.send(json.dumps({"type": "error", "message": msg}))
@@ -358,7 +359,9 @@ class VolunteerGatewayServer:
                             "source_id": session.source_id,
                             "session_id": session.session_id,
                             "granted_capabilities": list(caps),
-                            "message": "Authorized by operator TOTP",
+                            "rejected_capabilities": rejected_caps,
+                            "message": ("Authorized for camera; microphone ingestion is not enabled."
+                                        if rejected_caps else "Authorized by operator TOTP"),
                         }))
                         continue
 
@@ -519,7 +522,7 @@ class VolunteerGatewayServer:
             return web.Response(status=200, headers=self._cors_headers())
         status, data = self.api.handle_auth_request({
             "totp_code": request.headers.get("X-TOTP-Code", ""),
-            "capability": request.headers.get("X-Volunteer-Capability", "both"),
+            "capability": request.headers.get("X-Volunteer-Capability", "camera"),
             "operator_id": request.headers.get("X-Operator-ID", ""),
         }, request.remote or "127.0.0.1")
         return web.json_response(data, status=status, headers=self._cors_headers())
