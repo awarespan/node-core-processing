@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "taxonomy_id": "awarespan-threat-taxonomy",
-  "version": "1.0.0",
-  "last_updated": "2026-11-12T01:45:00Z",
+  "version": "1.2.0",
+  "last_updated": "2026-12-19T13:55:00Z",
   "author": "AWARESPAN Safety Engineering",
   "contact": "awarespan@bchbenjamin.in",
   "description": "Comprehensive, vendor-agnostic threat and safety event taxonomy for edge multimodal intelligence.",
@@ -304,6 +304,79 @@
         "operator_alert",
         "soft_deterrence"
       ]
+    },
+    "weapon.general": {
+      "parent_category": "weapon",
+      "display_name": "Generic Visible Weapon",
+      "definition": "Visible weapon object; source subtypes are mapped to one generic class and must not be reported as a firearm/blade subtype.",
+      "modality": "visual",
+      "task": "object_detection",
+      "severity": 3,
+      "default_confidence_threshold": 0.5,
+      "evidence_requirements": "Verified bounding box; research class is generic weapon only.",
+      "threat_tier": 1,
+      "allowed_actions": [
+        "log_only"
+      ]
+    },
+    "human_activity.aggression.physical": {
+      "parent_category": "human_activity",
+      "display_name": "Physical Aggression (Observable)",
+      "definition": "Temporally observable physical aggression such as striking, grappling or an altercation; do not infer intent, anger or identity.",
+      "modality": "visual",
+      "task": "temporal_action_recognition",
+      "severity": 3,
+      "default_confidence_threshold": 0.6,
+      "evidence_requirements": "Temporal evidence over a clip; AirTLab violent/non-violent is a limited physical-violence proxy only.",
+      "threat_tier": 1,
+      "allowed_actions": [
+        "log_only"
+      ]
+    },
+    "animal.companion.dog.threat_behavior": {
+      "parent_category": "animal",
+      "display_name": "Dog Threatening Behaviour",
+      "definition": "Observable dog behaviour that poses an immediate threat, based on behaviour-labelled evidence; not an inference of internal emotion.",
+      "modality": "visual",
+      "task": "temporal_action_recognition",
+      "severity": 2,
+      "default_confidence_threshold": 0.6,
+      "evidence_requirements": "Temporal behaviour labels; ambiguous, fearful, anxious or unknown states abstain.",
+      "threat_tier": 1,
+      "allowed_actions": [
+        "log_only"
+      ]
+    },
+    "animal.companion.dog.non_threat_behavior": {
+      "parent_category": "animal",
+      "display_name": "Dog Non-threatening Behaviour",
+      "definition": "Reviewed observable behaviour not indicating a threat; fearful, anxious, ambiguous or unknown states are not automatically negative.",
+      "modality": "visual",
+      "task": "temporal_action_recognition",
+      "severity": 0,
+      "default_confidence_threshold": 0.6,
+      "evidence_requirements": "Reviewed behaviour labels; explicit uncertainty/abstention required.",
+      "threat_tier": 0,
+      "allowed_actions": [
+        "log_only"
+      ]
     }
+  },
+  "project_scope": {
+    "current": [
+      "weapon.general",
+      "human_activity.aggression.physical",
+      "animal.companion.dog.threat_behavior",
+      "animal.companion.dog.non_threat_behavior",
+      "human.presence.person",
+      "animal.companion.dog"
+    ],
+    "future_only": [
+      "human_activity.other_threats",
+      "animal.other_animals",
+      "hazard.fire.flame",
+      "hazard.fire.smoke"
+    ],
+    "note": "Only the three solid branches in the owner-approved diagram are active. Dashed branches are future only."
   }
 }

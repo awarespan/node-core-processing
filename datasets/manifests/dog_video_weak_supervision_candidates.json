@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "dog-video-weak-supervision-candidates-20261220",
+  "status": "DISCOVERY_ONLY_CANDIDATE_CATALOGUE",
+  "target": "temporal dog behaviour research pilot; not a validated threat classifier",
+  "sources": [
+    {
+      "file": "/mnt/awarespan-training-data/datasets/candidates/dog-aggressive-bimodal-plos2015/S1-treatment-stimuli.mp4",
+      "label_candidate": "aggressive_signal_stimulus",
+      "label_strength": "paper-described stimulus; segment-level visual review required",
+      "license": "CC BY 4.0",
+      "source": "Déaux et al. 2015 PLOS ONE S1 Video",
+      "sha256": "c6829be13a82c7f386f0c596a2b010a4f95339937f40af1476dcd593863abba5",
+      "duration_seconds": 45.88
+    },
+    {
+      "file": "/mnt/awarespan-training-data/datasets/candidates/dog-commons-weak-video-20261220/angry-dog-rome.webm",
+      "label_candidate": "aggressive_or_distressed_signal_weak",
+      "label_strength": "uploader title only; mandatory manual ethological review",
+      "license": "CC BY-SA 3.0",
+      "source": "Nicholas Gemini, Wikimedia Commons Angry dog.webm",
+      "sha256": "bd15484dd453e2f58004b1aa892108b2f2be32dc7ed5424baef0b8acfee9cc2d",
+      "duration_seconds": 59.07
+    },
+    {
+      "file": "/mnt/awarespan-training-data/datasets/candidates/dog-commons-weak-video-20261220/puppies-play-fighting.webm",
+      "label_candidate": "playful_non_threat_context_weak",
+      "label_strength": "uploader description only; mandatory manual review",
+      "license": "CC BY-SA 3.0",
+      "source": "Tim Sweet, Wikimedia Commons Goldendoodle and Black Lab puppies play fighting",
+      "sha256": "8e0fc81f4ce401a16f3c223e1d370057b70fa6d58f4c4ee27d517434825d32dc",
+      "duration_seconds": 71.77
+    },
+    {
+      "file": "/mnt/awarespan-training-data/datasets/candidates/dog-commons-weak-video-20261220/dog-laying-relaxed.webm",
+      "label_candidate": "relaxed_non_threat_context_weak",
+      "label_strength": "uploader description only; decoder failed on AV1 in current OpenCV build; do not train until transcoded and revalidated",
+      "license": "CC BY 4.0",
+      "source": "Vitaly Zdanevich, Wikimedia Commons Batumi2025dog-laying-relax.webm",
+      "sha256": "ab9f3d3e5e8b696e0b4430f4370bb5082e4c5c64a9cffece0445f5fc1a8f423e",
+      "duration_seconds": 14.7
+    }
+  ],
+  "policy": {
+    "research_only": true,
+    "commercially_cleared": false,
+    "weak_labels_must_not_be_treated_as_expert_ground_truth": true,
+    "source_video_grouping_required": true,
+    "no_random_frame_split": true,
+    "keep_play_fighting_separate_from_social_aggression": true,
+    "no_test_dog_response_relabelled_as_aggression": true,
+    "cc_by_sa_assets_require_share_alike_review_before_distribution_or_commercial_use": true
+  },
+  "training_decision": "pilot_preparation_only_until_segment_boundaries_and_behaviour_labels_are_reviewed; insufficient independent source videos for a reliable dog-threat model",
+  "deployment_eligible": false,
+  "modality": "video",
+  "task": "temporal_action_recognition",
+  "format": "candidate video sources; per-source media formats vary",
+  "license": "Mixed or unverified per-source terms; this is a discovery-only candidate catalogue. No training until each source and derivative-weight permission is individually cleared.",
+  "classes": [
+    "unverified_candidate_labels"
+  ]
+}

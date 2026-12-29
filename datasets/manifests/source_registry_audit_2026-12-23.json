@@ -1,0 +1,20 @@
+{
+  "reconciliation_timestamp": "2026-12-23T00:00:00Z",
+  "source_catalog_entry_count_note": "The metadata field \"source_catalog_entry_count=82\" was outdated and inaccurate. The actual reconciled count is 102 records (86 catalog + 16 addendum), plus 26 individual JSON manifests.",
+  "summary": {
+    "total_records": 128,
+    "by_category": {
+      "excluded": 4,
+      "rights_unresolved": 44,
+      "discovery_only": 0,
+      "rejected": 0,
+      "complete": 13,
+      "partial": 67
+    },
+    "complete": 13,
+    "excluded": 4,
+    "rights_unresolved": 44,
+    "discovery_only": 0,
+    "rejected": 0
+  }
+}

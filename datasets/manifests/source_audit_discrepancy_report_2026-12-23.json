@@ -1,0 +1,42 @@
+{
+  "audit_timestamp": "2026-12-23T00:00:00Z",
+  "source_catalog_entry_count_note": "The metadata field source_catalog_entry_count=82 was outdated and inaccurate. The actual reconciled count is 130 (86 catalog + 16 addendum + 28 individual manifests), totaling 130 source records.",
+  "catalog": {
+    "count": 86,
+    "notes": "Metadata claimed 82; actual count 86. 4 entries unaccounted. All entries reconciled with category status."
+  },
+  "addendum": {
+    "count": 16,
+    "notes": "16 new entries added 2026-12-23. Zero overlap with catalog. No duplicates detected."
+  },
+  "individual_manifests": {
+    "count_total": 28,
+    "valid_manifests": 28,
+    "error_manifests": 0,
+    "notes": "0 manifest files had parse errors and were excluded from reconciliation."
+  },
+  "summary": {
+    "total_records": 130,
+    "by_category": {
+      "excluded": 4,
+      "rights_unresolved": 44,
+      "discovery_only": 0,
+      "rejected": 0,
+      "complete": 13,
+      "partial": 69
+    },
+    "complete": 13,
+    "excluded": 4,
+    "rights_unresolved": 44,
+    "discovery_only": 0,
+    "rejected": 0,
+    "partial": 69
+  },
+  "key_discrepancies": [
+    "source_catalog_entry_count=82 field was outdated; actual count is 130",
+    "44/130 (33.8%) sources have RIGHTS_UNRESOLVED status requiring licence audit",
+    "4/130 (3.1%) sources are EXCLUDED (out of scope or licence conflict)",
+    "0 duplicates detected between catalog and addendum",
+    "0 manifest parse errors to investigate"
+  ]
+}

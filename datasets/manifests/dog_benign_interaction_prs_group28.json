@@ -1,0 +1,46 @@
+{
+  "dataset": "PRS Group28 human-dog interaction skeletons",
+  "license": "CC BY 4.0 annotations only; no raw MP4",
+  "clips": 144,
+  "classes": {
+    "hand_feeding": 34,
+    "no_interaction": 33,
+    "petting": 39,
+    "playing_together": 38
+  },
+  "run": "dog-benign-interaction-4class-20261219-r1",
+  "split": {
+    "train": [
+      99,
+      45
+    ],
+    "validation": [
+      22,
+      12
+    ],
+    "test": [
+      23,
+      10
+    ],
+    "pair_order": [
+      "clips",
+      "groups"
+    ],
+    "grouping": "connected dog/person/source-video components"
+  },
+  "best_epoch": 13,
+  "validation_balanced_accuracy": 0.375,
+  "test_accuracy": 0.34782608695652173,
+  "test_balanced_accuracy": 0.35833333333333334,
+  "test_recall": {
+    "hand_feeding": 0.6,
+    "no_interaction": 0.6666666666666666,
+    "petting": 0.0,
+    "playing_together": 0.16666666666666666
+  },
+  "checkpoint": "/mnt/awarespan-training-data/runs/awarespan/dog-benign-interaction-4class-20261219-r1/candidate.pt",
+  "checkpoint_sha256": "f98fe1251f048caa0de2388159aea100177341e08fb4de4fa9215cd05585242c",
+  "status": "WEAK_AUXILIARY_BASELINE_NOT_THREAT_MODEL",
+  "threat_positive_examples": 0,
+  "deployment_eligible": false
+}

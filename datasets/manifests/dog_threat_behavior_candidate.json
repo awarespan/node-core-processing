@@ -1,0 +1,397 @@
+{
+  "dataset_id": "dog-threat-behavior-candidate-audit",
+  "status": "BLOCKED_NEEDS_ETHOLOGICAL_BEHAVIOR_MEDIA",
+  "target": "Dog threatening/angry behaviour vs not threatening",
+  "accepted_weak_proxy": "datasets/manifests/dog_emotion_weak_proxy.json",
+  "sources_reviewed": [
+    {
+      "name": "Kaggle Dog Emotion Image Classification Dataset",
+      "license": "CC0 declared by original Kaggle listing",
+      "status": "WEAK_PROXY_ONLY",
+      "reason": "3,996 unique image-only samples; manually labelled facial emotions, no temporal ethology or per-image source URLs. Used only for a separate angry-expression proxy with uncertain class."
+    },
+    {
+      "name": "Free-ranging Dog Behavioural Dynamics at Seasonal Fairs (Mendeley)",
+      "license": "CC BY 4.0",
+      "status": "NOT_TRAINABLE_FROM_PUBLIC_FILES",
+      "reason": "Metadata describes behavioural observations and video IDs, but public dataset file/API listing exposed no downloadable media files.",
+      "corresponding_author_contact": "abhdra@iiserkol.ac.in",
+      "request_scope": "Ask for a de-identified video-only subset, event-level annotations if available, ethogram/codebook, dog/video identity grouping, consent and redistribution terms; avoid GPS/person metadata."
+    },
+    {
+      "name": "Canine emotion video dataset (Mangalore; 127 recordings)",
+      "license": "CC BY-NC-ND 4.0",
+      "status": "EXCLUDED",
+      "reason": "No-derivatives terms are incompatible with creating trained model derivatives without separate permission."
+    },
+    {
+      "name": "Roboflow Dog Emotion Detection (Aggressive/Passive)",
+      "license": "CC BY 4.0 declared on Universe page",
+      "status": "NOT_ACCEPTED",
+      "reason": "No dataset description/provenance or subject/split information; public export inaccessible from VM due Cloudflare/API gate. Labels not independently verified."
+    },
+    {
+      "name": "DogEmo / facial emotion video clips",
+      "license": "Not confirmed for AWARESPAN use",
+      "status": "NOT_A_THREAT_DATASET",
+      "reason": "Labels include fear/frustration/relaxed/happy; no verified aggression/threat behaviour class."
+    },
+    {
+      "name": "PRS Group 28 Indoor Dog Behaviour / Human-Dog Interaction dataset",
+      "license": "CC BY 4.0 annotations; third-party source clips restricted to non-commercial research/education",
+      "status": "AUXILIARY_BEHAVIOUR_ONLY_NOT_THREAT_LABELS",
+      "reason": "202 dog clips across six ordinary posture/activity labels and 147 interaction clips; no explicit threat/aggression class. Not dog threat/not-threat ground truth."
+    },
+    {
+      "name": "K9-Bench (907 dog videos, 4,744 QA pairs)",
+      "license": "CC BY-NC 4.0 dataset card plus restrictive terms; linked YouTube media remain third-party copyrighted",
+      "status": "NOT_ACCEPTED_FOR_TRAINING",
+      "reason": "Useful ethological taxonomy, but terms prohibit creating derivative datasets without written consent and do not convey video rights."
+    },
+    {
+      "name": "TigDog Dataset",
+      "license": "Non-commercial research only; underlying YouTube videos may be copyrighted",
+      "status": "ACQUIRED_NONCOMMERCIAL_RESEARCH_ONLY_ACTION_PRETRAINING_QUEUED",
+      "reason": "Acquired from official CALVIN page. Ordinary actions only; not threat labels; shot-disjoint split; no deployment.",
+      "scale": "86,306 frames; 102 shot ranges; 257 intervals; 214 selected intervals across 6 ordinary-action classes"
+    },
+    {
+      "name": "Dog Clip / DogEmo source dataset",
+      "license": "Underlying clips copyrighted; not publicly distributable",
+      "status": "REQUEST_ACCESS_CANDIDATE_NOT_TRAINING_READY",
+      "reason": "A 2024 study reports the Dog Clip dataset is not publicly available due to copyright and may be obtained on reasonable request from the authors of the original dataset. The related DogEmo Harvard Dataverse segmentation clips are public, but emotion labels are not equivalent to observable threat behaviours.",
+      "potential_contact": "ccorreicaeiro@lincoln.ac.uk",
+      "request_scope": "Ask whether a dog-threat-relevant subset can be licensed for research and whether labels reflect observable growl/snap/lunge/bite behaviour rather than facial emotion."
+    },
+    {
+      "name": "Roboflow Dog Emotion Videos reserve",
+      "license": "CC BY 4.0 claimed by project card; source media provenance not established",
+      "status": "EXCLUDED_AS_WEAK_EMOTION_PROXY",
+      "reason": "1,873 images labelled Aggressive/Anxiety/Fear/Happy, but no documented temporal behaviour protocol or clear source-video provenance. Do not treat image emotion labels as dog threat labels."
+    },
+    {
+      "name": "WildDog-Videos multi-view dataset",
+      "license": "Files restricted on Zenodo record",
+      "status": "NOT_ACCEPTED_RESTRICTED_AND_WRONG_SPECIES",
+      "reason": "Eight African wild dogs with tracking and ethogram annotations; useful ethology reference but not domestic dog data and files are restricted."
+    },
+    {
+      "name": "Free-ranging Dog Behavioural Dynamics at Seasonal Fairs (Mendeley Data, DOI 10.17632/gsvmfgxcfs.1)",
+      "authors": [
+        "Sourabh Biswas",
+        "Kalyan Ghosh",
+        "Hindolii Gope",
+        "Anindita Bhadra"
+      ],
+      "license": "CC BY 4.0",
+      "status": "HIGH_VALUE_VIDEO_ACCESS_CANDIDATE_NOT_ACQUIRED",
+      "reason": "West Bengal study across 14 fairs and 167 unique free-ranging dogs; behaviour observations include aggressive, territorial and vigilance states derived from 5\u201315 minute video recordings. Article reports instantaneous scan sampling at about two scans/minute, not event-boundary labels. Public Mendeley page lists CC BY 4.0 but no visible file inventory; API metadata/file listing requires OAuth. Request a de-identified video-only subset and annotation codebook from authors; do not infer frame-level event labels from sparse scans.",
+      "corresponding_author_contact": "abhdra@iiserkol.ac.in",
+      "request_scope": "Ask for a de-identified video-only subset, event-level annotations if available, ethogram/codebook, dog/video identity grouping, consent and redistribution terms; avoid GPS/person metadata."
+    },
+    {
+      "name": "Online videos indicate human and dog behaviour preceding dog bites and the context in which bites occur (Scientific Reports, 2018)",
+      "license": "YouTube source videos retain their owners rights; paper is open access",
+      "status": "ETHOLOGY_REFERENCE_ONLY_NOT_VIDEO_TRAINING_DATA",
+      "reason": "Study coded 143 bite videos and pre-bite behaviour in 56 videos. Useful for defining observable context and interaction annotation, but no reusable licensed video corpus is established. Do not download/repackage YouTube clips for training without rights."
+    },
+    {
+      "name": "PRS Group 28 Indoor Dog Behaviour and Human-Dog Interaction",
+      "url": "https://huggingface.co/datasets/melodyyyyy123/PRS-Group28-data",
+      "license": "CC BY 4.0 for annotations/manifests/skeletons; MP4s remain third-party licensed and shared non-commercially",
+      "status": "METADATA_AUDITED_VIDEO_SOURCE_FILTER_REQUIRED",
+      "inventory": {
+        "dog_clips": 202,
+        "valid_dog_clips": 196,
+        "source_videos": 68,
+        "dogs": 66,
+        "interaction_clips": 147,
+        "valid_interaction_clips": 144,
+        "interaction_sources": {
+          "youtube": 52,
+          "pexels": 43,
+          "mixkit": 3,
+          "smarthomebench": 9,
+          "interpet": 7,
+          "unresolved_or_project": 36
+        },
+        "dog_only_sources": {
+          "bilibili": 120,
+          "youtube": 82
+        }
+      },
+      "labels": {
+        "dog_only": {
+          "walking_run": 30,
+          "eating_drinking": 23,
+          "playing_alone": 26,
+          "lying_sleeping": 50,
+          "sitting": 37,
+          "standing": 36
+        },
+        "interaction": {
+          "playing_together": 40,
+          "petting": 39,
+          "hand_feeding": 35,
+          "no_interaction": 33
+        }
+      },
+      "reason": "No threat/growl/snap/bite labels. Dog-only clips all cite Bilibili/YouTube; do not acquire without rights clearance. Pexels/Mixkit interaction clips require exact item licence verification; Pexels identifiable-person bad-light restriction excludes aggression labelling. Possible non-threatening interaction reference only."
+    }
+  ],
+  "required_for_actual_model": [
+    "Video or image media with explicit observable dog threat/non-threat behaviour labels",
+    "Ethological label definitions and annotator qualifications",
+    "Per-source rights, consent/privacy and redistribution status",
+    "Dog-identity/event-disjoint train/validation/test grouping",
+    "Uncertain/fear/anxiety/unknown state and abstention handling"
+  ],
+  "deployment_eligible": false,
+  "commercial_use_authorized": false,
+  "owner_scope": "Non-commercial research only on standalone Oracle VM; no production deployment.",
+  "auxiliary_ordinary_behavior_experiment": {
+    "run": "dog-pose-behavior-5class-20261219-r1",
+    "source": "PRS Group28 CC BY 4.0 skeleton annotations only; no raw MP4 acquired",
+    "clips": 170,
+    "classes": [
+      "eating_drinking",
+      "lying_sleeping",
+      "sitting",
+      "standing",
+      "walking_run"
+    ],
+    "grouping": "connected components of dog_id and source_video_id",
+    "split": {
+      "train": 102,
+      "validation": 40,
+      "test": 28,
+      "group_leakage": 0
+    },
+    "best_epoch": 18,
+    "validation_balanced_accuracy": 0.6027272727272728,
+    "test_accuracy": 0.6785714285714286,
+    "test_balanced_accuracy": 0.6066666666666667,
+    "test_recall": {
+      "eating_drinking": 0.6666666666666666,
+      "lying_sleeping": 0.7,
+      "sitting": 0.6666666666666666,
+      "standing": 0.0,
+      "walking_run": 1.0
+    },
+    "checkpoint": "/mnt/awarespan-training-data/runs/awarespan/dog-pose-behavior-5class-20261219-r1/candidate.pt",
+    "checkpoint_sha256": "c2446f33ffb222d6bdd8bb37317c2acfdaeac66075dbbab837b2901b4310852a",
+    "status": "AUXILIARY_ORDINARY_BEHAVIOUR_ONLY_NOT_THREAT_MODEL",
+    "deployment_eligible": false
+  },
+  "threat_training_status": "BLOCKED_NO_RIGHTS_CLEARED_TEMPORAL_THREAT_POSITIVE_FOOTAGE",
+  "additional_candidate_sources": [
+    {
+      "name": "University of Edinburgh Animal Behaviour and Welfare MOOC \u2014 Animal Welfare: Dog Aggression (7:32)",
+      "url": "https://media.ed.ac.uk/media/Animal%2BWelfare%2B-%2BDog%2BAggression/1_nk8nte1o/123124571",
+      "collection_license": "CC BY-NC",
+      "status": "PUBLIC_PLAYER_ACCESS_DOWNLOAD_UNAVAILABLE",
+      "reason": "Kaltura MP4/download endpoints returned HTTP 404; no mirror used and no media acquired."
+    },
+    {
+      "name": "Topography of violent intraspecific aggression in dogs (Cussen, Lu, Reid; PLOS ONE 2025)",
+      "url": "https://doi.org/10.1371/journal.pone.0335278",
+      "zenodo_doi": "10.5281/zenodo.17253397",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "study_media": "Archival model-conspecific screening footage from 137 dogs; behaviours coded by a blinded technician.",
+      "public_zenodo_inventory": [
+        {
+          "file": "S2 Datasets.xlsx",
+          "bytes": 81096
+        }
+      ],
+      "media_available_publicly": false,
+      "contact": "victoria.cussen@aspca.org",
+      "request_scope": "Ask for a de-identified research subset of original screening videos, timestamped event annotations, dog/video identity grouping, ethogram, ethics/consent and permission for non-commercial AI model training and derived research weights.",
+      "rights_note": "The journal article is CC BY, but the Zenodo record exposes the spreadsheet only; the raw archival videos are not included. Article license does not grant rights to unshared footage."
+    },
+    {
+      "name": "Free-ranging Dog Behavioural Dynamics at Seasonal Fairs (Biswas et al.; Mendeley Data 2025)",
+      "url": "https://data.mendeley.com/datasets/gsvmfgxcfs/1",
+      "doi": "10.17632/gsvmfgxcfs.1",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "license": "CC BY 4.0 record",
+      "scale": "14 fairs; 167 dogs; video IDs and observational labels including aggressive, territorial and vigilance behaviour.",
+      "contact": "abhadra@iiserkol.ac.in",
+      "request_scope": "Ask for de-identified video-only material linked to aggressive/territorial observations, timestamp/event labels if available, dog and source-video group IDs, ethogram/codebook, and confirmation that the raw videos are licensed for non-commercial AI training.",
+      "access_audit": "Public files listing returned HTTP 403; API returned HTTP 401 without OAuth. No media downloaded.",
+      "limitation": "Published behaviours use spot-census/scan observations; sparse observations must not be treated as frame-level event boundaries."
+    },
+    {
+      "name": "Teaching Children and Parents to Understand Dog Signaling (Meints, Brelsford & De Keuster, 2018)",
+      "url": "https://doi.org/10.3389/fvets.2018.00257",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "media": "Two sets of 16 real 6-second video stimuli; 2 clips per distress signal; 4 relaxed comparison clips.",
+      "signals": [
+        "stiffening_and_staring",
+        "growling",
+        "snarling",
+        "snapping",
+        "biting",
+        "withdrawal",
+        "crouching",
+        "relaxed_baseline"
+      ],
+      "annotation_quality": "Stimuli expression reviewed by three internationally recognised dog behaviour specialists.",
+      "contact": "kmeints@lincoln.ac.uk",
+      "rights": "Article is CC BY, but video stimulus ownership and AI-training/derivative-weight permissions must be confirmed separately.",
+      "request": "De-identified original stimulus videos, class/clip mapping, permission for non-commercial AI training and derived research weights, and provenance/consent restrictions.",
+      "role": "Primary short-clip threat-signal source; not enough alone for broad generalisation."
+    },
+    {
+      "name": "Dog Owners' Interaction Styles and Reactions to a Social Threat (Cimarelli et al., 2016)",
+      "url": "https://doi.org/10.3389/fpsyg.2016.01979",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "media": "Standardised threatening-approach tests in 220 dog-owner pairs; videos scored for growling, snarling, snapping, appeasement, retreat and passive response.",
+      "labels": [
+        "aggression_growl_snarl_snap",
+        "appeasing",
+        "friendly",
+        "hide_behind_owner",
+        "passive",
+        "retreat"
+      ],
+      "contact": "giulia.cimarelli@vetmeduni.ac.at",
+      "rights": "Article CC BY; supplementary anonymised data exists, but raw video access and AI-training rights require separate permission.",
+      "request": "Raw video subset with timestamped/sequence labels, dog-level grouping, ethics/consent and non-commercial model-training/derived-weight permission.",
+      "role": "Best controlled human-approach / dog-threat context."
+    },
+    {
+      "name": "Online videos indicate human and dog behaviour preceding dog bites (Owczarczak-Garstecka et al., 2018)",
+      "url": "https://doi.org/10.1038/s41598-018-25671-7",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "media": "143 observed bite videos; 56 had detailed coding of dog and human behaviour before the bite.",
+      "contact": "s.owczarczak-garstecka@liverpool.ac.uk",
+      "alternate_contact": "Carri.Westgarth@liverpool.ac.uk",
+      "rights": "Paper and supplementary tables are CC BY 4.0; original YouTube videos remain third-party media. Request author-held IDs/annotations and rights-holder permission or a lawful licensed subset; do not download mirrors.",
+      "request": "Video/event IDs and annotation mapping, pre-bite event timelines, dog/source identity groups, and any subset whose rights holders explicitly permit non-commercial AI training and derivative research weights.",
+      "role": "High-value real-world pre-bite temporal context; use only with source-specific rights.",
+      "supplementary_data_acquired": true,
+      "supplementary_data_manifest": "datasets/manifests/dog_bite_preceding_2018_aggregate.json",
+      "supplementary_data_scope": "Aggregate ethogram/timepoint tables only; no per-video timelines or raw video files.",
+      "video_training_eligible": false,
+      "rights_reviewed_at": "2026-12-22"
+    },
+    {
+      "name": "Ethogram of the predatory sequence of dogs (Broseghini et al., 2024)",
+      "url": "https://doi.org/10.1016/j.applanim.2024.106402",
+      "status": "BEHAVIOUR_CONTEXT_ONLY_AUTHOR_ACCESS_OPTIONAL",
+      "media": "60 videos of search, approach, chase and bite predatory sequence.",
+      "rights": "Open-access article does not automatically license all third-party or purpose-filmed video material for AI training.",
+      "limitation": "Predation is not equivalent to aggression/threat; use only for movement-sequence methodology or separately defined predatory branch."
+    },
+    {
+      "name": "Mescalina Mexico dog video dataset",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "386 home-recorded videos from 121 dogs",
+      "rights": "Direct author request; confirm non-commercial AI training and derived-weight permission.",
+      "request_scope": "Video subset, event labels, dog/source group IDs, ethogram and written training permission."
+    },
+    {
+      "name": "Taiwan Dog Emotion Video Surveillance dataset",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "480 videos: 150 angry/aggressive, 124 happy/excited, 206 neutral/general",
+      "rights": "Author request; source videos include YouTube, shelter and customs training centre; underlying rights need confirmation.",
+      "request_scope": "Raw videos, annotation codebook, dog/video grouping and source-level AI-training permission; angry/aggressive is only a proxy."
+    },
+    {
+      "name": "Ankara University Dog Behavior Dataset AUDBD",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "61 videos, 6h45m, 12,435 eight-frame clips; pain vs non-pain",
+      "rights": "Access/author permission not confirmed.",
+      "request_scope": "De-identified pain/distress and non-pain subset, veterinary label protocol, group IDs and AI-training permission; distress negative, not aggression."
+    },
+    {
+      "name": "Gentle Team dog-dog aggression research video corpus",
+      "url": "https://www.gentleteam.it/ricerca-scientifica",
+      "status": "HIGH_PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "Hundreds of hours; >400 dogs; 241 group sessions; 127 aggressive episodes; 110-behaviour ethogram",
+      "labels": "Pre/aggression/post; offensive vs defensive; aggressor/victim; familiarity and intensity",
+      "contact": [
+        "alexacapra@gmail.com",
+        "gtlaghi@gmail.com"
+      ],
+      "rights": "Private footage; written AI-training and derived-weight permission required."
+    },
+    {
+      "name": "Dog Play/Pant annotated vocalization dataset",
+      "url": "https://zenodo.org/records/18972388",
+      "status": "ACQUIRED_NONCOMMERCIAL_RESEARCH_ONLY",
+      "scale": "30 annotated audio sessions; 17 short video samples; 17 dogs",
+      "license": "Record CC BY 4.0; bundled README CC BY-NC 4.0; conservatively handled as CC BY-NC 4.0",
+      "labels": "Growls during dog-human play; not threat labels."
+    },
+    {
+      "name": "Threatening and neutral conspecific video stimuli (Pedretti et al., 2023)",
+      "url": "https://doi.org/10.3390/app13169254",
+      "status": "AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "4 stimulus clips (2 threatening, 2 neutral), 7 seconds each, from 2 dogs",
+      "labels": "Threatening: standing/barking at an unfamiliar dog; neutral: standing/panting without threat",
+      "access": "Raw data and analysis available from corresponding author on request; public supplementary download is PDF only, no video files.",
+      "use": "Request stimulus videos and permission for non-commercial AI training; tiny external probe only, not a generalizable training set."
+    }
+  ],
+  "auxiliary_benign_interaction_context": {
+    "manifest": "datasets/manifests/dog_benign_interaction_prs_group28.json",
+    "status": "WEAK_BASELINE_NOT_FOR_DEPLOYMENT"
+  },
+  "candidate_sources": [
+    {
+      "name": "Dog Manner (OFallon Labs), Roboflow Universe",
+      "url": "https://universe.roboflow.com/ofallon-labs/dog-manner",
+      "license": "MIT",
+      "version": 1,
+      "images": 308,
+      "classes": [
+        "growling"
+      ],
+      "status": "CANDIDATE_NOT_ACQUIRED",
+      "limitation": "Static imagery only; export requires authenticated Roboflow API access."
+    },
+    {
+      "name": "Ultralytics Dog-Pose / StanfordExtra subset",
+      "status": "AUXILIARY_POSE_PRETRAINING_RESEARCH_ONLY",
+      "scale": "8,476 images, 24 keypoints; sample acquired",
+      "limitation": "Research-only source images; posture estimation, not threat labels."
+    },
+    {
+      "name": "SyDog-Video synthetic pose dataset",
+      "status": "AUXILIARY_POSE_METADATA_ONLY_LARGE_ARCHIVE",
+      "scale": "500 synthetic videos; 33 keypoints; 58-100GB per variant",
+      "limitation": "No aggression labels; split metadata acquired only."
+    },
+    {
+      "name": "Roboflow Stray Dog Rescue 942-image dataset",
+      "status": "CANDIDATE_API_ACCESS_AND_PROVENANCE_REVIEW",
+      "scale": "942 images; Normal/Aggressive/Injured/Puppy",
+      "limitation": "Image-level only; API key absent; source provenance/label meaning unverified."
+    }
+  ],
+  "priority": "DOG_THREAT_VIDEO_DATA_REQUIRED",
+  "training_status": "BLOCKED_UNTIL_RAW_VIDEO_TRAINING_RIGHTS_AND_GROUPED_TEMPORAL_LABELS_CONFIRMED",
+  "input_modality": "VIDEO_PRIMARY_AUDIO_OPTIONAL_SUPPORT",
+  "autopilot_policy": "Monitor source-access statuses; do not download or train from candidate media until manifest has explicit owner-approved training authorization, source-level rights and subject-disjoint splits.",
+  "source_catalog_path": "datasets/manifests/research_source_catalog_2026-12-20.jsonl",
+  "source_catalog_entry_count": 82,
+  "auxiliary_action_pretraining": {
+    "source": "TigDog v1.0",
+    "status": "QUEUED_AFTER_CURRENT_CPU_JOBS",
+    "intervals": 212,
+    "shots": 63,
+    "classes": [
+      "walking",
+      "running",
+      "turning",
+      "turning_head",
+      "tilting_head",
+      "jumping"
+    ],
+    "split": "shot-disjoint 65/15/20; class coverage checked",
+    "deployment_eligible": false
+  },
+  "last_reviewed_at": "2026-12-22"
+}

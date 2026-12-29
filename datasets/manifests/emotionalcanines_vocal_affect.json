@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "emotionalcanines-vocal-affect-v1",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_NONCOMMERCIAL_ONLY",
+  "source": "EmotionalCanines: A Dataset for Analysis of Arousal and Valence in Dog Vocalization; Hugging Face mirror ArlingtonCL2/BarkopediaDogEmotionClassification_Data",
+  "source_url": "https://huggingface.co/datasets/ArlingtonCL2/BarkopediaDogEmotionClassification_Data",
+  "paper_doi": "10.1145/3746027.3758286",
+  "modality": "audio",
+  "task": "audio_event_classification",
+  "format": "WAV audio with arousal/valence CSV labels",
+  "license": "CC BY-NC-SA 4.0; non-commercial research only, attribution and ShareAlike obligations retained.",
+  "local_root": "/mnt/awarespan-training-data/datasets/external/barkopedia-dog-emotion-20261222",
+  "classes": {
+    "arousal": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "valence": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "splits": {
+    "train": 1000,
+    "validation": 200,
+    "test_labeled": 0,
+    "test_unlabeled_audio": 200
+  },
+  "training_authorized": true,
+  "authorized_by": "owner",
+  "commercial_use_authorized": false,
+  "deployment_eligible": false,
+  "test_evaluated": false,
+  "split_policy": "Source states train and validation sets contain different dogs; unlabeled test audio is not used.",
+  "annotation_notes": "Arousal and valence are vocal affect labels, not aggression labels.",
+  "latest_training_run": {
+    "path": "/mnt/awarespan-training-data/runs/awarespan/emotionalcanines-vocal-affect-80epoch-20261222/model.pt",
+    "selected_epoch": 2,
+    "validation": {
+      "task1": {
+        "accuracy": 0.46464646464646464,
+        "macro_f1": 0.46357650501672243,
+        "balanced_accuracy": 0.46610696517412936,
+        "per_class": {
+          "low": {
+            "support": 67,
+            "precision": 0.5081967213114754,
+            "recall": 0.4626865671641791,
+            "f1": 0.484375
+          },
+          "medium": {
+            "support": 67,
+            "precision": 0.3968253968253968,
+            "recall": 0.373134328358209,
+            "f1": 0.38461538461538464
+          },
+          "high": {
+            "support": 64,
+            "precision": 0.4864864864864865,
+            "recall": 0.5625,
+            "f1": 0.5217391304347827
+          }
+        }
+      },
+      "task2": {
+        "accuracy": 0.40404040404040403,
+        "macro_f1": 0.37498045647297573,
+        "balanced_accuracy": 0.40080845771144274,
+        "per_class": {
+          "negative": {
+            "support": 64,
+            "precision": 0.5217391304347826,
+            "recall": 0.1875,
+            "f1": 0.27586206896551724
+          },
+          "neutral": {
+            "support": 67,
+            "precision": 0.35555555555555557,
+            "recall": 0.7164179104477612,
+            "f1": 0.4752475247524753
+          },
+          "positive": {
+            "support": 67,
+            "precision": 0.5,
+            "recall": 0.29850746268656714,
+            "f1": 0.37383177570093457
+          }
+        }
+      }
+    },
+    "test_evaluated": false
+  }
+}

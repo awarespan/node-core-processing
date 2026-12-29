@@ -1,0 +1,166 @@
+{
+  "dataset_id": "airtlab-physical-aggression-proxy-v1",
+  "source": "AirTLab violence detection dataset",
+  "source_id": "airtlab_2020",
+  "status": "RESEARCH_PROXY",
+  "index_sha256": "eb2082612feb138483c85a4fcec672818bc1e7331b4e3d06b721e345ad3d4334",
+  "clip_count": 350,
+  "source_action_groups": 175,
+  "splits": {
+    "train": {
+      "ordinary_activity": 94,
+      "violent_action": 180,
+      "groups": 137
+    },
+    "val": {
+      "ordinary_activity": 14,
+      "violent_action": 26,
+      "groups": 20
+    },
+    "test": {
+      "ordinary_activity": 12,
+      "violent_action": 24,
+      "groups": 18
+    }
+  },
+  "grouping": "Paired camera views from a source action stay in one split. No participant identity metadata; not participant-independent.",
+  "label_semantics": "Violent/non-violent is a limited physical-aggression proxy, not comprehensive aggression or threat intent.",
+  "training_run": "human-airtlab-224px-16f-20261219-r1",
+  "best_epoch": 13,
+  "completed_epochs": 21,
+  "validation_balanced_accuracy": 1.0,
+  "test_report": "/mnt/awarespan-training-data/artifacts/experiments/human-airtlab-224px-16f-20261219-r1-final-test.json",
+  "test_clip_accuracy": 0.8055556,
+  "test_clip_balanced_accuracy": 0.8333333,
+  "test_group_accuracy": 0.8333333,
+  "test_group_balanced_accuracy": 0.875,
+  "test_evaluated_once": true,
+  "bus_violence_included": false,
+  "training_authorized": true,
+  "authorized_by": "owner",
+  "commercial_use_authorized": false,
+  "deployment_eligible": false,
+  "additional_candidate_sources": [
+    {
+      "name": "VID: A Comprehensive Dataset for Violence Detection in Various Contexts",
+      "persistent_id": "doi:10.7910/DVN/N4LNZD",
+      "official_url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/N4LNZD",
+      "status": "CANDIDATE_ACCESS_AND_LICENSE_REVIEW_REQUIRED",
+      "published_scale": "3,020 clips; 1,510 violent and 1,510 non-violent; 3–12 seconds; participant-recorded; street/classroom/domestic/other contexts",
+      "repository_metadata_license": "CC0 1.0 (Harvard Dataverse API latestVersion)",
+      "article_license_and_use": "CC BY-NC 4.0; academic/research/instructional use stated in Data in Brief article",
+      "access": "Dataverse latestVersion fileAccessRequest=true; 32 archive files, API file flags show restricted=false; access request semantics need confirmation before download",
+      "limitations": "Participant/actor identifiers and participant-disjoint split not established from metadata. Clip-level violence is only a physical-violence proxy, not full aggression taxonomy. No weapons branch claims.",
+      "gate": "Do not download or train until file-access requirements, license discrepancy, participant consent/privacy and identity/event grouping are resolved."
+    },
+    {
+      "name": "Violence-Cap (derived from RLVS)",
+      "status": "FRAME_ONLY_RIGHTS_SCOPE_REVIEW",
+      "license": "CC BY 4.0 claimed for the derived annotation dataset; underlying RLVS source videos are third-party",
+      "scale": "10,907 frame-caption-label triples across 1,991 videos",
+      "limitation": "Frame-level captions/labels, not temporal event clips; underlying video rights need separate review. Not a replacement for participant-disjoint temporal footage."
+    },
+    {
+      "name": "Urban Fight Scene Video Dataset (UFSD)",
+      "status": "REQUEST_ONLY_RIGHTS_REVIEW",
+      "license": "Academic research only; source videos collected from public social platforms; exact redistribution rights require confirmation",
+      "scale": "604 violent/non-violent videos",
+      "limitation": "Access via signed request form; no public download/participant metadata confirmed."
+    },
+    {
+      "name": "SPHAR surveillance action aggregation",
+      "status": "NOT_ACCEPTED_MIXED_SOURCE_RIGHTS",
+      "license": "Mixed per-source terms: public, non-commercial, research-only and author-permission sources",
+      "scale": "7,759 videos across 14 action classes",
+      "limitation": "Do not treat repository-level availability as a blanket license. Only individually rights-cleared source subsets could be considered."
+    },
+    {
+      "name": "UniDataPro simulated fight video dataset",
+      "status": "NOT_ACCEPTED_NO_DERIVATIVES_AND_COMMERCIAL_ACCESS",
+      "license": "CC BY-NC-ND 4.0 dataset card; full dataset is paid/limited preview",
+      "scale": "Advertised 1,000+ simulated altercation videos",
+      "limitation": "No-derivatives restriction conflicts with model training/derived weights; full footage is not openly downloadable."
+    },
+    {
+      "name": "RWF-2000",
+      "url": "https://github.com/mchengny/RWF2000-Video-Database-for-Violence-Detection",
+      "status": "NOT_ACQUIRED_PERMISSION_REQUIRED",
+      "license": "No modification or redistribution; no commercial use without SMIIP Lab approval",
+      "scale": "2,000 surveillance clips",
+      "limitation": "Official repository says video files currently unavailable due to privacy concerns. Do not use third-party mirrors; seek written permission before acquisition/training."
+    },
+    {
+      "name": "Smart-City CCTV Violence Detection Dataset (SCVD)",
+      "url": "https://www.kaggle.com/datasets/toluwaniaremu/smartcity-cctv-violence-detection-dataset-scvd",
+      "status": "NOT_ACCEPTED_UPSTREAM_VIDEO_RIGHTS_UNVERIFIED",
+      "published_scale": "500 CCTV video clips, 5-10 seconds; violent, weaponized and normal categories.",
+      "kaggle_license": "CC BY-NC-SA 4.0",
+      "provenance": "The authors' SSIVD-Net paper states the dataset videos were collected by an automated script crawling YouTube.",
+      "limitation": "The uploader's dataset license does not establish authority to relicense upstream YouTube videos. Do not download/train until authors confirm source permissions and AI training/derivative-weight rights.",
+      "accessed": false
+    },
+    {
+      "name": "Diverse Video Violence Database (DVD)",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "500 videos; ~2.7M frames; English/Spanish/German/French/Chinese/Hindi",
+      "url": "https://sites.google.com/view/dimitrioskollias/databases/dvd",
+      "rights": "Current download/access and underlying source rights must be confirmed.",
+      "request_scope": "Video files, frame-level labels, event/source IDs, subject-independent grouping and model-training permission."
+    },
+    {
+      "name": "NTU CCTV-Fights",
+      "status": "PRIORITY_AUTHOR_ACCESS_REQUEST_REQUIRED",
+      "scale": "1,000 real-world fight videos; >8 hours; frame-level segment boundaries",
+      "url": "https://www.ntu.edu.sg/rose/research-focus/datasets",
+      "rights": "YouTube/third-party footage; written source and model-training permission required."
+    },
+    {
+      "name": "AI-Hub Abnormal Behaviour CCTV Dataset 171 / CRxK",
+      "status": "ACCESS_RESTRICTED_KOREAN_NATIONALS_ONLY",
+      "scale": "8,436 clips / 717 hours; CRxK subset 3,484 staged multi-view videos",
+      "url": "https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=171",
+      "rights": "AI-Hub application restricted to Korean nationals; seek authorized institutional collaborator; no access bypass."
+    },
+    {
+      "name": "Urban Fight Scene Video Dataset UFSD",
+      "status": "SIGNED_REQUEST_AND_RIGHTS_REVIEW_REQUIRED",
+      "scale": "604 violent/non-violent videos",
+      "url": "https://sites.google.com/view/violencedetection/home",
+      "rights": "Academic request form; underlying social-platform footage rights require confirmation."
+    },
+    {
+      "name": "Xentim Violence Detection Dataset",
+      "status": "PAID_RESEARCH_LICENSE_QUOTE_REQUIRED",
+      "scale": "12,396 synthetic sequences; 3.17M labelled frames; temporal action/contact phases",
+      "url": "https://xentim.com/datasets/violence-detection/",
+      "rights": "Research licence advertised from EUR 3,000; confirm terms and commercial options."
+    }
+  ],
+  "additional_trainval_only_refit": {
+    "run": "human-airtlab-trainval-only-20261219-r1",
+    "train_clips": 274,
+    "train_groups": 137,
+    "validation_clips": 40,
+    "validation_groups": 20,
+    "test_media_opened": false,
+    "test_clips_evaluated": 0,
+    "best_epoch": 1,
+    "best_validation_group_balanced_accuracy": 0.9285714285714286,
+    "checkpoint": "/mnt/awarespan-training-data/runs/awarespan/human-airtlab-trainval-only-20261219-r1/candidate.pt",
+    "checkpoint_sha256": "fc585efb99cf5d8afabd975c72da275a38c6089bfc2a5b9cdbcb50dbeaffb9fd",
+    "participant_independent": false,
+    "commercial_use_authorized": false,
+    "deployment_eligible": false
+  },
+  "source_catalog_path": "datasets/manifests/research_source_catalog_2026-12-20.jsonl",
+  "source_catalog_entry_count": 82,
+  "schema_version": "1.0.0",
+  "modality": "video",
+  "task": "temporal_action_recognition",
+  "format": "mp4",
+  "license": "Research-only, non-commercial use; source-specific restrictions apply; owner authorization is limited to Oracle research and does not permit deployment or redistribution.",
+  "classes": [
+    "ordinary_activity",
+    "violent_action"
+  ]
+}

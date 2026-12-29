@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "mendeley-dog-emotions-5g5hg9hrkv",
+  "name": "A Real World Dataset of Canine Emotions Using Video and Audio",
+  "status": "EXCLUDED_LICENSE_NO_DERIVATIVES",
+  "doi": "10.17632/5g5hg9hrkv.2",
+  "source_url": "https://data.mendeley.com/datasets/5g5hg9hrkv/2",
+  "listed_labels": [
+    "Angry",
+    "Happy",
+    "Sad",
+    "Relaxed"
+  ],
+  "license": "CC BY-NC-ND 4.0",
+  "reason": "NoDerivatives restriction; do not train derivative model weights without separate written permission.",
+  "download_status": "Not acquired",
+  "modality": "video",
+  "task": "image_classification",
+  "format": "video and audio clips",
+  "classes": [
+    "Angry",
+    "Happy",
+    "Sad",
+    "Relaxed"
+  ]
+}

@@ -5,7 +5,7 @@
   "modality": "visual",
   "task": "object_detection",
   "format": "ultralytics_yolo",
-  "status": "WAITING_FOR_LOCAL_DATASET",
+  "status": "COCO_BASELINE_BENCHMARKED_RESEARCH_ONLY",
   "local_data_yaml": "datasets/registered/person_dog_detection/data.yaml",
   "classes": [
     {
@@ -24,8 +24,37 @@
     "val",
     "test"
   ],
-  "license": "REQUIRED_BEFORE_TRAINING",
+  "license": "Images CC BY 2.0 per-image; annotations CC BY 4.0",
   "source": "OPERATOR_SUPPLIED_OR_APPROVED_UPSTREAM",
   "download_policy": "manual_only_no_automatic_download",
-  "notes": "Use for future fine-tuning. Current inference bootstrap uses the repository-local COCO-pretrained yolov8n.pt and filters to person/dog."
+  "notes": "Use for future fine-tuning. Current inference bootstrap uses the repository-local COCO-pretrained yolov8n.pt and filters to person/dog.",
+  "evaluation_only_dataset_path": "/mnt/awarespan-training-data/datasets/registered/person-dog-open-images-v6-benchmark-v1",
+  "baseline_benchmark": {
+    "model": "shared/models/yolov8n.pt",
+    "source": "Open Images V6 official validation split",
+    "imgsz": 416,
+    "device": "CPU on Oracle VM",
+    "person": {
+      "images": 220,
+      "positive_images": 120,
+      "verified_negative_images": 100,
+      "precision": 0.7133,
+      "recall": 0.607,
+      "mAP50": 0.6143,
+      "mAP50_95": 0.4573,
+      "inference_ms_per_image": 9.3
+    },
+    "dog": {
+      "images": 183,
+      "positive_images": 120,
+      "verified_negative_images": 63,
+      "precision": 0.9066,
+      "recall": 0.8088,
+      "mAP50": 0.9167,
+      "mAP50_95": 0.8179,
+      "inference_ms_per_image": 9.5
+    },
+    "test_split_used": false,
+    "limitations": "Small deterministic validation subsets; presence detection only, not aggression/threat recognition. No Pi hardware latency or production acceptance implied."
+  }
 }

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "bus-violence-7044203",
+  "status": "OUT_OF_SCOPE_PRESERVED_NOT_FOR_AWARESPAN_TRAINING",
+  "doi": "10.5281/zenodo.7044203",
+  "source_url": "https://zenodo.org/records/7044203",
+  "archive_path": "/mnt/awarespan-training-data/datasets/external/bus-violence/bus-violence.zip",
+  "archive_md5": "e2cf7e55ac63b20bda485186249f4b60",
+  "note": "Historical out-of-scope acquisition; preserve source and runs for audit. Do not train AWARESPAN branches with this corpus.",
+  "modality": "video",
+  "task": "temporal_action_recognition",
+  "format": "mp4",
+  "license": "Source-specific license and access terms apply; this historical acquisition is explicitly out of scope and must not be used for AWARESPAN training.",
+  "classes": [
+    "ordinary_activity",
+    "violent_action"
+  ]
+}

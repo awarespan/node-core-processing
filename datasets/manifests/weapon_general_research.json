@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "weapon-general-ccby4-v1",
+  "name": "Generic Weapon Object Detection (Roboflow merged export)",
+  "modality": "visual",
+  "task": "object_detection",
+  "format": "ultralytics_yolo",
+  "status": "LOCAL_DATASET_READY",
+  "local_data_yaml": "/mnt/awarespan-training-data/datasets/registered/weapon-general-ccby4-v1/data.yaml",
+  "data_root": "/mnt/awarespan-training-data/datasets/registered/weapon-general-ccby4-v1",
+  "classes": [
+    {
+      "id": 0,
+      "name": "weapon",
+      "taxonomy_id": "weapon.general"
+    }
+  ],
+  "splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "license": "CC BY 4.0 (as declared in Roboflow export)",
+  "source": "https://universe.roboflow.com/yolov7test-u13vc/weapon-detection-m7qso/dataset/1",
+  "provenance_file": "/mnt/awarespan-training-data/datasets/registered/weapon-general-ccby4-v1/provenance.json",
+  "tree_sha256": "c2311c2170e1837eb4ed890f652c3baa4e7fd9628c66b2dd1bff787c74deded2",
+  "counts": {
+    "train_images": 460,
+    "train_boxes": 334,
+    "train_empty_label_files": 163,
+    "validation_images": 74,
+    "validation_boxes": 82,
+    "validation_empty_label_files": 1,
+    "test_images": 23,
+    "test_boxes": 24
+  },
+  "notes": "One generic class only. Does not distinguish firearm/blade subtype. Internal research only; merged upstream license/lineage requires review. Do not overwrite deployed gun/knife checkpoint."
+}

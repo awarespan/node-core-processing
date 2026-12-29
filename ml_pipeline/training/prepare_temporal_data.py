@@ -86,7 +86,7 @@ def probe(path):
     return duration
 
 
-def audit(root, rows, task, verify_video=False):
+def audit(root, rows, task, verify_video=False, owner_authorization=None):
     root = Path(root).resolve()
     counts, group_splits, hash_splits, paths = Counter(), {}, {}, set()
     total_duration = 0.0
@@ -95,7 +95,7 @@ def audit(root, rows, task, verify_video=False):
             raise ValueError('Missing required index column or value')
         if row['label'] not in LABELS[task] or row['split'] not in SPLITS:
             raise ValueError('Unexpected label or split')
-        if row['rights'] not in {'research_education', 'approved_for_training'}:
+        if row['rights'] not in {'research_education', 'approved_for_training', 'research_noncommercial'}:
             raise ValueError('Training permission must be reviewed before indexing')
         media = local_file(root, row['path'])
         if media in paths:
@@ -115,10 +115,15 @@ def audit(root, rows, task, verify_video=False):
     missing = [(s,l) for s in SPLITS for l in sorted(LABELS[task]) if not counts[(s,l)]]
     if missing:
         raise ValueError(f'Missing split/label combinations: {missing}')
+    auth = owner_authorization if isinstance(owner_authorization, dict) else {}
+    sources = {r['source_id'] for r in rows}
+    covered = set(auth.get('authorized_source_ids', []))
+    manifest_authorized = bool(auth.get('authorized_by') == 'owner' and auth.get('training_authorized') is True and isinstance(auth.get('authorized_at'), str) and auth.get('authorized_at').strip() and sources and sources.issubset(covered) and auth.get('commercial_use_authorized') is False)
+    training_authorized = manifest_authorized
     return {'task':task, 'clip_count':len(paths), 'source_groups':len(group_splits),
             'split_counts':{s:{l:counts[(s,l)] for l in sorted(LABELS[task])} for s in SPLITS},
             'video_metadata_checked':verify_video, 'video_duration_seconds':round(total_duration, 2) if verify_video else None,
-            'training_authorized':False, 'note':'Metadata checks do not establish label correctness, consent, subject independence or model readiness.'}
+            'training_authorized':bool(training_authorized), 'authorization_by':'owner' if training_authorized else None, 'authorization_scope':auth.get('scope') if training_authorized else None, 'commercial_use_authorized':False, 'note':'Metadata checks do not establish label correctness, consent, subject independence or model readiness.'}
 
 
 def main():

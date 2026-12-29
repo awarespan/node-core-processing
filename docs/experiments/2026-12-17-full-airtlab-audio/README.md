@@ -25,3 +25,11 @@ Model: https://huggingface.co/litert-community/MediaPipe-AudioClassifier-YAMNet
 S3D comparison: same group-disjoint 24 train and 12 validation clips, one view
 per action, two identical linear head protocols on frozen encoder features.
 This is a small exploratory comparison, not a deployment gate.
+
+## AWARESPAN Person→Aggression scope note (2026-12-19)
+
+The AirTLab video portion is retained as the closest existing corpus for the owner-approved Person→Aggression branch. It is a **violent-action vs ordinary-activity proxy**, not an anger, intent, or general aggression detector. Camera pairs are grouped by recorded action; this does not prove participant-independent separation. Benign fast actions (including hugs/claps/celebrations) can resemble violence.
+
+The historical AirTLab held-out test split has already been evaluated by a prior experiment (36 clips / 18 groups; clip balanced accuracy 0.7292, group balanced accuracy 0.7083). It is therefore **consumed** and must not be reused to select or tune another checkpoint. The AirTLab-only research candidate at `/mnt/awarespan-training-data/runs/awarespan/snapshot-20261218T190302Z/human-cpu-224px-20261219/candidate.pt` is preserved; its selected epoch was 13 and validation balanced accuracy was 1.0 on 40 clips / 20 groups. That validation result is not proof of generalisation.
+
+Use non-commercial research/educational scope only. The next meaningful aggression improvement needs newly sourced action-labelled videos with subject/event identities and a fresh untouched participant-disjoint test. Do not substitute Bus Violence or unrelated generic clips.

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "prs-group28-dog-behaviour-interaction-skeletons-v1",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_NONCOMMERCIAL_ONLY",
+  "source": "PRS-Group28-data Hugging Face dataset; official split manifests from ZHAO-1221/PRS",
+  "source_url": "https://huggingface.co/datasets/melodyyyyy123/PRS-Group28-data",
+  "split_manifest_source": "https://github.com/ZHAO-1221/PRS/tree/main/pet_recognition_system/outputs/best_models/manifests",
+  "modality": "video",
+  "task": "temporal_action_recognition",
+  "format": "NPZ two-stream pose sequences (17 keypoints x 3 values per subject per frame)",
+  "license": "CC BY 4.0 for annotations and generated skeleton sequences. Original video clips are third-party excerpts for non-commercial research/education only and are not redistributed. APT-36K training skeletons retain original source terms. AWARESPAN use is non-commercial research only.",
+  "local_root": "/mnt/awarespan-training-data/datasets/external/prs-group28-dog-behavior-20261222",
+  "splits": {
+    "dog_behavior": {
+      "apt_train": 31,
+      "development": 137,
+      "official_test": 33,
+      "cross_validation_folds": 5
+    },
+    "dog_human_interaction": {
+      "train": 75,
+      "validation": 22,
+      "official_test": 24
+    }
+  },
+  "classes": {
+    "dog_behavior": [
+      "eating_drinking",
+      "lying_sleeping",
+      "sitting",
+      "standing",
+      "walking_run"
+    ],
+    "dog_human_interaction": [
+      "feeding",
+      "no_interaction",
+      "petting",
+      "playing_together"
+    ]
+  },
+  "training_authorized": true,
+  "authorized_by": "owner",
+  "commercial_use_authorized": false,
+  "deployment_eligible": false,
+  "test_evaluated": true,
+  "annotation_notes": "These are posture/activity and interaction labels, not aggression or threat labels. Dog behaviour uses 5-fold CV over development clips plus APT-only training skeletons; interaction uses the authors frozen group-disjoint train/validation/test split. Do not infer aggression from these outputs.",
+  "latest_training_runs": {
+    "dog_behavior_geometry_baseline": {
+      "run": "prs-dog-behavior-skel-20261222",
+      "oof_macro_f1": 0.6198229994658685,
+      "test_macro_f1": 0.663961038961039,
+      "test_clips": 33
+    },
+    "dog_human_interaction_geometry_baseline": {
+      "run": "prs-dog-interaction-skel-20261222",
+      "validation_macro_f1": 0.6722222222222223,
+      "test_macro_f1": 0.8057692307692308,
+      "test_clips": 24,
+      "test_is_iteratively_used_by_source_authors": true
+    }
+  }
+}

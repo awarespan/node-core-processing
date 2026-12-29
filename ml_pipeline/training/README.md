@@ -1,19 +1,11 @@
-# Model training (workstation only)
+# AWARESPAN ML training
 
-This package contains the model-training entrypoints. Production Raspberry Pi nodes perform inference only; the Pi installer does not install or enable a training service.
+Train only on the standalone Oracle AWARESPAN VM; Raspberry Pi remains inference-only. Python 3.11 uses pinned CPU PyTorch/torchvision, OpenCV-headless, and Ultralytics 8.2.70. Keep datasets and checkpoints outside Git on `/mnt/awarespan-training-data`.
 
-Use the dedicated training dependency set from the repository root. The Pi remains inference-only:
+Inspect `training_jobs.json` and dataset manifests. `python -m ml_pipeline.training.train_from_manifest --job <id>` is validation-only. Execution requires `ML_TRAINING_ENABLED=true` and `--execute`; outputs stage under the persistent `runs/awarespan/vision-training` folder. The current generic weapon job is `weapon_general_research_v1`, one class only. The gun/knife fine-tune remains blocked.
 
-The supported interpreter is CPython 3.11. Create the environment and install the pinned CPU stack from the repository root:
+Temporal aggression uses `portable_video`; this is separate from YOLO object detection. AirTLab is a physical-violence proxy and its historical test is consumed. Dog threat behaviour requires separately acquired and reviewed behaviour labels before training. No research run deploys automatically.
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip==24.3.1
-python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -c requirements/constraints-py311.txt -r requirements/torch-cpu.txt
-python -m pip install --only-binary=:all: -r requirements/training.txt
-python -m pip install --only-binary=:all: --no-deps -r requirements/ultralytics.txt
-python -m ml_pipeline.training.train_from_manifest --help
-```
+## Canonical multi-branch strategy
 
-Inspect `training_jobs.json` and the dataset manifests before a run. Keep datasets, intermediate runs and checkpoints out of Git unless an artifact is intentionally promoted for deployment. Promoted `.pt` weights belong in `shared/models/` and must have a SHA-256 entry in `models/deployed/manifest.json`.
+Follow [the AWARESPAN multi-branch training strategy](../../docs/AWARESPAN_TRAINING_STRATEGY_20261228.md) for the separation of person/dog presence, human aggression, dog threat, weapons and later audio-visual fusion. A monitor or supervisor is not a trainer; only verified training processes and completed run reports count as progress.
