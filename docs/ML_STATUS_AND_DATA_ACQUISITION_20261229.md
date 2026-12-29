@@ -56,4 +56,11 @@ The current registry contains 140 records / 140 distinct IDs; its audit records 
 
 ## Repository / backup record
 
-This report is part of the AWARESPAN training repository. The final GitHub backup branch and main-branch merge must be recorded in the commit/PR metadata after tests pass. No claim of successful merge or backup is made by this document alone.
+This report is part of the AWARESPAN training repository. The implementation and documentation snapshot was merged through [PR #4](https://github.com/awarespan/node-core-processing/pull/4) on 2026-12-29.
+
+- Main merge commit: `4141ed1ff2ac603c873dfa4d99cea84ad2ae5135`.
+- GitHub backup branch: [`backup/2026-12-29-ml-release-snapshot`](https://github.com/awarespan/node-core-processing/tree/backup/2026-12-29-ml-release-snapshot), commit `4860a18471a5d7f1936e8f4766f0400051630c45`.
+- Verified main and backup tree SHA-1: `34456bd85db13e0f274a57185a18266d23485375` (identical trees).
+- GitHub Actions checks on PR #4: Python 3.11 pass, Python 3.12 pass, active-model smoke pass.
+- Local post-merge suite: 179 passed; the protected TOTP provisioning test was excluded because the training VM cannot read its protected secret.
+- No model was promoted, no model weights were published, and no Pi production runtime or deployment was changed.
