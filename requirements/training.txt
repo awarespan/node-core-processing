@@ -10,3 +10,6 @@ ml-dtypes==0.5.1
 cffi==2.1.1
 pycparser==3.12
 backports.strenum==1.2.8
+
+scipy==1.15.3
+scikit-learn==1.6.1

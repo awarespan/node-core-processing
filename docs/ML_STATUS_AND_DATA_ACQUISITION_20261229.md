@@ -10,6 +10,7 @@
 - Release evidence checks bind checkpoint, manifest and evaluation report hashes; require authorized datasets, locked source-group-disjoint test evidence, reviewed labels, uncertainty behaviour, operational false-alert evidence, Pi benchmark and explicit owner approval.
 - Added a validation-only weapon error-analysis tool. R3 was not promoted; the parent/R3 comparison and validation operating points remain documented in its experiment report. The test partition was not accessed for this comparison.
 - Added six new source leads to `datasets/manifests/research_source_addendum_2026-12-29.jsonl` and `docs/DATASET_SOURCE_CATALOG.md`.
+- Added CI-only scientific/audio dependencies to `requirements/dev.txt`; the research autopilot now uses the runner temporary directory in CI and retains `/mnt/awarespan-training-data` on the training VM.
 
 ## New data leads and restrictions
 
