@@ -64,6 +64,28 @@ python -m ml_pipeline.training.train_from_manifest --job weapon_finetune_worksta
 
 Only after the dataset and job have been reviewed and marked `TRAINING_ELIGIBLE`, enable training in the private node/workstation configuration and explicitly execute the approved job using the CLI options shown by `--help`. The runner rejects Raspberry Pi/ARM hosts for execution and requires `ML_TRAINING_ENABLED=true`.
 
+## Unified audiovisual research prototype (2026-12-23)
+
+The repository now includes a research-only shared multi-task audiovisual scaffold and an executable audio-branch training path. The first six-epoch Oracle CPU experiment and its failure analysis are recorded in [training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md](training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md).
+
+The first run trained five auxiliary audio heads (Barkopedia activity/environment, EmotionalCanines arousal/valence, and Dog Play/Pant growl-sound context). It did **not** train person aggression, weapons, dog threat, video, or AV fusion. Its environment head collapsed to the dominant class; its best mean task validation balanced accuracy was 0.386. The only held-out test comprised 46 Dog Play/Pant windows from one dog. Treat this only as a baseline, not as a capable detector.
+
+Run the audio-only research baseline on the dedicated Linux training host with the audited datasets present under /mnt/awarespan-training-data/datasets/external:
+
+```bash
+python -m ml_pipeline.training.train_unified_audio_research
+```
+
+The class-balanced follow-up uses a separate immutable run directory:
+
+```bash
+python -m ml_pipeline.training.train_unified_audio_research_balanced
+```
+
+Both commands write checkpoints and reports to the external training volume, not into production model paths. Neither command promotes weights or deploys to the Pi. The shared model loss requires an explicit av_aligned mask for AV-supervised examples; missing alignment suppresses AV loss. Audio-only tasks do not execute the video encoder.
+
+The FSD50K development media acquisition is separate from the audio-run datasets. Its per-clip license map is checked before selecting downloads; Sampling+ clips are excluded. Do not mark this source complete until its acquisition report confirms the selected clip count and files.
+
 ## Output and promotion
 
 Training runs and checkpoints are staged under the ignored `models/working/training_runs/` directory. They do not overwrite deployed weights. Before promotion:

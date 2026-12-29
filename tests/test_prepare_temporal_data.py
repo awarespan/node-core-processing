@@ -49,6 +49,18 @@ class TemporalDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'both camera views'):
             index_airtlab(self.root)
 
+    def test_owner_authorization_is_source_scoped(self):
+        rows = index_airtlab(self.root)
+        auth = {'authorized_by':'owner','authorized_at':'2026-12-19T00:00:00Z','training_authorized':True,'authorized_source_ids':['airtlab_2020'],'commercial_use_authorized':False,'scope':'research only'}
+        self.assertTrue(audit(self.root, rows, 'human', owner_authorization=auth)['training_authorized'])
+        auth['authorized_source_ids'] = ['another_source']
+        self.assertFalse(audit(self.root, rows, 'human', owner_authorization=auth)['training_authorized'])
+
+    def test_accepts_noncommercial_research_rights(self):
+        rows = index_airtlab(self.root)
+        for row in rows: row['rights'] = 'research_noncommercial'
+        self.assertFalse(audit(self.root, rows, 'human')['training_authorized'])
+
 
 if __name__ == '__main__':
     unittest.main()

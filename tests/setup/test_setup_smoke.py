@@ -262,6 +262,7 @@ def test_dependency_files_are_exactly_pinned():
                 )
             pinned_versions[package_name] = version
     expected_packages = {
+        "ai-edge-litert", "backports-strenum", "cffi", "ml-dtypes", "pycparser", "soundfile",
         "aiohappyeyeballs", "aiohttp", "aiosignal", "attrs", "certifi", "charset-normalizer", "contourpy", "cycler", "filelock",
         "filetype", "flake8", "fonttools", "frozenlist", "fsspec", "idna", "iniconfig",
         "jinja2", "kagglehub", "kiwisolver", "markupsafe", "matplotlib",

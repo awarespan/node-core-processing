@@ -77,6 +77,25 @@ The Python registry API is implemented in [`LocalModelRegistry`](../ml_pipeline/
 - `list_models(modality=None, state=None, task=None) -> List[ModelRegistryEntry]`
 - `get_deployed_models() -> List[ModelRegistryEntry]`
 
+## Research workstreams aligned to the owner diagram (2026-12-19)
+
+| Workstream | Research status | Deployment status |
+|---|---|---|
+| Physical aggression | AirTLab proxy candidate exists; historical test consumed | Not promoted |
+| Generic weapon detection | `weapon_open_images_v6_research_v1` dataset acquisition/QA on standalone Oracle VM; old Roboflow run paused at 11 epochs, mAP50 0.019 | Not promoted; deployed gun/knife specialist unchanged |
+| Dog threat behaviour | Blocked pending behaviour-labelled dataset and QA | Not implemented |
+
+The dashed branches (other human threats, other animals, fire/other hazards) remain future-only. `weapon.general` is a generic one-class research label and must not be mistaken for the deployed gun/knife taxonomy.
+
+## 2026-12-20 research-only candidates (not deployed)
+
+| Candidate | Scope | Status |
+|---|---|---|
+| dog-growl-audio-event-20261220-r1 | Growl acoustic event vs other calls in dog-human play audio | Research-only; 0.761 balanced accuracy on a single held-out dog identity; not a threat model; CC BY-NC conservative handling |
+| human-airtlab-trainval-only-8f128-20261220-r2 | AirTLab physical-aggression proxy, 8f/128px, train/validation only | Completed; best validation group-balanced accuracy 0.929; participant-independent generalization not established |
+| weapon_person_occlusion_ft_v1_* | Generic weapon detector fine-tuned with person-associated occlusion candidates | Running; must improve occlusion validation without unacceptable generic validation regression |
+
+No candidate above is eligible for automatic production promotion.
 ## Deployment-time artifact retrieval
 
 The deployed baseline weights currently live under `shared/models/` in the

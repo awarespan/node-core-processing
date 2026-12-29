@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from shared.logging.logger import get_logger
+from ml_pipeline.registry.release_gate import assess_model_release
 
 log = get_logger("ml_pipeline.registry")
 
@@ -128,6 +129,14 @@ class LocalModelRegistry:
     def register_model(self, entry: ModelRegistryEntry) -> bool:
         """Add or update a model entry in the registry."""
         key = self._make_key(entry.model_id, entry.version)
+        if entry.state in {ModelState.APPROVED.value, ModelState.DEPLOYED.value}:
+            decision = assess_model_release(
+                entry.to_dict(),
+                target_profile=entry.metadata.get("deployment_profile", "pi5_edge"),
+            )
+            if not decision["ready"]:
+                log.error("Refusing to register unqualified release %s: %s", key, "; ".join(decision["blockers"]))
+                return False
         entry.updated_at = datetime.now(timezone.utc).isoformat()
         self._entries[key] = entry
         self.save()
@@ -150,6 +159,15 @@ class LocalModelRegistry:
             return False
 
         current = ModelState(entry.state)
+        # force can repair lifecycle metadata, but can never bypass release evidence.
+        if target_state in {ModelState.APPROVED, ModelState.DEPLOYED}:
+            decision = assess_model_release(
+                entry.to_dict(),
+                target_profile=entry.metadata.get("deployment_profile", "pi5_edge"),
+            )
+            if not decision["ready"]:
+                log.error("Refusing release transition for %s: %s", key, "; ".join(decision["blockers"]))
+                return False
         if not force and target_state not in VALID_TRANSITIONS.get(current, set()):
             log.error("Invalid state transition for %s: %s -> %s", key, current.value, target_state.value)
             return False
@@ -166,25 +184,47 @@ class LocalModelRegistry:
         log.info("Model %s transitioned %s -> %s (reason: %s)", key, current.value, target_state.value, reason)
         return True
 
-    def get_model(self, model_id: str, version: Optional[str] = None) -> Optional[ModelRegistryEntry]:
-        """Get model by ID and optional version. Defaults to latest version or deployed."""
-        if version:
-            return self._entries.get(self._make_key(model_id, version))
+    def _is_release_ready(self, entry: ModelRegistryEntry) -> bool:
+        """Legacy registry state is not proof of production eligibility."""
+        if entry.state not in {ModelState.APPROVED.value, ModelState.DEPLOYED.value}:
+            return True
+        decision = assess_model_release(
+            entry.to_dict(),
+            target_profile=entry.metadata.get("deployment_profile", "pi5_edge"),
+        )
+        if not decision["ready"]:
+            log.warning(
+                "Blocking lookup of legacy/unqualified release %s:%s: %s",
+                entry.model_id, entry.version, "; ".join(decision["blockers"]),
+            )
+            return False
+        return True
 
-        # Look for deployed first
+    def get_model(self, model_id: str, version: Optional[str] = None) -> Optional[ModelRegistryEntry]:
+        """Return a model for lookup; APPROVED/DEPLOYED require current release evidence."""
+        if version:
+            entry = self._entries.get(self._make_key(model_id, version))
+            return entry if entry is not None and self._is_release_ready(entry) else None
+
         matching = [e for e in self._entries.values() if e.model_id == model_id]
         if not matching:
             return None
 
-        deployed = [e for e in matching if e.state == ModelState.DEPLOYED.value]
+        deployed = [e for e in matching
+                    if e.state == ModelState.DEPLOYED.value and self._is_release_ready(e)]
         if deployed:
             return deployed[-1]
 
-        approved = [e for e in matching if e.state == ModelState.APPROVED.value]
+        approved = [e for e in matching
+                    if e.state == ModelState.APPROVED.value and self._is_release_ready(e)]
         if approved:
             return approved[-1]
 
-        return matching[-1]
+        # Preserve research-candidate discoverability, but never fall back to an
+        # unqualified row that merely carries an old APPROVED/DEPLOYED label.
+        research = [e for e in matching
+                    if e.state not in {ModelState.APPROVED.value, ModelState.DEPLOYED.value}]
+        return research[-1] if research else None
 
     def list_models(
         self,
@@ -203,8 +243,11 @@ class LocalModelRegistry:
         return results
 
     def get_deployed_models(self) -> List[ModelRegistryEntry]:
-        """Return all models marked DEPLOYED."""
-        return self.list_models(state=ModelState.DEPLOYED)
+        """Return only DEPLOYED models that pass the current production evidence gate."""
+        return [
+            entry for entry in self.list_models(state=ModelState.DEPLOYED)
+            if self._is_release_ready(entry)
+        ]
 
 
 _GLOBAL_REGISTRY: Optional[LocalModelRegistry] = None

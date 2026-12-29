@@ -14,9 +14,15 @@ from ml_pipeline.registry.model_registry import (
 def test_registry_seed_loading():
     registry = LocalModelRegistry()
     assert len(registry.list_models()) >= 3
-    deployed = registry.get_deployed_models()
-    assert len(deployed) >= 1
-    assert deployed[0].model_id == "awarespan-weapon-yolov8n"
+    # The legacy JSON row still says DEPLOYED, but missing release evidence must
+    # prevent it from being exposed to inference as an eligible deployment.
+    legacy = [
+        entry for entry in registry.list_models(state=ModelState.DEPLOYED)
+        if entry.model_id == "awarespan-weapon-yolov8n"
+    ]
+    assert legacy
+    assert registry.get_deployed_models() == []
+    assert registry.get_model("awarespan-weapon-yolov8n") is None
 
 
 def test_model_lifecycle_transitions():
@@ -48,11 +54,10 @@ def test_model_lifecycle_transitions():
         # Invalid transition: DOWNLOADED -> DEPLOYED (cannot deploy without audit/evaluation)
         assert not reg.transition_state("candidate-detector", "1.0.0", ModelState.DEPLOYED, "Skipping checks")
 
-        # Step-by-step valid transitions
+        # Lifecycle completion alone is insufficient for release approval.
         assert reg.transition_state("candidate-detector", "1.0.0", ModelState.AUDITED, "License checked")
         assert reg.transition_state("candidate-detector", "1.0.0", ModelState.LOADED, "Loaded successfully")
         assert reg.transition_state("candidate-detector", "1.0.0", ModelState.EVALUATED, "Benchmarked")
-        assert reg.transition_state("candidate-detector", "1.0.0", ModelState.APPROVED, "Approved by engineer")
-        assert reg.transition_state("candidate-detector", "1.0.0", ModelState.DEPLOYED, "Deployed to node")
-
-        assert reg.get_model("candidate-detector").state == "DEPLOYED"
+        assert not reg.transition_state("candidate-detector", "1.0.0", ModelState.APPROVED, "Missing release evidence")
+        assert not reg.transition_state("candidate-detector", "1.0.0", ModelState.APPROVED, "Force cannot bypass", force=True)
+        assert reg.get_model("candidate-detector").state == "EVALUATED"

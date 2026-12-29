@@ -7,7 +7,7 @@ from ml_pipeline.taxonomy.taxonomy_manager import TaxonomyManager, get_taxonomy_
 
 def test_taxonomy_loading():
     tm = get_taxonomy_manager()
-    assert tm.version == "1.0.0"
+    assert tm.version == "1.2.0"
     assert len(tm.list_classes()) > 5
 
 

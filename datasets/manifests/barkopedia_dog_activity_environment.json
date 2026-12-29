@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "barkopedia-dog-activity-environment-v1",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_ONLY",
+  "source": "ArlingtonCL2/Barkopedia_Dog_Act_Env on Hugging Face",
+  "source_url": "https://huggingface.co/datasets/ArlingtonCL2/Barkopedia_Dog_Act_Env",
+  "modality": "audio",
+  "task": "audio_event_classification",
+  "format": "WAV audio with CSV activity/environment labels",
+  "license": "MIT (dataset card); preserve attribution. AWARESPAN project use is currently research-only.",
+  "local_root": "/mnt/awarespan-training-data/datasets/external/barkopedia-dog-activity-environment-20261222",
+  "classes": {
+    "activity": [
+      "alerting to sounds",
+      "begging for food",
+      "playing with human",
+      "playing with other animals",
+      "playing with toy",
+      "rest",
+      "seeking attention",
+      "taking shower"
+    ],
+    "environment": [
+      "bathroom",
+      "indoor (general)",
+      "near door",
+      "near other animals",
+      "near window",
+      "on grass",
+      "vehicle interior"
+    ]
+  },
+  "splits": {
+    "train": 12480,
+    "validation": 500,
+    "test": 0
+  },
+  "training_authorized": true,
+  "authorized_by": "owner",
+  "commercial_use_authorized": false,
+  "deployment_eligible": false,
+  "test_evaluated": false,
+  "annotation_notes": "Activity/environment are context proxies, not aggression. Rare environment labels ignored; duplicate groups excluded.",
+  "latest_training_run": {
+    "path": "/mnt/awarespan-training-data/runs/awarespan/barkopedia-dog-context-80epoch-20261222/model.pt",
+    "selected_epoch": 10,
+    "validation": {
+      "task1": {
+        "accuracy": 0.25,
+        "macro_f1": 0.2369728267761836,
+        "balanced_accuracy": 0.24431368394064204,
+        "per_class": {
+          "alerting to sounds": {
+            "support": 68,
+            "precision": 0.1875,
+            "recall": 0.1323529411764706,
+            "f1": 0.15517241379310348
+          },
+          "begging for food": {
+            "support": 19,
+            "precision": 0.16666666666666666,
+            "recall": 0.15789473684210525,
+            "f1": 0.16216216216216214
+          },
+          "playing with human": {
+            "support": 76,
+            "precision": 0.2903225806451613,
+            "recall": 0.23684210526315788,
+            "f1": 0.2608695652173913
+          },
+          "playing with other animals": {
+            "support": 85,
+            "precision": 0.2236842105263158,
+            "recall": 0.2,
+            "f1": 0.2111801242236025
+          },
+          "playing with toy": {
+            "support": 59,
+            "precision": 0.3488372093023256,
+            "recall": 0.2542372881355932,
+            "f1": 0.29411764705882354
+          },
+          "rest": {
+            "support": 97,
+            "precision": 0.37349397590361444,
+            "recall": 0.31958762886597936,
+            "f1": 0.34444444444444444
+          },
+          "seeking attention": {
+            "support": 51,
+            "precision": 0.18333333333333332,
+            "recall": 0.43137254901960786,
+            "f1": 0.2573099415204678
+          },
+          "taking shower": {
+            "support": 45,
+            "precision": 0.2,
+            "recall": 0.2222222222222222,
+            "f1": 0.2105263157894737
+          }
+        }
+      },
+      "task2": {
+        "accuracy": 0.7690763052208835,
+        "macro_f1": 0.252699048671693,
+        "balanced_accuracy": 0.23700138074578206,
+        "per_class": {
+          "bathroom": {
+            "support": 9,
+            "precision": 0.2857142857142857,
+            "recall": 0.2222222222222222,
+            "f1": 0.25
+          },
+          "indoor (general)": {
+            "support": 394,
+            "precision": 0.8171806167400881,
+            "recall": 0.9416243654822335,
+            "f1": 0.8749999999999999
+          },
+          "near door": {
+            "support": 22,
+            "precision": 0.5,
+            "recall": 0.045454545454545456,
+            "f1": 0.08333333333333334
+          },
+          "near other animals": {
+            "support": 37,
+            "precision": 0.3,
+            "recall": 0.08108108108108109,
+            "f1": 0.12765957446808512
+          },
+          "near window": {
+            "support": 17,
+            "precision": 0.25,
+            "recall": 0.23529411764705882,
+            "f1": 0.24242424242424243
+          },
+          "on grass": {
+            "support": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "vehicle interior": {
+            "support": 15,
+            "precision": 0.3333333333333333,
+            "recall": 0.13333333333333333,
+            "f1": 0.19047619047619044
+          }
+        }
+      }
+    },
+    "test_evaluated": false
+  }
+}

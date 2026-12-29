@@ -1,0 +1,31 @@
+{
+  "dataset_id": "dog-play-pant-audio-events-zenodo18972388-v1",
+  "source_url": "https://zenodo.org/records/18972388",
+  "doi": "10.5281/zenodo.18972388",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_NONCOMMERCIAL_ONLY",
+  "license_metadata": {
+    "zenodo_record": "CC BY 4.0",
+    "bundled_readme": "CC BY-NC 4.0",
+    "applied_policy": "CC BY-NC 4.0 conservative handling pending author clarification"
+  },
+  "acquisition": {
+    "audio_archive": "datasets/candidates/dog-play-pant-zenodo18972388/03 Play session recordings.zip",
+    "audio_archive_bytes": 376734434,
+    "audio_archive_md5": "655f4ea80ebdc1c2cd5ac0c7eee4b5d3",
+    "zip_integrity": "verified",
+    "annotation_tables": 30,
+    "audio_recordings": 30,
+    "unique_dogs": 17
+  },
+  "labels": {
+    "target": "Growl acoustic event vs other annotated dog vocalizations",
+    "growl_events": 198,
+    "all_annotated_sound_events": 2055,
+    "other_event_classes": ["Pant","Whine","Grunt","Bark/yelp","Cough/woof","Sneeze","Moan","Shake","Other"]
+  },
+  "context": "Every recording is dog-human social play. Growl labels are acoustic events in play context, not threat/aggression labels.",
+  "grouping": "Train/validation/test by dog identity; sessions from one dog remain in one split.",
+  "deployment_eligible": false,
+  "commercial_use_authorized": false,
+  "research_use": "Internal non-commercial research only under conservative bundled terms; cite source and retain attribution."
+}

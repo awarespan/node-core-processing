@@ -31,7 +31,7 @@ class StandardModelPrediction:
     """Standardized top-level response returned by any ThreatModelAdapter."""
     model_id: str
     model_version: str
-    modality: str                          # "visual", "acoustic", "multimodal"
+    modality: str                          # "visual", "video", "acoustic", "multimodal"
     task: str                              # "object_detection", "audio_classification", "action_recognition"
     taxonomy_version: str
     predictions: List[StandardDetectionPrediction]

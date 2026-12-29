@@ -1,0 +1,37 @@
+{
+  "audit_timestamp": "2026-12-29T17:38:30Z",
+  "source_registry": "source_registry_complete_2026-12-29.json",
+  "total_records": 140,
+  "unique_source_identities": 140,
+  "breakdown": {
+    "catalogue_entries": 86,
+    "addendum_entries": 22,
+    "individual_manifests": 27,
+    "additional_legacy_records_not_accounted_for_in_2026-12-23_breakdown": 5,
+    "unique_source_identities": 140
+  },
+  "category_distribution": {
+    "unreviewed_partial": 129,
+    "discovery_only": 6,
+    "research_eligible_noncommercial_only": 4,
+    "rights_unresolved": 1
+  },
+  "new_discovery_records": [
+    "firearm_action_detection_mendeley_398",
+    "vid_comprehensive_violence_3020",
+    "dvd_diverse_video_violence_500",
+    "plos_dog_intraspecific_aggression_ethogram_2025",
+    "prs_group28_dog_behaviour_clips_2026",
+    "dogspeak_barkseq_full_77202"
+  ],
+  "new_records_status": "all six are discovery-only; none is acquired or deployment eligible",
+  "notes": [
+    "Prior 2026-12-23 registry is preserved unchanged.",
+    "Its total_records field was 134 while its breakdown components summed to 129; five pre-existing rows were unaccounted for and are preserved in this snapshot.",
+    "New snapshot contains 140 actual records with 140 distinct source IDs.",
+    "129 entries remain unreviewed/partial; 4 are eligible for non-commercial research only; 1 requires rights review; 6 new records are discovery-only.",
+    "Mendeley firearm dataset version 2 is CC BY-NC 3.0; commercial use requires prior permission.",
+    "VID article is CC BY-NC 4.0 and dataset access is described for academic/research/instructional use; Dataverse asset-level terms require confirmation.",
+    "No new source has been downloaded or approved for deployment."
+  ]
+}

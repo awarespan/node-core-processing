@@ -1,0 +1,23 @@
+{
+  "dataset": "TigDog dog action subset",
+  "url": "https://calvin-vision.net/datasets/tigdog/",
+  "rights": "YouTube videos; non-commercial research only; CALVIN does not own underlying video copyright.",
+  "frames": 86306,
+  "shot_ranges": 102,
+  "annotated_intervals": 257,
+  "selected_intervals": 214,
+  "selected_shots": 63,
+  "classes": [
+    "walking",
+    "running",
+    "turning",
+    "turning_head",
+    "tilting_head",
+    "jumping"
+  ],
+  "purpose": "ordinary action context only, not threat/aggression",
+  "status": "ACQUIRED; action model queued",
+  "deployment_eligible": false,
+  "candidate_intervals_6class": 214,
+  "usable_training_intervals": 212
+}

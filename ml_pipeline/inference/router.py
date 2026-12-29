@@ -104,15 +104,45 @@ class InferenceRouter:
             )
         ]
 
-        for adapter in audio_adapters[: self.budget.max_concurrent_acoustic]:
+        executed_count = 0
+        for adapter in audio_adapters:
+            if executed_count >= self.budget.max_concurrent_acoustic:
+                break
+            # Acoustic evidence is production-routed only from a release-qualified
+            # DEPLOYED registry entry. A loaded research adapter is not enough.
+            entry = self.registry.get_model(adapter.model_id, adapter.model_version)
+            if entry is None or entry.state != ModelState.DEPLOYED.value:
+                continue
             pred = adapter.predict(audio_data)
             predictions.append(pred)
+            executed_count += 1
 
             # Check if acoustic threat should trigger high-priority cross-modal visual inspection
             for p in pred.predictions:
                 if p.class_id in ("audio.threat.gunshot", "audio.threat.scream") and p.confidence >= 0.5:
                     self.signal_cross_modal_trigger(p.class_id, p.confidence)
 
+        return predictions
+
+    def route_audio_shadow(self, audio_data: Any) -> List[StandardModelPrediction]:
+        """Run only loaded research-only acoustic auxiliaries; never triggers alerts."""
+        if not self.budget.enable_shadow_models:
+            return []
+        predictions: List[StandardModelPrediction] = []
+        for adapter in self._adapters.values():
+            meta = adapter.metadata()
+            if not adapter.is_loaded or meta.get("modality") != "acoustic":
+                continue
+            if not (meta.get("research_only") and meta.get("auxiliary_only")):
+                continue
+            entry = self.registry.get_model(adapter.model_id, adapter.model_version)
+            if entry is None or entry.state != ModelState.LOADED.value:
+                continue
+            pred = adapter.predict(audio_data)
+            pred.metadata["execution_mode"] = "shadow"
+            predictions.append(pred)
+            if len(predictions) >= self.budget.max_concurrent_acoustic:
+                break
         return predictions
 
     def signal_cross_modal_trigger(self, trigger_class: str, confidence: float) -> None:
@@ -123,3 +153,28 @@ class InferenceRouter:
     def is_cross_modal_active(self, window_sec: float = 3.0) -> bool:
         """Check if an urgent cross-modal alert was triggered recently."""
         return (time.time() - self._cross_modal_trigger_timestamp) <= window_sec
+
+    def route_video(self, frames: List[Any], allow_shadow: bool = False) -> List[StandardModelPrediction]:
+        """Route an ordered clip to deployed temporal-video adapters."""
+        if not frames:
+            return []
+        predictions: List[StandardModelPrediction] = []
+        video_adapters = [
+            a for a in self._adapters.values()
+            if a.is_loaded and a.metadata().get("modality") == "video"
+        ]
+        for adapter in video_adapters:
+            entry = self.registry.get_model(adapter.model_id)
+            if not entry:
+                continue
+            if entry.state == ModelState.DEPLOYED.value:
+                predictions.append(adapter.predict(frames))
+            elif allow_shadow and self.budget.enable_shadow_models and (
+                entry.state in (ModelState.APPROVED.value, ModelState.EVALUATED.value)
+                or (entry.state == ModelState.LOADED.value and adapter.metadata().get("research_only")
+                    and adapter.metadata().get("auxiliary_only"))
+            ):
+                pred = adapter.predict(frames)
+                pred.metadata["execution_mode"] = "shadow"
+                predictions.append(pred)
+        return predictions
