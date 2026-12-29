@@ -17,7 +17,13 @@ from datetime import datetime, timezone, timedelta
 
 # ── Canonical paths ──────────────────────────────────────────────────────────
 ROOT = Path("/home/ubuntu/awarespan/repo")
-VOL = Path("/mnt/awarespan-training-data")
+# Keep the production mount canonical, but isolate CI/test state from /mnt.
+if os.environ.get("AWARESPAN_TRAINING_DATA_DIR"):
+    VOL = Path(os.environ["AWARESPAN_TRAINING_DATA_DIR"]).expanduser()
+elif os.environ.get("CI", "").lower() == "true":
+    VOL = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "awarespan-training-data"
+else:
+    VOL = Path("/mnt/awarespan-training-data")
 PYTHON = VOL / "envs/awarespan-cpu311/bin/python"
 ART = VOL / "artifacts/experiments"
 STATE_DIR = VOL / "artifacts/autopilot"
