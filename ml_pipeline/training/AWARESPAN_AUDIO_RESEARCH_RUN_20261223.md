@@ -31,7 +31,7 @@ The result is a research baseline only. It is not a threat detector, not a produ
 | EmotionalCanines | 1,000 | 200 | — | Vocal arousal and valence proxies |
 | Dog Play/Pant | 382 | 24 | 46 | Growl sound vs other dog calls inside social-play sessions |
 
-Barkopedia and EmotionalCanines use the published MIT dataset terms recorded in their source metadata. Dog Play/Pant is treated as CC BY-NC 4.0 pending resolution of a source README/metadata discrepancy. Its labels describe vocal sounds during social play, not aggression or threat.
+Barkopedia's dataset card declares MIT (the AWARESPAN experiment remains research-only under project policy). EmotionalCanines is CC BY-NC-SA 4.0: non-commercial research only, with attribution and ShareAlike obligations. Dog Play/Pant is conservatively treated as CC BY-NC 4.0 pending resolution of a Zenodo-record/README discrepancy. Its labels describe vocal sounds during social play, not aggression or threat.
 
 Barkopedia reuses clip IDs in separate train and validation directories; those files are not byte-identical. The adapter therefore namespaces IDs by split. The sources do not expose reliable uploader/subject identity for Barkopedia or EmotionalCanines, so subject-level separation cannot be claimed.
 

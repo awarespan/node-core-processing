@@ -66,25 +66,21 @@ Only after the dataset and job have been reviewed and marked `TRAINING_ELIGIBLE`
 
 ## Unified audiovisual research prototype (2026-12-23)
 
-The repository now includes a research-only shared multi-task audiovisual scaffold and an executable audio-branch training path. The first six-epoch Oracle CPU experiment and its failure analysis are recorded in [training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md](training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md).
+The repository includes a research-only shared multi-task audiovisual scaffold and an executable audio-branch training path. The first six-epoch Oracle CPU experiment and failure analysis are recorded in [training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md](training/AWARESPAN_AUDIO_RESEARCH_RUN_20261223.md).
 
-The first run trained five auxiliary audio heads (Barkopedia activity/environment, EmotionalCanines arousal/valence, and Dog Play/Pant growl-sound context). It did **not** train person aggression, weapons, dog threat, video, or AV fusion. Its environment head collapsed to the dominant class; its best mean task validation balanced accuracy was 0.386. The only held-out test comprised 46 Dog Play/Pant windows from one dog. Treat this only as a baseline, not as a capable detector.
+The first run trained five auxiliary audio heads (Barkopedia activity/environment, EmotionalCanines arousal/valence, and Dog Play/Pant growl-sound context). It did **not** train person aggression, weapons, dog threat, video, or AV fusion. Its environment head collapsed to the dominant class; its best mean task validation balanced accuracy was 0.386. Its only held-out test comprised 46 Dog Play/Pant windows from one dog. This is a baseline, not a capable threat detector.
 
-Run the audio-only research baseline on the dedicated Linux training host with the audited datasets present under /mnt/awarespan-training-data/datasets/external:
+Source rights are distinct: Barkopedia MIT, EmotionalCanines CC BY-NC-SA 4.0 (non-commercial research, attribution and ShareAlike), and Dog Play/Pant conservatively CC BY-NC 4.0 pending source clarification. Resulting weights remain research-only and must not be used commercially or promoted to the Pi runtime.
 
-```bash
-python -m ml_pipeline.training.train_unified_audio_research
-```
+Run the audio-only research baseline on the dedicated Linux training host with the audited datasets under /mnt/awarespan-training-data/datasets/external:
+    python -m ml_pipeline.training.train_unified_audio_research
 
-The class-balanced follow-up uses a separate immutable run directory:
+The class-balanced follow-up writes to a separate immutable run directory:
+    python -m ml_pipeline.training.train_unified_audio_research_balanced
 
-```bash
-python -m ml_pipeline.training.train_unified_audio_research_balanced
-```
+Both commands write checkpoints and reports to the external training volume, not production model paths. Neither promotes weights or deploys to the Pi. AV-supervised examples require an explicit av_aligned mask; absent alignment suppresses AV loss. Audio-only tasks do not execute the video encoder.
 
-Both commands write checkpoints and reports to the external training volume, not into production model paths. Neither command promotes weights or deploys to the Pi. The shared model loss requires an explicit av_aligned mask for AV-supervised examples; missing alignment suppresses AV loss. Audio-only tasks do not execute the video encoder.
-
-The FSD50K development media acquisition is separate from the audio-run datasets. Its per-clip license map is checked before selecting downloads; Sampling+ clips are excluded. Do not mark this source complete until its acquisition report confirms the selected clip count and files.
+FSD50K is not yet integrated into this runner. Its dev media acquisition has a separate per-clip rights filter; do not mark that source complete until the acquisition report validates the expected selected file count.
 
 ## Output and promotion
 
