@@ -157,6 +157,8 @@ def test_portal_api(tmp_path):
     assert status == 200
     assert "node_id" in config
     assert "volunteer_max_fps" in config
+    assert config["microphone_enabled"] is False
+    assert config["audio_ingestion_status"] == "not_deployed"
 
     # 2. Auth request with valid TOTP code
     valid_code, _ = auth_mgr.get_current_token()
@@ -167,6 +169,8 @@ def test_portal_api(tmp_path):
     assert status == 200
     assert resp["success"] is True
     assert "pairing_token" in resp
+    assert resp["granted_capabilities"] == ["camera"]
+    assert resp["rejected_capabilities"] == ["microphone"]
 
     # 3. Auth request with invalid code
     status, resp = api.handle_auth_request(
@@ -175,6 +179,28 @@ def test_portal_api(tmp_path):
     )
     assert status == 401
     assert resp["success"] is False
+
+    # Microphone-only requests must fail closed while audio ingestion is absent.
+    status, mic_resp = api.handle_auth_request(
+        post_data={"totp_code": valid_code, "scope": "microphone"},
+        client_ip="192.168.4.21",
+    )
+    assert status == 403
+    assert mic_resp["success"] is False
+    assert "not enabled" in mic_resp["message"].lower()
+
+
+def test_portal_html_defaults_to_camera_and_disables_microphone(tmp_path):
+    auth_mgr = TOTPAuthManager(secret_file=tmp_path / "totp_secret.txt")
+    api = VolunteerPortalAPI(auth_mgr, VolunteerSessionManager(), MediaSourceRegistry(), static_dir=str(tmp_path))
+
+    status, content_type, body = api.render_portal_html()
+
+    assert status == 200
+    assert content_type.startswith("text/html")
+    assert '<option value="camera" selected>Camera Only</option>' in body
+    assert '<option value="both" disabled>' in body
+    assert '<option value="microphone" disabled>' in body
 
 
 def test_gateway_auth_uses_post_headers_and_never_query_string(tmp_path):

@@ -71,3 +71,7 @@ runs/
 .coverage
 htmlcov/
 *.egg-info/
+
+# Research checkpoint binaries are stored in the private model registry, not Git
+models/research_candidates/**/*.pt
+models/research_candidates/**/*.pth

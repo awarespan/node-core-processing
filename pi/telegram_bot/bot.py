@@ -25,7 +25,7 @@ import numpy as np
 from shared.config.settings import get_settings
 from shared.logging.logger import get_logger, sanitize_text
 from shared.utilities.system import get_git_commit, get_raspberry_pi_model, get_throttled_state
-from node_runtime.detection.visual.detector import VisualDetector
+from node_runtime.detection.visual.ensemble import build_visual_detector, VisualEnsembleDetector
 from node_runtime.processing.threat_assessment import ThreatAssessor
 from node_runtime.communications.backend_sync import BackendSync
 from shared.models.events import ThreatEvent
@@ -47,7 +47,7 @@ class TelegramOperatorBot:
         self.cache_dir = self.settings.repo_root / "bot_cache"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
-        self.detector: Optional[VisualDetector] = None
+        self.detector: Optional[VisualEnsembleDetector] = None
         self.assessor = ThreatAssessor()
         self.backend_sync: Optional[BackendSync] = None
         self.last_text_time = 0.0
@@ -67,10 +67,20 @@ class TelegramOperatorBot:
             return False
         return True
 
-    def _get_detector(self) -> VisualDetector:
-        """Lazy load visual detector when first needed."""
+    def _get_detector(self) -> VisualEnsembleDetector:
+        """Load the same manifest-driven specialist ensemble as the Pi edge runtime."""
         if self.detector is None:
-            self.detector = VisualDetector(imgsz=640, confidence=0.25)
+            self.detector = build_visual_detector(
+                manifest_path=Path(self.settings.ml_deployment_manifest),
+                profile=self.settings.ml_deployment_profile,
+            )
+            if not self.detector.health_check():
+                raise RuntimeError("One or more configured Telegram visual specialists failed to load")
+            log.info(
+                "Telegram image testing uses visual profile %s with models: %s",
+                self.settings.ml_deployment_profile,
+                ", ".join(self.detector.model_ids),
+            )
         return self.detector
 
     def _get_backend_sync(self) -> BackendSync:
@@ -108,7 +118,7 @@ class TelegramOperatorBot:
                 "• /threats — Current threat classification policy\n"
                 "• /health — Bounded subsystem health checks\n"
                 "• /help — Show this information\n\n"
-                "📷 <i>Send any photo to trigger live YOLO weapon & threat inference!</i>\n"
+                "📷 <i>Send a photo to test the deployed Pi visual specialists (person/dog presence and weapon detection).</i>\n"
                 "━━━━━━━━━━━━━━━━━━━━━\n"
                 f"Node: <code>{self.settings.node_id}</code> | Contact: <code>awarespan@bchbenjamin.in</code>"
             )
@@ -195,6 +205,7 @@ class TelegramOperatorBot:
                 f"Tier: <b>{assessment.tier.upper()}</b>\n"
                 f"Detected Objects ({len(detections)}): <code>{', '.join([d.label for d in detections]) or 'None'}</code>\n"
                 f"Max Confidence: <code>{assessment.max_confidence:.2f}</code>\n"
+                f"Models: <code>{', '.join(getattr(detector, 'model_ids', [])) or Path(detector.model_path).name}</code>\n"
                 "Action: TEST ONLY — no deterrence or live alert was triggered."
             )
 
@@ -213,7 +224,7 @@ class TelegramOperatorBot:
             # invokes deterrence and is explicitly marked as a Telegram test event.
             if assessment.tier != "none":
                 event_id = f"telegram-test-{int(time.time() * 1000)}-{uuid.uuid4().hex[:8]}"
-                model_name = Path(getattr(detector, "model_path", "telegram-photo-test")).name
+                model_name = "+".join(getattr(detector, "model_ids", [])) or Path(getattr(detector, "model_path", "telegram-photo-test")).name
                 event = ThreatEvent(
                     event_id=event_id,
                     ts_ms=int(time.time() * 1000),

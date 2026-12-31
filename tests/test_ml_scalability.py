@@ -18,7 +18,14 @@ def test_pi_profile_uses_existing_specialist_artifacts():
     for model_id in profile["model_ids"]:
         item = entries[model_id]
         assert item["enabled"] is True
-        assert (ROOT / item["artifact_path"]).is_file()
+        artifact_path = Path(item["artifact_path"])
+        if item["artifact_path"].startswith("~/"):
+            assert item["artifact_path"].startswith("~/.local/share/awarespan/models/")
+            assert len(item["sha256"]) == 64
+        else:
+            if not artifact_path.is_absolute():
+                artifact_path = ROOT / artifact_path
+            assert artifact_path.is_file()
     assert entries["awarespan-general-yolov8n"]["allowed_labels"] == ["person", "dog"]
 
 
