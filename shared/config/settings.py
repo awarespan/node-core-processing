@@ -120,7 +120,7 @@ class Settings:
     backend_api_url: str = field(
         default_factory=lambda: _get_str("BACKEND_API_URL", "").rstrip("/")
     )
-    backend_api_key: str = field(default_factory=lambda: _get_str("BACKEND_API_KEY", ""))
+    enrollment_token: str = field(default_factory=lambda: _get_str("PI_ENROLLMENT_TOKEN", ""))
 
     # MQTT Broker
     mqtt_broker_url: str = field(

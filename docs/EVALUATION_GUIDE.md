@@ -8,15 +8,15 @@ AWARESPAN can run the same `node_runtime` software on a Raspberry Pi production 
 ./scripts/setup.sh --profile linux
 ```
 
-The wizard asks whether to install ML training dependencies and whether to connect to production. For an isolated demo, answer no to production. To demonstrate production REST synchronization, answer yes and provide the backend `DEVICE_API_KEY` when prompted. The backend assigns the public node ID and display name during enrollment. Each installation keeps a private installation UUID locally so re-enrollment is idempotent.
+The wizard asks whether to install ML training dependencies and whether to connect to production. For an isolated demo, answer no to production. To demonstrate production REST synchronization, answer yes and provide the backend `one-time node provisioning token` when prompted. The backend assigns the public node ID and display name during enrollment. Each installation keeps a private installation UUID locally so re-enrollment is idempotent.
 
 The same configuration can be selected without prompts:
 
 ```bash
-BACKEND_API_KEY="$DEVICE_API_KEY" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
+PI_ENROLLMENT_TOKEN="$ONE_TIME_TOKEN" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
 ```
 
-Configuration is stored in the repository-root `.env` with mode `0600`, shared by every component and ignored by Git. Production REST sync uses `BACKEND_API_KEY`; MQTT is independent and is not enabled merely by selecting production REST.
+Configuration is stored in the repository-root `.env` with mode `0600`, shared by every component and ignored by Git. For a new node, first start the runtime without a token and copy its logged installation UUID. An authenticated operator issues a 15-minute token bound to that UUID; put it in `PI_ENROLLMENT_TOKEN` and restart. The backend returns the node ID and per-node secret. MQTT is independent and is not enabled merely by selecting production REST.
 
 ## 2. Verify and start the node
 
@@ -42,7 +42,7 @@ For a phone or another LAN client, bind the runtime to `0.0.0.0`, open the port 
 
 ## 3. Production backend demonstration
 
-When production REST connectivity was enabled in setup, the runtime uses the configured backend URL and `BACKEND_API_KEY` to enroll. The backend returns the node ID and per-node secret, which are persisted in `.env`; subsequent requests use the per-node credential. Confirm the new workstation node appears in the backend after an actual incident is sent. The backend issues a unique node ID for each installation. Do not share API keys in screenshots, logs or terminal recordings.
+For first-time production REST provisioning, the runtime first generates and logs a persistent installation UUID. An authenticated operator creates a short-lived token bound to that UUID; the Pi consumes it once and persists the backend-issued node ID and per-node secret in `.env`. Subsequent requests use the per-node credential and do not re-enrol. Confirm the new node appears in the backend after an actual incident is sent. Do not share provisioning tokens in screenshots, logs or terminal recordings.
 
 A successful REST API sync does not imply MQTT is connected. MQTT needs its own broker URL, credentials and per-node authentication configuration. It also does not validate Pi-specific hardware.
 
