@@ -32,16 +32,17 @@ Dataset contracts are stored under `datasets/manifests/`. They contain metadata 
 
 Current manifests cover:
 
-- Existing local weapon dataset (one class in its current YAML; audit compatibility before fine-tuning a two-class weapon model).
-- Person/dog detection (waiting for an approved local labelled dataset).
-- Human video actions (future temporal dataset and adapter).
-- Audio events (future audio dataset and adapter).
+- Open Images V6 one-class generic weapon dataset (CC BY 2.0 image filter; official test reserved).
+- AirTLab human physical-violence proxy for Person→Aggression (not a complete aggression label; historical test consumed).
+- Dog threat behaviour (blocked pending reviewed behaviour-labelled data; uncertainty must abstain).
+- Person/dog presence detection remains separate from dog threat-state classification.
+- Audio and other temporal tasks remain outside the current owner-defined solid branches.
 
 See `docs/ML_DATASETS_AND_TRAINING.md` before adding data.
 
 ## Training location and safety
 
-Training is performed on a dedicated workstation (Fedora or another supported development host), never on a production Raspberry Pi. Training is never run by the node runtime. `ml_pipeline/training/train_from_manifest.py` reads `training_jobs.json`, validates that datasets and weights already exist locally, and defaults to validation-only. Real training requires both `--execute` and `ML_TRAINING_ENABLED=true`, runs with workstation-selected CPU/GPU settings, and writes only to the git-ignored `models/working/training_runs/`. It never overwrites deployed checkpoints or downloads datasets/weights.
+Training is performed on the dedicated standalone AWARESPAN Oracle VM and persistent block volume, never on a production Raspberry Pi. The Oracle VM is not enrolled as a Coneale worker and is not managed through the Pi. Training is never run by the node runtime. `ml_pipeline/training/train_from_manifest.py` reads `training_jobs.json`, validates that datasets and weights already exist locally, and defaults to validation-only. Real training requires both `--execute` and `ML_TRAINING_ENABLED=true`, runs with workstation-selected CPU/GPU settings, and writes only to the git-ignored `models/working/training_runs/`. It never overwrites deployed checkpoints or downloads datasets/weights.
 
 Audio and video use separate task-specific trainers; the YOLO object-detection trainer must not be reused for temporal video or audio classification.
 
@@ -50,3 +51,19 @@ Audio and video use separate task-specific trainers; the YOLO object-detection t
 The current visual runtime can detect person and dog using the local COCO baseline. `ThreatAssessor` classifies these as presence events. `ResponseSelector` only considers configured target labels. Speaker output is separately gated by `SPEAKER_ENABLED`; it defaults off until a physical speaker is installed and tested.
 
 The speaker controller generates a short, low-amplitude audible warning locally, applies a cooldown, and returns actual playback metadata. It does not claim playback success when `aplay` or the output device is unavailable. The Telegram notifier reports a real playback start, nominal frequency range, duration, and emission count. It explicitly notes that acoustic sound pressure is not measured. No ultrasonic or deliberately painful output is used.
+
+## Owner-approved active research scope (2026-12-19)
+
+The active tree has three solid branches only: Person→Aggression, Person→Weapons, Animal→Dogs→Angry threat/Not angry. Other human threats, other animals and fire/other hazards are dashed future scope and are not active work.
+
+- **Aggression:** AirTLab violent/non-violent is a limited physical-violence proxy. Existing candidate is research-only; the historical held-out split has been consumed, so it is not a fresh test.
+- **Weapons:** the old 557-image Roboflow run is preserved but paused/replaced after 11 epochs with mAP50 0.019. The new Open Images V6 intake maps Dagger, Handgun, Knife, Kitchen knife, Rifle, Shotgun, Sword and Weapon to one generic `weapon` class, with per-image CC BY 2.0 filtering, human-verified negatives and attribution. The official test split is reserved. It is separate from the deployed two-class gun/knife specialist.
+- **Dog threat behaviour:** blocked pending a behaviour-labelled dataset, label QA and an explicit uncertainty/abstain path. Person/dog COCO detection remains presence-only and is not angry/not-angry classification.
+
+All new training runs and checkpoints stay on the standalone AWARESPAN Oracle VM. Nothing is copied into the Pi or active deployment manifest automatically.
+
+## Research-only temporal evidence buffering (2026-12-19)
+
+Added ml_pipeline/inference/research_temporal_buffer.py as an isolated, non-runtime utility. It stores bounded timestamped observations per tracked person/dog, enforces per-track time order and subject consistency, and returns an evidence window only after minimum observation-count and duration gates. It does not classify aggression or dog threat, infer emotion, emit ThreatEvent, or trigger any action. A validated temporal classifier and reviewed behaviour labels remain separate future requirements. Unit tests cover temporal sufficiency, track isolation, invalid order/duplicates, subject changes, pruning, bounded memory and clearing.
+
+Behaviour-label semantics and temporal dataset acceptance gates are specified in docs/ANNOTATION_PROTOCOLS.md. Presence detection, weapon detection, tracking and behaviour recognition remain distinct evidence stages; uncertain cases must abstain.

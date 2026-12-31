@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "dogemo-vp-face-bounding-box-v1",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_NONCOMMERCIAL_ONLY",
+  "source": "DogEmo VP Face Bounding Box dataset, Harvard Dataverse",
+  "source_url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/B6VROP",
+  "doi": "10.7910/DVN/B6VROP",
+  "modality": "image",
+  "task": "image_classification",
+  "format": "JPEG dog-face crops with video-derived group IDs in filenames",
+  "license": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Preserve attribution and share-alike obligations for derivatives.",
+  "local_root": "/mnt/awarespan-training-data/datasets/external/dogemo-vp-face-bbox-20261222",
+  "splits": {
+    "train_images": 32006,
+    "test_images": 9932,
+    "train_video_groups": 62,
+    "test_video_groups": 17,
+    "video_id_overlap": 0
+  },
+  "classes": [
+    "anticipation",
+    "fear",
+    "frustration",
+    "happiness",
+    "relaxed"
+  ],
+  "class_counts": {
+    "train": {
+      "anticipation": 7879,
+      "fear": 9931,
+      "frustration": 9932,
+      "happiness": 3666,
+      "relaxed": 598
+    },
+    "test": {
+      "anticipation": 3366,
+      "fear": 2135,
+      "frustration": 2979,
+      "happiness": 1354,
+      "relaxed": 98
+    }
+  },
+  "training_authorized": true,
+  "authorized_by": "owner",
+  "commercial_use_authorized": false,
+  "deployment_eligible": false,
+  "test_evaluated": false,
+  "annotation_notes": "Video-disjoint split verified by source video IDs; dog-identity disjointness is not established. Relaxed has only one source video in each split. Labels are emotion categories, not aggression or threat labels."
+}

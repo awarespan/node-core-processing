@@ -51,7 +51,7 @@ def test_audio_and_video_datasets_are_contracts_not_downloads():
 def test_workstation_training_is_explicit_and_outputs_are_staged():
     jobs = _read("ml_pipeline/training/training_jobs.json")
     policy = jobs["execution_policy"]
-    assert policy["training_host"] == "dedicated_workstation"
+    assert policy["training_host"] == "dedicated_standalone_oracle_vm"
     assert policy["download_datasets"] is False
     assert policy["download_weights"] is False
     assert policy["require_explicit_execute_flag"] is True
@@ -61,8 +61,8 @@ def test_workstation_training_is_explicit_and_outputs_are_staged():
 def test_all_dataset_manifests_validate_without_fetching():
     from ml_pipeline.datasets.manifest_loader import validate_directory
     manifests = validate_directory(ROOT / "datasets" / "manifests", repo_root=ROOT)
-    assert len(manifests) == 4
-    assert {entry["modality"] for entry in manifests} == {"visual", "audio", "video"}
+    assert len(manifests) == 18
+    assert {entry["modality"] for entry in manifests} == {"visual", "image", "audio", "video"}
 
 
 def test_missing_audio_model_is_not_marked_loaded():

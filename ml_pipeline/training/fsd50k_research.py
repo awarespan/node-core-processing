@@ -16,20 +16,75 @@ import numpy as np
 from .epoch_archive import archive_epoch, inspect
 from .yamnet_research_benchmark import MODEL_SHA, LABEL_SHA
 
+
+class ValidationEarlyStop:
+    def __init__(self, patience):
+        self.patience=int(patience)
+        self.best=float("-inf")
+        self.best_epoch=None
+        self.stale_epochs=0
+
+    def update(self, value, epoch):
+        if float(value)>self.best:
+            self.best=float(value); self.best_epoch=int(epoch); self.stale_epochs=0
+            return True,False
+        self.stale_epochs+=1
+        return False,self.stale_epochs>=self.patience
+
+
+def license_allowed(value, allow_noncommercial=False):
+    pattern = r"https?://creativecommons.org/(licenses/(by|by-nc)/|publicdomain/zero/)[0-9.]+/?" if allow_noncommercial else r"https?://creativecommons.org/(licenses/by/|publicdomain/zero/)[0-9.]+/?"
+    return bool(re.fullmatch(pattern, value or ""))
+
+def extract_clip_embedding(data, interpreter):
+    """Sample at most 24 evenly spaced windows, including clips up to 600s."""
+    import soundfile as sf
+    from scipy.signal import resample_poly
+    inp=interpreter.get_input_details()[0]; out=interpreter.get_output_details()[0]
+    if np.prod(inp["shape"])!=15600 or np.prod(out["shape"])!=521:
+        raise ValueError("Unexpected YAMNet shape")
+    windows=[]
+    with sf.SoundFile(io.BytesIO(data)) as audio:
+        rate=int(audio.samplerate); frames=int(len(audio))
+        if not 8000<=rate<=192000 or frames<=0 or frames>rate*600:
+            raise ValueError("Unexpected decoded audio duration/sample rate")
+        total=int(round(frames*16000/rate)); last=max(0,total-15600)
+        count=min(24,max(1,int(last//7800)+1))
+        starts=np.linspace(0,last,count,dtype=np.int64)
+        divisor=math.gcd(rate,16000); source_window=int(math.ceil(15600*rate/16000))
+        for start in starts:
+            original=max(0,int(math.floor(int(start)*rate/16000))-64)
+            offset=max(0,int(round(int(start)-original*16000/rate)))
+            audio.seek(original)
+            chunk=audio.read(min(frames-original,source_window+132),dtype="float32",always_2d=True)
+            if chunk.size==0 or not np.isfinite(chunk).all(): raise ValueError("Invalid audio samples")
+            resampled=resample_poly(chunk.mean(axis=1),16000//divisor,rate//divisor)
+            window=resampled[offset:offset+15600]
+            if len(window)<15600: window=np.pad(window,(0,15600-len(window)))
+            else: window=window[:15600]
+            if not np.isfinite(window).all(): raise ValueError("Nonfinite audio window")
+            interpreter.set_tensor(inp["index"],np.clip(window,-1,1).reshape(inp["shape"]).astype(np.float32))
+            interpreter.invoke(); windows.append(interpreter.get_tensor(out["index"]).ravel().copy())
+    vector=np.concatenate([np.mean(windows,axis=0),np.max(windows,axis=0)])
+    if not np.isfinite(vector).all(): raise ValueError("Nonfinite features")
+    return vector
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data",type=Path,required=True)
     p.add_argument("--run",type=Path,required=True)
     p.add_argument("--workers",type=int,default=14)
     p.add_argument("--epochs",type=int,default=80)
+    p.add_argument("--patience",type=int,default=8)
+    p.add_argument("--allow-noncommercial",action="store_true",help="Include CC BY-NC clips; resulting model remains non-commercial research only.")
     a=p.parse_args()
-    if not 1<=a.workers<=16 or not 1<=a.epochs<=500: p.error("Out of bounds")
+    if not 1<=a.workers<=16 or not 1<=a.epochs<=500 or not 1<=a.patience<=100: p.error("Out of bounds")
     import pyarrow.parquet as pq
     import soundfile as sf
     from scipy.signal import resample_poly
     from ai_edge_litert.interpreter import Interpreter
     import torch
-    torch.set_num_threads(6);torch.set_num_interop_threads(1);torch.manual_seed(42)
+    torch.set_num_threads(2);torch.set_num_interop_threads(1);torch.manual_seed(42)
     root=a.data.resolve();run=a.run.resolve();run.mkdir(parents=True,exist_ok=False)
     dataset=root/"raw/fsd50k-mirror"
     manifest=json.loads((dataset/"intake_manifest.json").read_text())
@@ -45,7 +100,7 @@ def main():
     info=json.loads((dataset/"metadata/dev_clips_info_FSD50K.json").read_text())
     labels=sorted(set(l for r in rows for l in r["labels"].split(",")))
     if len(rows)!=40966 or len(labels)!=200 or len(set(r["fname"] for r in rows))!=len(rows):raise ValueError("Unexpected dataset census")
-    allowed=[r for r in rows if re.fullmatch(r"https?://creativecommons.org/(licenses/by/|publicdomain/zero/)[0-9.]+/?",info[r["fname"]]["license"])]
+    allowed=[r for r in rows if license_allowed(info[r["fname"]]["license"],a.allow_noncommercial)]
     groups=collections.defaultdict(set)
     for r in allowed:
         if r["split"] not in ("train","val"): raise ValueError("Unexpected split")
@@ -63,22 +118,8 @@ def main():
         key,data=pair
         if not hasattr(local,"it"):
             local.it=Interpreter(model_path=str(model),num_threads=1);local.it.allocate_tensors()
-        it=local.it;inp=it.get_input_details()[0];out=it.get_output_details()[0]
-        if np.prod(inp["shape"])!=15600 or np.prod(out["shape"])!=521:raise ValueError("Unexpected YAMNet shape")
-        x,rate=sf.read(io.BytesIO(data),dtype="float32",always_2d=True)
-        if not 8000<=rate<=192000 or not 0<len(x)<=rate*120 or not np.isfinite(x).all():raise ValueError("Unexpected decoded audio: "+key)
-        divisor=math.gcd(rate,16000)
-        x=resample_poly(x.mean(axis=1),16000//divisor,rate//divisor)
-        if len(x)<15600:x=np.pad(x,(0,15600-len(x)))
-        starts=np.arange(0,len(x)-15600+1,7800)
-        if len(starts)>24:starts=starts[np.linspace(0,len(starts)-1,24,dtype=int)]
-        windows=[]
-        for start in starts:
-            it.set_tensor(inp["index"],np.clip(x[start:start+15600],-1,1).reshape(inp["shape"]).astype(np.float32))
-            it.invoke();windows.append(it.get_tensor(out["index"]).ravel().copy())
-        v=np.concatenate([np.mean(windows,axis=0),np.max(windows,axis=0)])
-        if not np.isfinite(v).all():raise ValueError("Nonfinite features")
-        return key,v,hashlib.sha256(data).hexdigest()
+        vector=extract_clip_embedding(data,local.it)
+        return key,vector,hashlib.sha256(data).hexdigest()
     seen=set();keys=[];vectors=[];hashes=[]
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         for shard in sorted((dataset/"data").glob("dev-*.parquet")):
@@ -112,9 +153,9 @@ def main():
     opt=torch.optim.AdamW(net.parameters(),lr=.001)
     loss=torch.nn.BCEWithLogitsLoss(pos_weight=weights)
     train=torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x[tr],y[tr]),batch_size=256,shuffle=True,generator=torch.Generator().manual_seed(42))
-    config={"source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"dataset_revision":manifest["revision"],"model_sha256":MODEL_SHA,"labels":labels,"train":int(tr.sum()),"val":int(va.sum()),"cross_split_duplicate_clips":len(seen & set(selected))-len(keys),"test_evaluated":False,"license_filter":"CC BY/CC0; attribution retained in source metadata"}
+    config={"source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"dataset_revision":manifest["revision"],"model_sha256":MODEL_SHA,"labels":labels,"train":int(tr.sum()),"val":int(va.sum()),"cross_split_duplicate_clips":len(seen & set(selected))-len(keys),"test_evaluated":False,"license_filter":"CC BY/CC0/CC BY-NC (non-commercial only)" if a.allow_noncommercial else "CC BY/CC0; attribution retained in source metadata"}
     (run/"config.json").write_text(json.dumps(config,indent=2))
-    best=-1.
+    best=-1.;stopper=ValidationEarlyStop(a.patience)
     supported=(y[va].sum(0)>0)&(y[va].sum(0)<int(va.sum()))&(pos>0)
     if not supported.any():raise ValueError("No supported validation targets")
     for epoch in range(1,a.epochs+1):
@@ -132,8 +173,14 @@ def main():
         tmp=run/"latest.tmp";torch.save({"epoch":epoch,"model":net.state_dict(),"optimizer":opt.state_dict(),"mean":mean,"scale":scale,"config":config},tmp);os.replace(tmp,run/"latest.pt")
         inspect(archive_epoch(run,run/"latest.pt",epoch,config,metrics))
         print(json.dumps({"epoch":epoch,"validation_macro_ap":macro,"train_loss":metrics["train_loss"]}),flush=True)
-        if macro>best:
+        improved,should_stop=stopper.update(macro,epoch)
+        if improved:
             best=macro;selected_epoch=epoch
             (run/"selected.json").write_text(json.dumps({"epoch":epoch,"validation":metrics,"test_evaluated":False,"deployment":"research_only_not_deployed"},indent=2))
-    print(json.dumps({"status":"complete","selected_epoch":selected_epoch,"validation_macro_ap":best,"test_evaluated":False}),flush=True)
+        if should_stop:
+            print(json.dumps({"status":"early_stop","epoch":epoch,"selected_epoch":selected_epoch,"patience":a.patience}),flush=True)
+            break
+    final={"status":"PILOT_COMPLETED_VALIDATION_ONLY","epochs_run":epoch,"requested_epochs":a.epochs,"selected_epoch":selected_epoch,"validation_macro_average_precision":best,"train_clips":int(tr.sum()),"validation_clips":int(va.sum()),"license_filter":config["license_filter"],"test_evaluated":False,"deployment":"research_only_not_deployed"}
+    (run/"report.json").write_text(json.dumps(final,indent=2))
+    print(json.dumps({"status":"complete","epochs_run":epoch,"requested_epochs":a.epochs,"selected_epoch":selected_epoch,"validation_macro_ap":best,"test_evaluated":False}),flush=True)
 if __name__=="__main__":main()

@@ -31,11 +31,10 @@ def test_router_visual_dispatch():
     )
     router.register_adapter(adapter)
 
+    # The seed registry's legacy DEPLOYED label has no qualifying release evidence.
+    # A loaded adapter must therefore not execute as production inference.
     preds = router.route_visual(frame=None)
-    assert len(preds) == 1
-    assert preds[0].model_id == "awarespan-weapon-yolov8n"
-    assert len(preds[0].predictions) == 1
-    assert preds[0].predictions[0].class_id == "weapon.firearm.handgun"
+    assert preds == []
 
 
 def test_router_cross_modal_trigger():
@@ -56,6 +55,7 @@ def test_router_cross_modal_trigger():
     router.register_adapter(audio_adapter)
 
     assert router.is_cross_modal_active() is False
-    router.route_audio(audio_data=None)
-    # Gunshot detected triggers cross-modal alert
-    assert router.is_cross_modal_active(window_sec=2.0) is True
+    # The legacy audio registry entry is not release-approved and must not
+    # trigger visual focus simply because a mock adapter is loaded.
+    assert router.route_audio(audio_data=None) == []
+    assert router.is_cross_modal_active(window_sec=2.0) is False

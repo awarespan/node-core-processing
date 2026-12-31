@@ -1,0 +1,15 @@
+{
+  "dataset": "Dog Play/Pant annotated vocalizations",
+  "doi": "10.5281/zenodo.18972388",
+  "url": "https://zenodo.org/records/18972388",
+  "audio_recordings": 30,
+  "expert_annotation_tables": 30,
+  "video_samples": 17,
+  "dogs": 17,
+  "record_license": "CC BY 4.0",
+  "readme_license": "CC BY-NC 4.0",
+  "applied_license": "CC BY-NC 4.0 conservative handling pending clarification",
+  "purpose": "dog-human play acoustic context; growl is not a threat label",
+  "status": "ACQUIRED; audio event baseline already trained",
+  "deployment_eligible": false
+}

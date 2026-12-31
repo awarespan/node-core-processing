@@ -12,7 +12,7 @@ reviewed changes, not something pip should choose during setup.
 | `torch-cpu.txt` | Exact CPU-only PyTorch and torchvision pair; install from the official PyTorch CPU wheel index |
 | `runtime.txt` | Exact runtime, inference, communications and configuration packages |
 | `dev.txt` | Runtime plus exact test and lint dependencies |
-| `training.txt` | Runtime plus exact dataset/training integrations |
+| `training.txt` | Runtime plus exact dataset/training integrations, including the FSD50K CPU audio feature stack |
 | `ultralytics.txt` | Exact Ultralytics version, installed separately with `--no-deps` to avoid its GUI OpenCV dependency |
 | `constraints-py311.txt` | Exact constraints for shared transitive dependencies, including platform markers where needed |
 

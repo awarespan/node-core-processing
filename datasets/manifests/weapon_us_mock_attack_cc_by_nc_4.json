@@ -1,0 +1,33 @@
+{
+  "dataset_id": "us-mock-attack-cctv-cc-by-nc-4-v1",
+  "official_dataset": "https://huggingface.co/datasets/jsalazar/US-Real-time-gun-detection-in-CCTV-An-open-problem-dataset",
+  "paper": "https://doi.org/10.1016/j.neunet.2020.11.013",
+  "license": "CC BY-NC 4.0; non-commercial academic research only",
+  "status": "ACQUIRED_EXTRACTED_NOT_YET_TRAINED",
+  "camera_frames": {
+    "Cam1": 607,
+    "Cam5": 1031,
+    "Cam7": 3511
+  },
+  "images": 5149,
+  "xml_annotations": 5149,
+  "matched_pairs": 5149,
+  "orphan_images": 0,
+  "orphan_xml": 0,
+  "objects": {
+    "handgun": 1714,
+    "short_rifle": 797,
+    "knife": 210
+  },
+  "empty_annotation_frames": 3615,
+  "recording_segment_groups": 20,
+  "occlusion_metadata": false,
+  "occlusion_flag_count": 0,
+  "truncation_flag_count": 0,
+  "archive_sha256": "558f5baa109abe8fba57b61fa177c75358001f5499f5e78178f4bf7dc9f55e8c",
+  "archive": "/mnt/awarespan-training-data/datasets/registered/us-mock-attack-cc-by-nc-4-v1/archive.zip",
+  "extracted": "/mnt/awarespan-training-data/datasets/registered/us-mock-attack-cc-by-nc-4-v1/extracted/Images",
+  "split_policy": "Keep all frames from each camera recording segment in one partition; no random frame split.",
+  "limitations": "Real CCTV footage from staged mock-attack scenarios; no explicit occluded/truncated annotation. Not a concealment-labelled set. Non-commercial research only.",
+  "deployment_eligible": false
+}

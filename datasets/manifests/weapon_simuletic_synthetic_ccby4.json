@@ -1,0 +1,20 @@
+{
+  "dataset_id": "Simuletic/cctv-weapon-dataset-free-sample",
+  "source": "https://huggingface.co/datasets/Simuletic/cctv-weapon-dataset",
+  "license": "CC BY 4.0 (141-image free sample only)",
+  "status": "ACQUIRED_SYNTHETIC_SMALL_OBJECT_OCCLUSION_ROBUSTNESS_CANDIDATE",
+  "images": 141,
+  "label_files": 141,
+  "annotation_rows": 269,
+  "class_instances": {
+    "person": 139,
+    "weapon": 130
+  },
+  "images_without_weapon": 11,
+  "scene_groups": 6,
+  "synthetic": true,
+  "path": "/mnt/awarespan-training-data/datasets/registered/simuletic-cctv-weapon-ccby4-sample-v1",
+  "registry": "/mnt/awarespan-training-data/datasets/registered/simuletic-cctv-weapon-ccby4-sample-v1/dataset_registry.json",
+  "limitations": "Synthetic CCTV imagery. Small boxes were manually sampled, but not every instance is confirmed as physically occluded by a person. Use as scene-grouped robustness supplement; not evidence of real-CCTV concealed-weapon performance.",
+  "deployment_eligible": false
+}

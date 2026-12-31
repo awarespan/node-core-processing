@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
-SUPPORTED_MODALITIES = {"visual", "video", "audio"}
+SUPPORTED_MODALITIES = {"visual", "image", "video", "audio"}
 SUPPORTED_TASKS = {
     "object_detection",
+    "image_classification",
     "temporal_action_recognition",
     "audio_event_classification",
 }
@@ -60,6 +61,14 @@ def iter_manifests(directory: Path, repo_root: Optional[Path] = None) -> Iterabl
     directory = Path(directory)
     seen = set()
     for path in sorted(directory.glob("*.json")):
+        # Unversioned JSON files are research-candidate notes, not formal
+        # training manifests. Validate only explicitly versioned contracts.
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise DatasetManifestError(f"Cannot read dataset manifest {path}: {exc}") from exc
+        if not raw.get("schema_version"):
+            continue
         entry = load_manifest(path, repo_root=repo_root)
         dataset_id = entry["dataset_id"]
         if dataset_id in seen:

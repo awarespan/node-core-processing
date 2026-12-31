@@ -262,15 +262,16 @@ def test_dependency_files_are_exactly_pinned():
                 )
             pinned_versions[package_name] = version
     expected_packages = {
+        "ai-edge-litert", "backports-strenum", "cffi", "ml-dtypes", "pycparser", "soundfile",
         "aiohappyeyeballs", "aiohttp", "aiosignal", "attrs", "certifi", "charset-normalizer", "contourpy", "cycler", "filelock",
         "filetype", "flake8", "fonttools", "frozenlist", "fsspec", "idna", "iniconfig",
-        "jinja2", "kagglehub", "kiwisolver", "markupsafe", "matplotlib",
+        "jinja2", "joblib", "kagglehub", "kiwisolver", "markupsafe", "matplotlib",
         "mccabe", "mpmath", "multidict", "networkx", "numpy", "opencv-python-headless",
         "packaging", "paho-mqtt", "pandas", "pillow", "pip", "pluggy", "psutil",
         "py-cpuinfo", "pycodestyle", "pyflakes", "pygments", "pyparsing",
         "pytest", "pytest-mock", "python-dateutil", "python-dotenv", "pytz",
-        "pyyaml", "propcache", "requests", "requests-toolbelt", "roboflow", "scipy", "setuptools",
-        "seaborn", "six", "sympy", "torch", "torchvision", "tqdm", "triton",
+        "pyyaml", "propcache", "requests", "requests-toolbelt", "roboflow", "scikit-learn", "scipy", "setuptools",
+        "seaborn", "six", "sympy", "threadpoolctl", "torch", "torchvision", "tqdm", "triton",
         "typing-extensions", "tzdata", "ultralytics", "ultralytics-thop",
         "urllib3", "websockets", "wheel", "yarl",
     }

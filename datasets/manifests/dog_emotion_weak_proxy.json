@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "dog-emotion-weak-proxy-v3",
+  "status": "WEAK_PROXY_REQUIRES_VISUAL_REVIEW",
+  "source": "Kaggle Dog Emotion Image Classification Dataset by Daniel Shan Balico",
+  "source_url": "https://www.kaggle.com/datasets/danielshanbalico/dog-emotion",
+  "source_declared_license": "CC0: Public Domain",
+  "transport_mirror": "Hugging Face Dewa/Dog_Emotion_Dataset_v2",
+  "mirror_url": "https://huggingface.co/datasets/Dewa/Dog_Emotion_Dataset_v2",
+  "mirror_license_metadata": "creativeml-openrail-m",
+  "license_caveat": "Hugging Face metadata differs; CreativeML OpenRAIL-M says Data is not licensed under that model license. Kaggle original is declared CC0. Do not redistribute mirror files.",
+  "image_provenance_caveat": "Images collected from online sources; no per-image source URL or original rights evidence is provided.",
+  "labels": "Manually annotated facial emotion labels; not ethological threat-behaviour labels.",
+  "classes": [
+    "angry",
+    "not_angry",
+    "uncertain"
+  ],
+  "mapping": {
+    "angry": "angry",
+    "happy": "not_angry",
+    "relaxed": "not_angry",
+    "sad": "uncertain"
+  },
+  "split_policy": "70/15/15; exact SHA and dHash Hamming<=3 groups kept intact; exact duplicates deduplicated.",
+  "split_counts": {
+    "train": {
+      "angry": 698,
+      "not_angry": 1400,
+      "uncertain": 698
+    },
+    "validation": {
+      "angry": 150,
+      "not_angry": 300,
+      "uncertain": 150
+    },
+    "test": {
+      "angry": 150,
+      "not_angry": 300,
+      "uncertain": 150
+    }
+  },
+  "unique_images": 3996,
+  "duplicate_groups": 3942,
+  "duplicate_members": 58,
+  "uncertain_policy": "Sad→uncertain/abstain; never treat ambiguous/fearful as not_angry.",
+  "owner_scope": "Non-commercial research on standalone AWARESPAN Oracle VM only. No commercial use or Pi deployment.",
+  "deployment_eligible": false,
+  "test_evaluated": false,
+  "modality": "visual",
+  "task": "image_classification",
+  "format": "jpeg",
+  "license": "Original Kaggle source declares CC0; Hugging Face mirror metadata differs (CreativeML OpenRAIL-M), and per-image provenance is unavailable. Conservative handling: internal non-commercial research only; no redistribution."
+}

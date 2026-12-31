@@ -1,0 +1,57 @@
+{
+  "dataset_id": "dog_bite_preceding_2018_aggregate_ethogram",
+  "reviewed_at": "2026-12-22",
+  "source": {
+    "title": "Online videos indicate human and dog behaviour preceding dog bites and the context in which bites occur",
+    "doi": "10.1038/s41598-018-25671-7",
+    "url": "https://doi.org/10.1038/s41598-018-25671-7",
+    "authors": "Owczarczak-Garstecka et al.",
+    "journal": "Scientific Reports (2018)"
+  },
+  "status": "AGGREGATE_ETHOGRAM_METADATA_ONLY_NOT_TRAINING_ELIGIBLE",
+  "license": {
+    "article_and_supplementary": "CC-BY-4.0",
+    "original_youtube_videos": "Third-party media; no video training or redistribution rights granted by the article license"
+  },
+  "contents": {
+    "bite_videos_described": 143,
+    "videos_with_pre_bite_dog_and_human_behaviour_coding": 56,
+    "sampling_interval_seconds": 3,
+    "time_window_seconds_before_bite": 45,
+    "tables": [
+      "aggregate dog behaviour counts by time before bite",
+      "aggregate human behaviour counts by time before bite",
+      "bite/context/demographic summary"
+    ]
+  },
+  "limitations": [
+    "Supplementary tables are aggregate summaries, not per-video temporal annotations.",
+    "No raw video files or source-specific video permissions are included.",
+    "The data describes behaviours preceding bites; it is not a balanced bite-vs-no-bite dataset and cannot alone train a general bite-risk classifier."
+  ],
+  "allowed_research_uses": [
+    "ethogram and label-taxonomy design",
+    "hypothesis generation",
+    "annotation protocol design",
+    "aggregate descriptive analysis with attribution"
+  ],
+  "training_eligible": false,
+  "training_blocker": "Need per-video timestamps/labels, subject/source groups, and explicit rights for the underlying video media or a separately licensed video subset.",
+  "files": [
+    {
+      "path": "/mnt/awarespan-training-data/datasets/external/dog-bite-preceding-2018/ethograms.docx",
+      "sha256": "4d30a819ae85bca3e3f3a7506b58d8a7b109d08c701a6cd876e15f79713da7fa",
+      "bytes": 337622
+    },
+    {
+      "path": "/mnt/awarespan-training-data/datasets/external/dog-bite-preceding-2018/supplementary-dataset-1.csv",
+      "sha256": "94fa238feb0b0be65319cdaa390d09ab1a3cdb1eeeff4c9b7c938f7c9f404776",
+      "bytes": 16447
+    },
+    {
+      "path": "/mnt/awarespan-training-data/datasets/external/dog-bite-preceding-2018/supplementary-dataset-2.xlsx",
+      "sha256": "18e798ab9021429b997e2e3e3c8cf2f52e94cc562fa9d897e93f0ef5e89e92d9",
+      "bytes": 28172
+    }
+  ]
+}

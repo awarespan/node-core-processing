@@ -3,3 +3,13 @@
 -r runtime.txt
 kagglehub==0.3.4
 roboflow==1.1.48
+# FSD50K CPU audio feature extraction; keep the NumPy 1.x stack compatible.
+soundfile==0.14.0
+ai-edge-litert==2.5.0
+ml-dtypes==0.5.1
+cffi==2.1.1
+pycparser==3.12
+backports.strenum==1.2.8
+
+scipy==1.14.1
+scikit-learn==1.6.1

@@ -324,10 +324,14 @@ def source_commit():
 def data_config(args):
     with args.index.open(newline="",encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    result = audit(args.root, rows, args.task)
+    with args.authorization_manifest.open(encoding="utf-8") as f:
+        owner_authorization = json.load(f)
+    result = audit(args.root, rows, args.task, owner_authorization=owner_authorization)
+    if not result["training_authorized"]:
+        raise ValueError("Owner authorization manifest does not cover every dataset source for research-only use")
     if sha256(args.weights) != args.weights_sha256.lower():
         raise ValueError("Pretrained checksum mismatch")
-    return rows, result
+    return rows, result, owner_authorization, sha256(args.authorization_manifest)
 
 
 def cli():
@@ -345,6 +349,7 @@ def cli():
                           help="Explicit multicore research training on dedicated CPU compute; frozen backbone only")
     train.add_argument("--cpu-threads",type=int)
     train.add_argument("--approve-research",action="store_true")
+    train.add_argument("--authorization-manifest",type=Path,required=True)
     train.add_argument("--resume",action="store_true")
     train.add_argument("--archive-epochs",action="store_true",help="Keep immutable completed epoch checkpoints for the private research registry")
     train.add_argument("--epochs",type=int,default=10)
@@ -374,7 +379,7 @@ def cli():
         if not (1<=args.epochs<=100 and 1<=args.batch<=64 and 1<=args.patience<=args.epochs
                 and 0<args.lr<=.01 and 0<args.max_minutes<=720 and args.reserve_gib>=4):
             p.error("Training limits invalid")
-        rows, summary = data_config(args)
+        rows, summary, owner_authorization, auth_manifest_sha256 = data_config(args)
         cpu_config = {}
         if args.device=="cpu":
             if args.allow_cpu_training:
@@ -400,7 +405,11 @@ def cli():
                 "amp":not args.no_amp,"unfreeze":args.unfreeze,"epochs":args.epochs,
                 "patience":args.patience,"lr":args.lr,"seed":42,"reserve_gib":args.reserve_gib,
                 "index_sha256":sha256(args.index),"encoder_sha256":args.weights_sha256.lower(),
-                "source_commit":source_commit(),"dataset_audit":summary}
+                "source_commit":source_commit(),"dataset_audit":summary,
+                "research_authorized":bool(args.approve_research),
+                "owner_authorization":owner_authorization,"authorization_manifest_sha256":auth_manifest_sha256,
+                "trainer_sha256":sha256(Path(__file__)),
+                "data_audit_sha256":sha256(Path(__file__).with_name("prepare_temporal_data.py"))}
         config.update(cpu_config)
         if args.archive_epochs:
             config["archive_epochs"] = True
@@ -421,7 +430,7 @@ def cli():
         config=dict(candidate["config"],device=args.device,workers=0)
         with args.index.open(newline="",encoding="utf-8") as f:
             rows=list(csv.DictReader(f))
-        summary=audit(args.root,rows,config["task"])
+        summary=audit(args.root,rows,config["task"],owner_authorization=config.get("owner_authorization"))
         model=model_for(config);model.load_state_dict(candidate["state_dict"]);model.to(args.device)
         if args.device=="cpu":
             torch.set_num_threads(1)

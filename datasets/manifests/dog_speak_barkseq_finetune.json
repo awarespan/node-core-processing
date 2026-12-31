@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "dogspeak-barkseq-growl-sound-finetune-20261220",
+  "source": "ArlingtonCL2 DogSpeak: A Canine Vocalization Classification Dataset",
+  "source_url": "https://huggingface.co/datasets/ArlingtonCL2/DogSpeak_Dataset",
+  "paper_doi": "10.1145/3746027.3758298",
+  "license": "CC BY-NC-SA 4.0",
+  "status": "TRAINING_ELIGIBLE_RESEARCH_NONCOMMERCIAL_ONLY",
+  "commercial_use_authorized": false,
+  "dataset_scale": {
+    "bark_sequences": 77202,
+    "dogs": 156,
+    "breeds": 5
+  },
+  "acquired_subset": {
+    "selected_files": 463,
+    "downloaded_files": 463,
+    "failed_files": 0,
+    "train_dogs": 131,
+    "heldout_dogs": 24,
+    "train_samples": 369,
+    "heldout_samples": 69,
+    "metadata_sha256": "558bcba08d3fd4f21a89a1e7e8be2937637a5826cf59b37886c914453bb6ef05"
+  },
+  "semantic_scope": "Barkseqs are weak bark-sequence negatives to improve growl sound event discrimination only. No dog aggression/threat labels are supplied.",
+  "split_policy": "131 DogSpeak dog identities used for fine-tuning; 24 different dog identities reserved for external bark-only false-positive evaluation. Original dog-play validation (dog 06) and test (dog 02) groups remain separate and unmodified.",
+  "fine_tune_run": "dog-growl-dogspeak-ft-20261220-r1",
+  "share_alike": "Any distributed adaptation must comply with CC BY-NC-SA 4.0; research use is non-commercial only; attribution required.",
+  "deployment_eligible": false,
+  "modality": "audio",
+  "task": "audio_event_classification",
+  "format": "WAV audio and bark-sequence metadata",
+  "classes": [
+    "bark_sequence"
+  ]
+}

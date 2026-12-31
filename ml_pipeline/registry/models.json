@@ -1,6 +1,6 @@
 {
   "registry_version": "1.0.0",
-  "last_updated": "2026-11-12T01:45:00Z",
+  "last_updated": "2026-12-20T06:16:26.700541+00:00",
   "models": {
     "awarespan-weapon-yolov8n:1.0.0": {
       "model_id": "awarespan-weapon-yolov8n",
@@ -43,7 +43,9 @@
       "metadata": {
         "deployment_target": "Raspberry Pi 5",
         "runtime_service": "awarespan-node.service"
-      }
+      },
+      "created_at": "2026-12-20T05:34:50.411103+00:00",
+      "updated_at": "2026-12-20T05:34:50.411115+00:00"
     },
     "awarespan-weapon-yolov8n-epoch80:1.0.0": {
       "model_id": "awarespan-weapon-yolov8n-epoch80",
@@ -88,7 +90,9 @@
         "status": "REFERENCED_ARTIFACT_MISSING",
         "deployment_eligible": false,
         "note": "The declared checkpoint is not present in this repository checkout. Reintroduce and checksum it before any evaluation or deployment."
-      }
+      },
+      "created_at": "2026-12-20T05:34:50.411120+00:00",
+      "updated_at": "2026-12-20T05:34:50.411122+00:00"
     },
     "awarespan-general-yolov8n:1.0.0": {
       "model_id": "awarespan-general-yolov8n",
@@ -134,7 +138,9 @@
         ],
         "field_validation": "pending_on_raspberry_pi",
         "artifact_sha256_verified_in_repository": true
-      }
+      },
+      "created_at": "2026-12-20T05:34:50.411126+00:00",
+      "updated_at": "2026-12-20T05:34:50.411127+00:00"
     },
     "awarespan-yamnet-audio:1.0.0": {
       "model_id": "awarespan-yamnet-audio",
@@ -174,7 +180,179 @@
         "status": "BLOCKED_WEIGHTS_NOT_PRESENT",
         "runtime_enabled": false,
         "note": "The referenced yamnet.h5 artifact is absent from this checkout. No YAMNet inference is active."
-      }
+      },
+      "created_at": "2026-12-20T05:34:50.411130+00:00",
+      "updated_at": "2026-12-20T05:34:50.411132+00:00"
+    },
+    "awarespan-dog-videomae-sniff-lie:1.0.0": {
+      "model_id": "awarespan-dog-videomae-sniff-lie",
+      "version": "1.0.0",
+      "display_name": "VideoMAE Dog Sniff/Lie Auxiliary",
+      "artifact_path": "/mnt/awarespan-training-data/models/pretrained/dog/videomae-dogbehavior",
+      "sha256": "6908c857e78197ba1148c5cf1c2229dac8828b80c1be5698125c4d9cf1aae84b",
+      "framework": "transformers_videomae",
+      "supported_classes": [
+        "dog.behavior.sniffing_sample",
+        "dog.posture.lying",
+        "animal.presence.absent"
+      ],
+      "modality": "video",
+      "task": "action_recognition",
+      "input_requirements": {
+        "frames": 16,
+        "resolution": [
+          224,
+          224
+        ],
+        "color": "RGB"
+      },
+      "output_schema_version": "1.0.0",
+      "taxonomy_version": "1.0.0",
+      "state": "LOADED",
+      "license_info": {
+        "license_name": "MIT (model card)",
+        "redistributable": true,
+        "commercial_use": true,
+        "source_url": "https://huggingface.co/IDS75912/videomae-base-finetuned-dogBehavior",
+        "notes": "Training videos are protected/not shared; narrow controlled sniffer-dog domain. Not aggression labels."
+      },
+      "evaluation_summary": {},
+      "metadata": {
+        "role": "research_auxiliary_only",
+        "not_threat_classifier": true,
+        "upstream_revision": "1ffe56d3a25bf6c4ce35fdeb7ab21d4a9e1d7107",
+        "last_transition": {
+          "from": "AUDITED",
+          "to": "LOADED",
+          "reason": "weights loaded and 16-frame inference smoke test passed",
+          "timestamp": "2026-12-20T05:36:35.353433+00:00"
+        }
+      },
+      "created_at": "2026-12-20T05:34:50.689065+00:00",
+      "updated_at": "2026-12-20T05:36:35.353433+00:00"
+    },
+    "superanimal-quadruped-rtmpose-s:1.0.0": {
+      "model_id": "superanimal-quadruped-rtmpose-s",
+      "version": "1.0.0",
+      "display_name": "DeepLabCut SuperAnimal Quadruped RTMPose-S",
+      "artifact_path": "/mnt/awarespan-training-data/models/pretrained/dog/superanimal-quadruped/superanimal_quadruped_rtmpose_s.pt",
+      "sha256": "ab6e39059a3d0b35ca74ed1715b09396923c3c653cc2192fb66a3f344129138d",
+      "framework": "deeplabcut_rtmpose",
+      "supported_classes": [
+        "animal.pose.keypoints"
+      ],
+      "modality": "visual",
+      "task": "pose_estimation",
+      "input_requirements": {
+        "species": "quadrupeds",
+        "view": "side-view preferred"
+      },
+      "output_schema_version": "1.0.0",
+      "taxonomy_version": "1.0.0",
+      "state": "DOWNLOADED",
+      "license_info": {
+        "license_name": "Modified MIT academic/non-commercial",
+        "redistributable": false,
+        "commercial_use": false,
+        "source_url": "https://huggingface.co/mwmathis/DeepLabCutModelZoo-SuperAnimal-Quadruped",
+        "notes": "Non-transferable academic/non-commercial use only; no production deployment."
+      },
+      "evaluation_summary": {},
+      "metadata": {
+        "role": "research_pose_teacher",
+        "detector_path": "/mnt/awarespan-training-data/models/pretrained/dog/superanimal-quadruped/superanimal_quadruped_fasterrcnn_mobilenet_v3_large_fpn.pt",
+        "not_threat_classifier": true,
+        "upstream_revision": "1ad30fb80cd666f1e5c91578d1cf63bccfa84f80"
+      },
+      "created_at": "2026-12-20T05:34:50.709043+00:00",
+      "updated_at": "2026-12-20T05:34:50.709914+00:00"
+    },
+    "awarespan-dog-videomae-kinetics-context:1.0.0": {
+      "model_id": "awarespan-dog-videomae-kinetics-context",
+      "version": "1.0.0",
+      "display_name": "VideoMAE Small Kinetics Dog Context",
+      "artifact_path": "/mnt/awarespan-training-data/models/pretrained/dog/videomae-small-kinetics-safe",
+      "sha256": "6af658f96396ed5f1207244a5a409ca4f6686f05f63b1be6b3609deee195eca7",
+      "framework": "transformers_videomae",
+      "supported_classes": [
+        "dog.behavior.grooming",
+        "dog.behavior.running",
+        "dog.behavior.training",
+        "dog.behavior.walking",
+        "animal.behavior.human_interaction"
+      ],
+      "modality": "video",
+      "task": "action_recognition",
+      "input_requirements": {
+        "frames": 16,
+        "resolution": [
+          224,
+          224
+        ],
+        "color": "RGB"
+      },
+      "output_schema_version": "1.0.0",
+      "taxonomy_version": "1.0.0",
+      "state": "DOWNLOADED",
+      "license_info": {
+        "license_name": "CC BY-NC 4.0",
+        "redistributable": true,
+        "commercial_use": false,
+        "source_url": "https://huggingface.co/MCG-NJU/videomae-small-finetuned-kinetics",
+        "notes": "Kinetics-400 generic action model; dog-related labels are context only, never aggression."
+      },
+      "evaluation_summary": {},
+      "metadata": {
+        "role": "research_auxiliary_only",
+        "not_threat_classifier": true,
+        "upstream_params": 22000000,
+        "safe_serialization": true,
+        "converted_from": "pytorch_model.bin with torch 2.6.0+cpu"
+      },
+      "created_at": "2026-12-20T05:47:11.188757+00:00",
+      "updated_at": "2026-12-20T05:47:11.189000+00:00"
+    },
+    "awarespan-dog-ast-audioset-context:1.0.0": {
+      "model_id": "awarespan-dog-ast-audioset-context",
+      "version": "1.0.0",
+      "display_name": "AST AudioSet Dog Vocalization Context",
+      "artifact_path": "/mnt/awarespan-training-data/models/pretrained/dog/ast-audioset",
+      "sha256": "ae0c1e2ad4e1381d851fa9bf298ba13ebc9c5a914cdee2dbe427a6583869924d",
+      "framework": "transformers_ast",
+      "supported_classes": [
+        "audio.context.dog_bark",
+        "audio.context.dog_growl",
+        "audio.context.dog_howl",
+        "audio.context.dog_whimper",
+        "audio.context.animal_whimper",
+        "audio.context.canid_sound",
+        "audio.context.dog_sound"
+      ],
+      "modality": "acoustic",
+      "task": "audio_event_classification",
+      "input_requirements": {
+        "sample_rate": 16000,
+        "channels": 1,
+        "window_seconds": 10
+      },
+      "output_schema_version": "1.0.0",
+      "taxonomy_version": "1.0.0",
+      "state": "DOWNLOADED",
+      "license_info": {
+        "license_name": "BSD-3-Clause",
+        "redistributable": true,
+        "commercial_use": true,
+        "source_url": "https://huggingface.co/MIT/ast-finetuned-audioset-10-10-0.4593",
+        "notes": "AudioSet-trained model; source audio provenance and platform terms still require review for commercial use."
+      },
+      "evaluation_summary": {},
+      "metadata": {
+        "role": "research_auxiliary_only",
+        "not_threat_classifier": true,
+        "params": 86600000
+      },
+      "created_at": "2026-12-20T06:16:26.700436+00:00",
+      "updated_at": "2026-12-20T06:16:26.700466+00:00"
     }
   }
 }

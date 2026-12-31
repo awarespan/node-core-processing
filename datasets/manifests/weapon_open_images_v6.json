@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "weapon-open-images-v6-ccby20-v1",
+  "status": "RESEARCH_TRAINING_COMPLETE_VALIDATION_ONLY",
+  "source": "Google Open Images V6",
+  "source_url": "https://storage.googleapis.com/openimages/web/download_v6.html",
+  "annotation_license": "CC BY 4.0",
+  "image_license_filter": "CC BY 2.0 only",
+  "annotation_csv_sha256": {
+    "train": "dfb689ec4f2578611faec1daca236d221f8ed3b1f4de0acb10f5423696451eb4",
+    "validation": "aebdfc1dbae39dc1f25d2079720f95c5963eeaf9ff23fe638522f09aeb306ee7",
+    "test": "7cd2d47f158b6e752a4e4ab31eb388abb9e93ce200e70e0429b68e89d978d2b"
+  },
+  "source_classes": [
+    "Dagger",
+    "Handgun",
+    "Kitchen knife",
+    "Knife",
+    "Rifle",
+    "Shotgun",
+    "Sword",
+    "Weapon"
+  ],
+  "canonical_classes": [
+    "weapon"
+  ],
+  "taxonomy_mapping": {
+    "weapon": "weapon.general"
+  },
+  "split_counts": {
+    "train": {
+      "positive_images": 4699,
+      "verified_negative_images": 4745,
+      "selected_images": 9444,
+      "boxes_after_dedup": 7635
+    },
+    "validation": {
+      "positive_images": 231,
+      "verified_negative_images": 141,
+      "selected_images": 372,
+      "boxes_after_dedup": 367
+    },
+    "test": {
+      "positive_images": 698,
+      "verified_negative_images": 403,
+      "selected_images": 1101,
+      "boxes_after_dedup": 1033
+    }
+  },
+  "negative_policy": "Human-verified confidence=0 for parent Weapon with no child weapon positive; individual image license checked.",
+  "split_policy": "Official Open Images V6 splits; test held out for one final evaluation only.",
+  "attribution": "Per-image author, profile, title, landing URL, original URL and license retained.",
+  "commercial_use_authorized": false,
+  "owner_authorization": "Non-commercial AWARESPAN research on standalone Oracle VM only; no redistribution or production deployment.",
+  "deployment_eligible": false,
+  "test_evaluated": false,
+  "dataset_path": "/mnt/awarespan-training-data/datasets/registered/weapon-open-images-v6-ccby20-v1",
+  "pixel_source": "Official CVDF public S3 mirror s3://open-images-dataset/{train,validation,test}; pixels are aligned to Open Images annotations.",
+  "previous_partial_build_preserved": "/mnt/awarespan-training-data/datasets/registered/weapon-open-images-v6-ccby20-v2",
+  "build_version": 1,
+  "license": "Images: CC BY 2.0 per-image, verified in attribution.jsonl (10,917 source records); annotations: CC BY 4.0.",
+  "dataset_reconciliation": {
+    "selected_source_records": 10917,
+    "populated_build": "weapon-open-images-v6-ccby20-v1",
+    "v1_images_kept": 8524,
+    "v1_split_images": {
+      "train": 7380,
+      "validation": 292,
+      "test": 852
+    },
+    "v2_status": "INCOMPLETE_LABELS_ONLY_NO_IMAGES_NO_VALIDATION_NO_TEST",
+    "training_gate": "VISUAL_QA_REQUIRED",
+    "test_split_reserved": true
+  },
+  "visual_qa": {
+    "status": "FIRST_PASS_SAMPLED",
+    "positive_images_reviewed": 20,
+    "verified_negative_images_reviewed": 8,
+    "result": "No systematic label/box alignment failure observed; some small/ambiguous examples remain. This is sample-based QA, not exhaustive manual review.",
+    "test_split_accessed": false
+  },
+  "training_run": {
+    "run_id": "weapon_open_images_v6_research_v1_20261219T180838Z",
+    "pid": null,
+    "log_path": "/mnt/awarespan-training-data/artifacts/experiments/weapon-open-images-v6-training-20261219.log",
+    "epochs": 40,
+    "imgsz": 640,
+    "batch": 8,
+    "workers": 6,
+    "device": "cpu",
+    "deployment_status": "STAGED_NOT_DEPLOYED",
+    "status": "completed",
+    "completed_at": "2026-12-20T00:39:45.882897Z",
+    "test_evaluated": false
+  },
+  "occlusion_audit_train_validation": {
+    "source_annotation_fields": [
+      "IsOccluded",
+      "IsTruncated",
+      "IsInside"
+    ],
+    "test_accessed": false,
+    "train": {
+      "images": 3537,
+      "boxes": 5510,
+      "occluded": 2433,
+      "truncated": 1166,
+      "images_with_weapon": 3537,
+      "occluded_with_person_bbox_overlap": 1044,
+      "occluded_fraction": 0.4415607985480944,
+      "occluded_classes": {
+        "Rifle": 764,
+        "Shotgun": 196,
+        "Weapon": 1086,
+        "Sword": 54,
+        "Handgun": 137,
+        "Kitchen knife": 43,
+        "Knife": 127,
+        "Dagger": 26
+      }
+    },
+    "validation": {
+      "images": 179,
+      "boxes": 257,
+      "occluded": 35,
+      "truncated": 44,
+      "images_with_weapon": 179,
+      "occluded_with_person_bbox_overlap": 16,
+      "occluded_fraction": 0.13618677042801555,
+      "occluded_classes": {
+        "Weapon": 19,
+        "Rifle": 11,
+        "Shotgun": 1,
+        "Sword": 1,
+        "Knife": 2,
+        "Dagger": 1
+      }
+    },
+    "note": "Person-box overlap >=15% of weapon box is only a candidate association, not proof the person is the occluder. Test split untouched.",
+    "status": "AUDITED_TRAIN_VALIDATION_ONLY"
+  },
+  "modality": "visual",
+  "task": "object_detection",
+  "format": "JPEG images with YOLO bounding-box labels",
+  "classes": [
+    "weapon"
+  ]
+}
