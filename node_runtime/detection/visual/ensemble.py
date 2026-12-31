@@ -30,17 +30,47 @@ class VisualEnsembleDetector:
             raise ValueError("At least one visual detector is required")
         self.model_path = ";".join(detector.model_path for detector in self.detectors)
         self.model_ids = [getattr(detector, "model_id", Path(detector.model_path).stem) for detector in self.detectors]
+        self.last_inference_error: Optional[str] = None
 
-    def infer(self, frame):
+    def infer(self, frame, *, uploaded: bool = False):
         all_detections: List[Detection] = []
+        self.last_inference_error = None
         annotated = frame.copy()
         for detector in self.detectors:
             _, detections = detector.infer(frame)
+            detector_error = getattr(detector, "last_inference_error", None)
+            if detector_error and self.last_inference_error is None:
+                self.last_inference_error = (
+                    f"{getattr(detector, 'model_id', detector.model_path)}: {detector_error}"
+                )
+
+            # Extra multi-scale work is limited to uploaded images; live frames
+            # keep the normal bounded one-pass edge inference profile.
+            if uploaded and "dog" in getattr(detector, "allowed_labels", set()) and not detector_error:
+                try:
+                    from node_runtime.detection.visual.multi_dog import detect_dogs_multi_scale
+
+                    dog_rows = detect_dogs_multi_scale(detector.model, [frame])[0]
+                    detections = [item for item in detections if item.label.lower() != "dog"]
+                    detections.extend(
+                        Detection(
+                            label="dog",
+                            confidence=float(row[4]),
+                            bbox=tuple(int(round(value)) for value in row[:4]),
+                        )
+                        for row in dog_rows
+                    )
+                except Exception:
+                    log.exception("Multi-resolution dog localisation failed; keeping baseline boxes")
             all_detections.extend(detections)
 
+        dog_number = 0
         for detection in all_detections:
             x1, y1, x2, y2 = detection.bbox
             label = f"{detection.label} {detection.confidence:.2f}"
+            if detection.label.lower() == "dog":
+                dog_number += 1
+                label = f"dog #{dog_number} {detection.confidence:.2f}"
             colour = (0, 165, 255) if detection.label.lower() in {"person", "dog"} else (0, 80, 255)
             cv2.rectangle(annotated, (x1, y1), (x2, y2), colour, 2)
             cv2.putText(annotated, label, (x1, max(18, y1 - 7)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, colour, 2, cv2.LINE_AA)

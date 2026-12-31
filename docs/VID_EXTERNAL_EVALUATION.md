@@ -67,7 +67,7 @@ The tests exercise split, source ID, blurred-variant, path traversal, file integ
       --dataset-root /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1 \
       --manifest-csv /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1/external_test.csv \
       --label-map-json /mnt/awarespan-training-data/datasets/registered/vid-harvard-cc0-v1/label-map.json \
-      --source-authorization-json /home/ubuntu/awarespan/repo/datasets/manifests/vid_2024_access_review.json \
+      --source-authorization-json /home/ubuntu/awarespan/repo/datasets/access_reviews/vid_2024_access_review.json \
       --expected-source-id vid_harvard_2024 \
       --checkpoint /mnt/awarespan-training-data/runs/awarespan/human-airtlab-edge-128px-8f-20261222/candidate.pt \
       --encoder-weights /mnt/awarespan-training-data/datasets/awarespan/snapshot-20261218T190302Z/data/weights/mobilenet_v3_small-047dcff4.pth \

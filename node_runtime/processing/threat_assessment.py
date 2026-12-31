@@ -1,15 +1,12 @@
 """
-AWARESPAN — Threat Assessment Engine
-Evaluates detection results into Tier 1 (nuisance/animal) vs Tier 2 (weapons/violent threat).
+AWARESPAN — Threat Assessment Engine.
 
-Project: AWARESPAN
-Tagline: Awareness Without Boundaries.
-Official problem statement: An AI-Powered Safety Device.
-Contact: awarespan@bchbenjamin.in
+Person and dog presence are observations, not threat decisions. The current visual
+pipeline can raise a provisional review candidate for spatially associated visible
+person/weapon boxes; it cannot establish possession, intent, aggression or dog threat.
 """
-
 from dataclasses import dataclass
-from typing import List, Optional, Set, Tuple
+from typing import List, Optional, Set
 
 from shared.config.settings import get_settings
 from shared.logging.logger import get_logger
@@ -25,10 +22,16 @@ class ThreatAssessment:
     labels: List[str]
     max_confidence: float
     is_weapon: bool
+    reason: str = "unspecified"
 
 
 class ThreatAssessor:
-    """Classifies detections according to the two-tier safety threat policy."""
+    """Assess observable evidence without treating presence alone as threatening."""
+
+    WEAPON_LABEL_ALIASES = {
+        "knife", "gun", "weapon", "pistol", "rifle", "firearm",
+        "handgun", "dagger", "sword",
+    }
 
     def __init__(
         self,
@@ -37,55 +40,79 @@ class ThreatAssessor:
         min_confidence: Optional[float] = None,
     ):
         settings = get_settings()
-        self.tier1_labels = {l.lower() for l in (tier1_labels or settings.tier1_labels)}
-        self.tier2_labels = {l.lower() for l in (tier2_labels or settings.tier2_labels)}
-        self.min_confidence = min_confidence if min_confidence is not None else settings.confidence_threshold
+        # Retained for compatibility with existing configuration; person/dog
+        # presence no longer creates an incident tier.
+        self.tier1_labels = {label.lower() for label in (tier1_labels or settings.tier1_labels)}
+        configured_weapons = tier2_labels or settings.tier2_labels
+        self.weapon_labels = {
+            label.lower() for label in configured_weapons
+            if label.lower() in self.WEAPON_LABEL_ALIASES
+        }
+        if not self.weapon_labels:
+            self.weapon_labels = set(self.WEAPON_LABEL_ALIASES)
+        self.min_confidence = (
+            min_confidence if min_confidence is not None else settings.confidence_threshold
+        )
+
+    @staticmethod
+    def _associated(person: Detection, weapon: Detection) -> bool:
+        """A weapon centre inside a person box is a provisional association only."""
+        px1, py1, px2, py2 = person.bbox
+        wx1, wy1, wx2, wy2 = weapon.bbox
+        if px2 <= px1 or py2 <= py1 or wx2 <= wx1 or wy2 <= wy1:
+            return False
+        centre_x = (wx1 + wx2) / 2
+        centre_y = (wy1 + wy2) / 2
+        return px1 <= centre_x <= px2 and py1 <= centre_y <= py2
 
     def evaluate(self, detections: List[Detection]) -> ThreatAssessment:
-        """
-        Evaluate detections. Tier 2 (weapons/lethal objects) always takes priority over Tier 1.
-        """
-        tier2_hits = [
-            d for d in detections
-            if d.confidence >= self.min_confidence and d.label.lower() in self.tier2_labels
+        observed = [
+            detection for detection in detections
+            if detection.confidence >= self.min_confidence
         ]
-        tier1_hits = [
-            d for d in detections
-            if d.confidence >= self.min_confidence and d.label.lower() in self.tier1_labels
+        weapons = [
+            detection for detection in observed
+            if detection.label.strip().lower() in self.weapon_labels
+        ]
+        people = [
+            detection for detection in observed
+            if detection.label.strip().lower() == "person"
+        ]
+        associated = [
+            (person, weapon)
+            for person in people
+            for weapon in weapons
+            if self._associated(person, weapon)
         ]
 
-        # Tier 2 Priority: Active weapon or vehicle threat
-        if tier2_hits:
-            labels = sorted({d.label for d in tier2_hits})
-            max_conf = max(d.confidence for d in tier2_hits)
-            threat_level = "CRITICAL" if max_conf >= 0.65 else "HIGH"
-            is_weapon = any(w in " ".join(labels).lower() for w in ("knife", "gun", "weapon", "pistol", "rifle"))
+        if associated:
+            labels = sorted({
+                "person",
+                *(weapon.label.strip().lower() for _, weapon in associated),
+            })
+            confidence = max(
+                min(person.confidence, weapon.confidence)
+                for person, weapon in associated
+            )
             return ThreatAssessment(
                 tier="tier2",
-                threat_level=threat_level,
+                threat_level="CRITICAL" if confidence >= 0.65 else "HIGH",
                 labels=labels,
-                max_confidence=max_conf,
-                is_weapon=is_weapon,
+                max_confidence=confidence,
+                is_weapon=True,
+                reason="person_weapon_spatial_association",
             )
 
-        # Tier 1: Nuisance, animal, or non-weapon person
-        if tier1_hits:
-            labels = sorted({d.label for d in tier1_hits})
-            max_conf = max(d.confidence for d in tier1_hits)
-            threat_level = "MEDIUM" if max_conf >= 0.70 else "LOW"
-            return ThreatAssessment(
-                tier="tier1",
-                threat_level=threat_level,
-                labels=labels,
-                max_confidence=max_conf,
-                is_weapon=False,
-            )
-
-        # No active threat
+        labels = sorted({detection.label.strip().lower() for detection in observed})
         return ThreatAssessment(
             tier="none",
             threat_level="NONE",
-            labels=[],
-            max_confidence=0.0,
-            is_weapon=False,
+            labels=labels,
+            max_confidence=max((detection.confidence for detection in observed), default=0.0),
+            is_weapon=bool(weapons),
+            reason=(
+                "weapon_without_person_association" if weapons
+                else "presence_without_threat_evidence" if observed
+                else "no_observation"
+            ),
         )

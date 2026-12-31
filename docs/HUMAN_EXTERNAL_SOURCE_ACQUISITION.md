@@ -85,7 +85,7 @@ Example metadata-only invocation after EULA clearance and native annotation conv
       --dataset-root /mnt/awarespan-training-data/datasets/external/dvd-approved \
       --output-csv /mnt/awarespan-training-data/datasets/manifests/dvd-external-test-windows.csv \
       --report-json /mnt/awarespan-training-data/artifacts/dvd-external-test-window-build.json \
-      --source-authorization-json /mnt/awarespan-training-data/datasets/manifests/dvd_2025_access_review.json \
+      --source-authorization-json /mnt/awarespan-training-data/datasets/access_reviews/dvd_2025_access_review.json \
       --expected-source-id dvd_2025 \
       --expected-variant [exact-EULA-approved-variant] \
       --window-ms 4000 --stride-ms 2000

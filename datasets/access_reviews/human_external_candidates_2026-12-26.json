@@ -78,7 +78,7 @@
           "Participant identity and repeated source-video relationships must be verified before participant-level metrics."
         ]
       },
-      "access_review_manifest": "datasets/manifests/dvd_2025_access_review.json",
+      "access_review_manifest": "datasets/access_reviews/dvd_2025_access_review.json",
       "window_adapter": "ml_pipeline/training/frame_window_manifest.py",
       "temporal_window_ingestion": "Intermediate reviewed segment CSV only; native DVD format not yet reviewed."
     },

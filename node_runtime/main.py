@@ -17,6 +17,7 @@ import signal
 import ssl
 import sys
 import time
+import uuid
 from pathlib import Path
 from collections import deque
 from dataclasses import asdict
@@ -30,7 +31,7 @@ from shared.config.settings import get_settings
 from shared.logging.logger import get_logger
 from shared.models.events import Detection, ThreatEvent
 from node_runtime.detection.visual.detector import VisualDetector
-from node_runtime.detection.visual.ensemble import build_visual_detector
+from node_runtime.detection.visual.ensemble import VisualEnsembleDetector, build_visual_detector
 from node_runtime.processing.threat_assessment import ThreatAssessor, ThreatAssessment
 from node_runtime.processing.response_selector import ResponseSelector
 from node_runtime.deterrence.siren import DeterrenceController
@@ -604,8 +605,29 @@ class RuntimeCore:
                     log.warning("Frame decode failed: %s", exc)
                     continue
 
-            # Run inference
-            annotated, detections = self.detector.infer(frame)
+            # Run inference. Uploaded images receive the additional multi-resolution
+            # dog pass; ordinary live frames retain the bounded one-pass edge profile.
+            media_job_id = packet.get("media_id")
+            if isinstance(self.detector, VisualEnsembleDetector):
+                annotated, detections = self.detector.infer(frame, uploaded=bool(media_job_id))
+            else:
+                annotated, detections = self.detector.infer(frame)
+
+            inference_error = getattr(self.detector, "last_inference_error", None)
+            if inference_error:
+                log.error("Frame inference failed: %s", inference_error)
+                if media_job_id and self.event_queue and self.event_queue.backend:
+                    self.event_queue.backend.report_media_result(media_job_id, {
+                        "mediaId": media_job_id,
+                        "status": "FAILED",
+                        "message": "Visual inference failed; no threat classification was produced.",
+                    })
+                # A failed inference is not a successful frame with no detections.
+                continue
+
+            dog_count = sum(
+                detection.label.strip().lower() == "dog" for detection in detections
+            )
             assessment: ThreatAssessment = self.assessor.evaluate(detections)
 
             now_ms = int(time.time() * 1000)
@@ -614,7 +636,6 @@ class RuntimeCore:
             self.frame_counter += 1
             self._update_fps()
 
-            media_job_id = packet.get("media_id")
             media_result = None
             if media_job_id:
                 media_result = {
@@ -623,9 +644,15 @@ class RuntimeCore:
                     "threat": assessment.tier.upper() if assessment.tier != "none" else "NONE",
                     "labels": assessment.labels,
                     "confidence": assessment.max_confidence,
+                    "reason": assessment.reason,
+                    "dogCount": dog_count,
                     "message": (
-                        "Inference completed; no qualifying threat was detected."
+                        f"Dogs detected: {dog_count}. " if dog_count else ""
+                    ) + (
+                        "Inference completed; no qualifying threat candidate was detected."
                         if assessment.tier == "none"
+                        else "A provisional visual candidate was recorded for operator review."
+                        if assessment.reason == "person_weapon_spatial_association"
                         else "Inference completed; no new incident was dispatched (the alert may be in cooldown)."
                     ),
                 }
@@ -634,9 +661,17 @@ class RuntimeCore:
                 actions = self.response_selector.select_response(assessment)
 
                 # The Pi is the sole owner of its attached audio output.
-                action_str = "alert"
-                event_id = f"evt-{now_ms}"
-                deterrence_metadata = {"attempted": False, "started": False, "reason": "not_requested"}
+                action_str = (
+                    "review_candidate"
+                    if assessment.reason == "person_weapon_spatial_association"
+                    else "alert"
+                )
+                event_id = f"evt-{now_ms}-{uuid.uuid4().hex[:12]}"
+                deterrence_metadata = {
+                    "attempted": False,
+                    "started": False,
+                    "reason": assessment.reason or "not_requested",
+                }
                 if actions.get("siren"):
                     deterrence_result = self.deterrence.trigger(assessment.labels, threat_level=assessment.threat_level)
                     deterrence_metadata = {
@@ -708,7 +743,11 @@ class RuntimeCore:
                         "status": "INCIDENT_GENERATED",
                         "incidentId": event.event_id,
                         "tier": assessment.tier,
-                        "message": "Inference completed and a threat incident was generated.",
+                        "message": (
+                            "A provisional review candidate was generated; no automatic deterrent was activated."
+                            if assessment.reason == "person_weapon_spatial_association"
+                            else "Inference completed and an incident was generated."
+                        ),
                     })
 
             # Every uploaded image must reach a terminal result, including the
@@ -738,7 +777,13 @@ class RuntimeCore:
                     )
 
                 frame_msg = self._build_frame_message(
-                    annotated, latency_ms, frame_id, source_id=source_id, ts_ms=source_ts_ms
+                    annotated,
+                    latency_ms,
+                    frame_id,
+                    source_id=source_id,
+                    ts_ms=source_ts_ms,
+                    detections=detections,
+                    assessment_reason=assessment.reason,
                 )
                 self.latest_frame_message = frame_msg
                 await self._broadcast_raw(frame_msg)
@@ -764,7 +809,14 @@ class RuntimeCore:
             self.fps_window_start = time.time()
 
     def _build_frame_message(
-        self, frame, latency_ms: int, frame_id: int, source_id: str = "builtin", ts_ms: int = 0
+        self,
+        frame,
+        latency_ms: int,
+        frame_id: int,
+        source_id: str = "builtin",
+        ts_ms: int = 0,
+        detections=(),
+        assessment_reason: str = "unspecified",
     ) -> str:
         ok, buffer = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
         if not ok:
@@ -776,6 +828,11 @@ class RuntimeCore:
             "ts_ms": ts_ms,
             "source_id": source_id,
             "annotated_b64": b64,
+            "detections": [detection.to_dict() for detection in detections],
+            "dog_count": sum(
+                detection.label.strip().lower() == "dog" for detection in detections
+            ),
+            "assessment_reason": assessment_reason,
             "latency_ms": latency_ms,
             "fps": self.current_fps,
         }

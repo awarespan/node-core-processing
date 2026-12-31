@@ -46,8 +46,18 @@ class ResponseSelector:
         - alert_telegram: dispatch priority notification to operator
         - escalate_emergency: flag for 911/police/EMS response
         """
+        if assessment.tier == "tier2" and assessment.reason == "person_weapon_spatial_association":
+            # Bounding-box overlap is a provisional candidate, not proof of
+            # possession or intent. Send it for operator review without actuation.
+            return {
+                "siren": False,
+                "strobe": False,
+                "alert_backend": True,
+                "alert_telegram": True,
+                "escalate_emergency": False,
+            }
         if assessment.tier == "tier2":
-            # Tier 2: Weapons/vehicles - emergency alert + siren + strobe
+            # Other independently confirmed Tier 2 signals retain configured handling.
             return {
                 "siren": self.siren_enabled,
                 "strobe": self.led_enabled,

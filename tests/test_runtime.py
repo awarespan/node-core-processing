@@ -16,16 +16,17 @@ def test_threat_assessor_tier2_priority():
         tier2_labels={"knife", "gun"},
         min_confidence=0.4,
     )
-    # Both dog (Tier 1) and knife (Tier 2) detected
+    # Dog presence plus an unassociated visible knife are observations, not a threat verdict.
     detections = [
         Detection(label="dog", confidence=0.85, bbox=(10, 10, 50, 50)),
         Detection(label="knife", confidence=0.75, bbox=(100, 100, 150, 150)),
     ]
     assessment = assessor.evaluate(detections)
-    assert assessment.tier == "tier2"
+    assert assessment.tier == "none"
     assert "knife" in assessment.labels
+    assert "dog" in assessment.labels
     assert assessment.is_weapon is True
-    assert assessment.threat_level == "CRITICAL"
+    assert assessment.reason == "weapon_without_person_association"
 
 
 def test_threat_assessor_tier1():
@@ -38,9 +39,10 @@ def test_threat_assessor_tier1():
         Detection(label="dog", confidence=0.75, bbox=(10, 10, 50, 50)),
     ]
     assessment = assessor.evaluate(detections)
-    assert assessment.tier == "tier1"
+    assert assessment.tier == "none"
     assert "dog" in assessment.labels
     assert assessment.is_weapon is False
+    assert assessment.reason == "presence_without_threat_evidence"
 
 
 def test_threat_assessor_low_confidence():
@@ -55,12 +57,17 @@ def test_threat_assessor_low_confidence():
 def test_response_selector():
     selector = ResponseSelector(siren_enabled=True)
     assessor = ThreatAssessor()
-    # Tier 2 triggers alert + siren
-    assessment = assessor.evaluate([Detection(label="gun", confidence=0.8, bbox=(0, 0, 10, 10))])
+    # A provisional person/weapon association is sent for review only.
+    assessment = assessor.evaluate([
+        Detection(label="person", confidence=0.85, bbox=(100, 100, 250, 300)),
+        Detection(label="gun", confidence=0.8, bbox=(140, 170, 150, 190)),
+    ])
     actions = selector.select_response(assessment)
     assert actions["alert_backend"] is True
     assert actions["alert_telegram"] is True
-    assert actions["siren"] is True
+    assert actions["siren"] is False
+    assert actions["strobe"] is False
+    assert actions["escalate_emergency"] is False
 
 
 def test_response_selector_defaults_to_no_audio():
@@ -179,3 +186,27 @@ def test_build_threat_event_preserves_supplied_event_id():
         action="speaker_warning", event_id="evt-shared-123",
     )
     assert event.event_id == "evt-shared-123"
+
+
+def test_frame_message_includes_detections_and_assessment_reason():
+    import json
+    import numpy as np
+
+    from node_runtime.main import RuntimeCore
+
+    runtime = RuntimeCore.__new__(RuntimeCore)
+    runtime.current_fps = 7
+    detection = Detection(label="dog", confidence=0.88, bbox=(1, 2, 30, 40))
+    payload = json.loads(runtime._build_frame_message(
+        np.zeros((48, 48, 3), dtype=np.uint8),
+        latency_ms=12,
+        frame_id=9,
+        source_id="upload-test",
+        ts_ms=1234,
+        detections=[detection],
+        assessment_reason="presence_without_threat_evidence",
+    ))
+
+    assert payload["dog_count"] == 1
+    assert payload["detections"] == [{"label": "dog", "confidence": 0.88, "bbox": [1, 2, 30, 40]}]
+    assert payload["assessment_reason"] == "presence_without_threat_evidence"

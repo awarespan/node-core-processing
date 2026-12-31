@@ -96,13 +96,14 @@ class IncidentQueue:
         except Exception as exc:
             log.error("Failed to initialize SQLite incident queue at %s: %s", self.db_path, exc)
 
-    def enqueue(self, event: ThreatEvent, model: str = "", metadata: Optional[Dict[str, Any]] = None) -> None:
-        """Enqueue an incident for deferred delivery."""
+    def enqueue(self, event: ThreatEvent, model: str = "", metadata: Optional[Dict[str, Any]] = None) -> bool:
+        """Durably store an incident before delivery; duplicate IDs remain idempotent."""
         try:
             with self._get_connection() as conn:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO incident_queue (id, event_json, model, attempts, created_at, status, metadata_json)
+                    INSERT OR IGNORE INTO incident_queue
+                        (id, event_json, model, attempts, created_at, status, metadata_json)
                     VALUES (?, ?, ?, 0, ?, 'pending', ?)
                     """,
                     (
@@ -113,10 +114,18 @@ class IncidentQueue:
                         json.dumps(metadata or {}),
                     ),
                 )
+                # INSERT OR IGNORE may report zero changes for an event already queued.
+                # That is still a successful persistence guarantee for this event ID.
+                exists = conn.execute(
+                    "SELECT 1 FROM incident_queue WHERE id = ?",
+                    (event.event_id,),
+                ).fetchone() is not None
                 conn.commit()
-            log.info("Incident %s enqueued to offline storage (depth=%d)", event.event_id, self.depth)
+            log.info("Incident %s persisted to offline storage (depth=%d)", event.event_id, self.depth)
+            return exists
         except Exception as exc:
-            log.error("Failed to enqueue incident %s: %s", event.event_id, exc)
+            log.error("Failed to persist incident %s: %s", event.event_id, exc)
+            return False
 
     def dequeue_all(self, limit: int = 50) -> List[Dict[str, Any]]:
         """Fetch pending queued items ordered by creation time."""

@@ -207,7 +207,7 @@ class FrameWindowManifestTests(unittest.TestCase):
         dvd_manifest = (
             Path(__file__).resolve().parents[1]
             / "datasets"
-            / "manifests"
+            / "access_reviews"
             / "dvd_2025_access_review.json"
         )
         with self.assertRaisesRegex(ValueError, "not been fully verified"):

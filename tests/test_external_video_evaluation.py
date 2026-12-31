@@ -118,7 +118,7 @@ class ExternalVideoEvaluationTests(unittest.TestCase):
         manifest_path = (
             Path(__file__).resolve().parents[1]
             / "datasets"
-            / "manifests"
+            / "access_reviews"
             / "vid_2024_access_review.json"
         )
         import json

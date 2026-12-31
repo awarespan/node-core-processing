@@ -33,6 +33,7 @@ class EventQueueManager:
         self._thread: Optional[threading.Thread] = None
         self._running = False
         self._last_cmd_poll = 0.0
+        self._delivery_lock = threading.Lock()
 
     def _handle_command(self, cmd: Dict[str, Any]) -> None:
         cmd_id = cmd.get("commandId") or cmd.get("id")
@@ -82,12 +83,7 @@ class EventQueueManager:
         deterrence: Optional[Dict[str, Any]] = None,
         event: Optional[ThreatEvent] = None,
     ) -> None:
-        """
-        Handle a newly fired threat event:
-        1. Attempt immediate delivery via MQTT.
-        2. Fall back to REST API.
-        3. Persist in SQLite offline queue if both fail.
-        """
+        """Persist before transmission so interrupted delivery can be replayed."""
         if event is None:
             event = build_threat_event(
                 tier=tier,
@@ -101,25 +97,39 @@ class EventQueueManager:
                 event_id=event_id,
             )
 
-        sent = False
-        # 1. Authoritative REST API delivery to Central Backend
-        if self.backend:
-            rest_ok = self.backend.send_incident(event, model=model, deterrence=deterrence)
-            if rest_ok:
-                log.info("Incident %s synced via REST API to Central Backend", event.event_id)
-                sent = True
+        # Serialize immediate delivery against the background replay worker. The row
+        # exists before any network request, and remains pending if sending fails.
+        with self._delivery_lock:
+            if not self.queue or not self.queue.enqueue(
+                event, model=model, metadata={"deterrence": deterrence or {}}
+            ):
+                log.error("Incident %s could not be persisted; delivery postponed", event.event_id)
+                return
 
-        # 2. Real-time MQTT edge fanout
-        if self.mqtt and self.mqtt.connected:
-            mqtt_ok = self.mqtt.publish_incident(event, model=model, deterrence=deterrence)
-            if mqtt_ok:
-                log.info("Incident %s dispatched via MQTT", event.event_id)
-                sent = True
+            delivered = False
+            if self.backend:
+                try:
+                    delivered = self.backend.send_incident(
+                        event, model=model, deterrence=deterrence
+                    )
+                except Exception:
+                    log.exception("REST delivery failed for incident %s", event.event_id)
 
-        # 3. Durable offline SQLite queue if both fail
-        if not sent and self.queue:
-            self.queue.enqueue(event, model=model, metadata={"deterrence": deterrence or {}})
-            log.warning("Incident %s stored in offline SQLite queue", event.event_id)
+            # MQTT is a fallback, not a second send after authoritative REST success.
+            if not delivered and self.mqtt and self.mqtt.connected:
+                try:
+                    delivered = self.mqtt.publish_incident(
+                        event, model=model, deterrence=deterrence
+                    )
+                except Exception:
+                    log.exception("MQTT delivery failed for incident %s", event.event_id)
+
+            if delivered:
+                self.queue.mark_success(event.event_id)
+                log.info("Incident %s delivered and removed from offline queue", event.event_id)
+            else:
+                self.queue.mark_failure(event.event_id)
+                log.warning("Incident %s retained in offline SQLite queue", event.event_id)
 
     def _worker_loop(self) -> None:
         """Periodic heartbeat, pending command polling, and offline queue replay loop."""
@@ -171,28 +181,40 @@ class EventQueueManager:
             self.mqtt.publish_heartbeat(extra)
 
     def _replay_offline_queue(self) -> None:
-        """Replay queued incidents when network is available."""
-        if not self.queue or self.queue.depth == 0:
-            return
+        """Replay queued incidents under the same delivery lock as immediate sends."""
+        with self._delivery_lock:
+            if not self.queue or self.queue.depth == 0:
+                return
 
-        items = self.queue.dequeue_all(limit=25)
-        for item in items:
-            event: ThreatEvent = item["event"]
-            model: str = item["model"]
-            delivered = False
+            items = self.queue.dequeue_all(limit=25)
+            for item in items:
+                event: ThreatEvent = item["event"]
+                model: str = item["model"]
+                metadata = item.get("metadata", {}).get("deterrence", {})
+                delivered = False
 
-            if self.mqtt and self.mqtt.connected:
-                delivered = self.mqtt.publish_incident(event, model=model, deterrence=item.get("metadata", {}).get("deterrence", {}))
+                if self.backend:
+                    try:
+                        delivered = self.backend.send_incident(
+                            event, model=model, deterrence=metadata
+                        )
+                    except Exception:
+                        log.exception("REST replay failed for incident %s", event.event_id)
 
-            if not delivered and self.backend:
-                delivered = self.backend.send_incident(event, model=model, deterrence=item.get("metadata", {}).get("deterrence", {}))
+                if not delivered and self.mqtt and self.mqtt.connected:
+                    try:
+                        delivered = self.mqtt.publish_incident(
+                            event, model=model, deterrence=metadata
+                        )
+                    except Exception:
+                        log.exception("MQTT replay failed for incident %s", event.event_id)
 
-            if delivered:
-                self.queue.mark_success(item["id"])
-            else:
-                self.queue.mark_failure(item["id"])
-                # Break to avoid hammering disconnected endpoint
-                break
+                if delivered:
+                    self.queue.mark_success(item["id"])
+                else:
+                    self.queue.mark_failure(item["id"])
+                    # Break to avoid hammering a disconnected endpoint.
+                    break
 
 
 # Global module singleton functions for compatibility
