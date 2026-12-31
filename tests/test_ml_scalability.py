@@ -82,10 +82,12 @@ def test_unified_setup_replaces_the_fedora_only_profile():
     source = setup.read_text(encoding="utf-8")
     assert 'assigned by backend during enrollment' in source
     assert '--node-id' not in source
-    assert 'BACKEND_API_KEY' in source
+    assert 'PI_ENROLLMENT_TOKEN' in source
     assert '--production' in source and '--no-production' in source
     assert '--train' in source and '--no-train' in source
-    assert 'DEVICE_API_KEY' in source
+    backend_sync = (ROOT / 'node_runtime' / 'communications' / 'backend_sync.py').read_text(encoding='utf-8')
+    assert 'X-Node-Provisioning-Token' in backend_sync
+    assert 'requires BACKEND_API_KEY' not in source
     assert not (ROOT / "scripts" / "fedora.sh").exists()
     assert not (ROOT / "config" / "fedora.env").exists()
 

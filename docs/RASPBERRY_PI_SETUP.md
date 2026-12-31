@@ -30,16 +30,15 @@ cd node-core-processing
 ./scripts/status.sh
 ```
 
-The wizard detects the Pi, installs the CPython 3.11 venv, CPU-only PyTorch and pinned `requirements/runtime.txt` dependencies, then installs Ultralytics without pulling a second OpenCV distribution. It can install the edge runtime, power monitor and updater systemd services. ML training remains workstation-only. Setup asks whether to configure the optional interactive Telegram bot; when selected on a Pi with services enabled, it installs a separate `awarespan-bot.service`. It also asks whether to connect to production and securely prompts for the backend device API key when needed.
+The wizard detects the Pi, installs the CPython 3.11 venv, CPU-only PyTorch and pinned `requirements/runtime.txt` dependencies, then installs Ultralytics without pulling a second OpenCV distribution. It can install the edge runtime, power monitor and updater systemd services. ML training remains workstation-only. Setup asks whether to configure the optional interactive Telegram bot; when selected on a Pi with services enabled, it installs a separate `awarespan-bot.service`. It also asks whether to connect to production and securely prompts for the backend device provisioning token when needed.
 
 ## 4. Configure secrets
 
 Keep one canonical device environment in the repository-root `.env`, copied from `.env.example` and protected with mode `0600`. The node runtime, updater, power monitor and optional Telegram service all read this same file; no `/etc/awarespan/node.env` or `~/.config/awarespan/node.env` copy is created. Existing legacy node.env files are migrated into the root `.env` by setup when needed. Configure:
 
 - `BACKEND_API_URL`
-- `PI_NODE_ID` (backend-assigned at enrollment; do not set manually)
-- `BACKEND_API_KEY` (the same value configured as `DEVICE_API_KEY` on the backend)
-- `PI_DEVICE_SECRET` (optional per-node secret, if the backend node record uses one)
+- `PI_ENROLLMENT_TOKEN` (first-time-only token issued by an authenticated backend operator and bound to this Pi's installation UUID)
+- `PI_NODE_ID` and `PI_DEVICE_SECRET` (backend-issued and persisted automatically after enrollment; do not set manually)
 - MQTT broker credentials, if used
 - `BOT_TOKEN`, `PRIMARY_CHAT_ID` and/or `ALLOWED_CHAT_IDS` for the optional operator bot
 

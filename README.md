@@ -19,7 +19,7 @@ The same choices are available as flags for automation:
 ./scripts/setup.sh --profile pi --no-train --production --service
 
 # Fedora/Ubuntu workstation, production API enabled, no training
-BACKEND_API_KEY="$DEVICE_API_KEY" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
+PI_ENROLLMENT_TOKEN="$ONE_TIME_TOKEN" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
 
 # Workstation prepared for ML training, isolated from production
 ./scripts/setup.sh --profile linux --train --no-production
@@ -28,7 +28,7 @@ BACKEND_API_KEY="$DEVICE_API_KEY" ./scripts/setup.sh --profile linux --productio
 ./scripts/setup.sh --profile pi --production --service --telegram-bot
 ```
 
-Secrets must never be passed as command-line arguments. For non-interactive setup, export `BACKEND_API_KEY` (the backend's `DEVICE_API_KEY`) and optionally `PI_DEVICE_SECRET` in the environment. Interactive setup prompts for the API key with hidden input. The resulting config is stored in the repository-root `.env`, with mode `0600`.
+Secrets must never be passed as command-line arguments. For a brand-new node, run setup and start the runtime once without a token; it generates a persistent installation UUID and logs it. An authenticated ADMIN/OPERATOR then issues a 15-minute one-time token bound to that UUID through the backend. Add the returned token as `PI_ENROLLMENT_TOKEN` in the private `.env` and restart. The backend issues `PI_NODE_ID` and `PI_DEVICE_SECRET`; do not create or copy an admin password or shared API key onto the Pi. The `.env` is stored with mode `0600`.
 
 See [`scripts/README.md`](scripts/README.md) for all flags and [`docs/EVALUATION_GUIDE.md`](docs/EVALUATION_GUIDE.md) for a workstation demo.
 
@@ -52,7 +52,7 @@ In a second terminal, send webcam frames from the same Linux device:
 
 For another LAN device, replace `127.0.0.1` with `awarespan.local` (or the printed LAN IP). Allow TCP ports `8443` and `8766` through the host firewall. Do not expose the runtime directly to the public internet.
 
-A Linux workstation can connect to production REST APIs when explicitly configured. The backend assigns each installation its own public node ID and display name during enrollment; nodes cannot select either value. The global `DEVICE_API_KEY` is stored locally as `BACKEND_API_KEY` and used only for enrollment. The backend returns the node ID and per-node secret; subsequent REST calls use that credential. MQTT is a separate integration and requires broker configuration.
+A Linux workstation can connect to production REST APIs when explicitly configured. On first boot, the runtime generates and logs a stable installation UUID. An authenticated operator issues a short-lived token bound to that UUID; the Pi consumes it once, and the backend assigns the public node ID/name and a unique device secret. Subsequent REST calls use that per-node credential. Existing nodes skip first-time enrollment. MQTT is a separate integration and requires broker configuration.
 
 ## Raspberry Pi production
 
@@ -99,4 +99,4 @@ Software tests on a workstation do not verify Pi boot, CSI camera, GPIO, audio h
 
 ## Secrets and local state
 
-The single canonical configuration is the repository-root `.env`, created from [`.env.example`](.env.example) by the setup wizard. It is shared by the node runtime, ML training tools, Telegram operator bot, MQTT and systemd services. Keep `.env` at mode `0600`; it is ignored by Git. Never commit API keys, device secrets, bot tokens, MQTT credentials, TOTP secrets or SSH credentials. `AWARESPAN_ENV_FILE` can explicitly point a process at that same file when launched outside the repository working directory. Training datasets, caches and run outputs should remain outside Git unless explicitly reviewed for publication.
+The single canonical configuration is the repository-root `.env`, created from [`.env.example`](.env.example) by the setup wizard. It is shared by the node runtime, ML training tools, Telegram operator bot, MQTT and systemd services. Keep `.env` at mode `0600`; it is ignored by Git. Never commit provisioning tokens, device secrets, bot tokens, MQTT credentials, TOTP secrets or SSH credentials. `AWARESPAN_ENV_FILE` can explicitly point a process at that same file when launched outside the repository working directory. Training datasets, caches and run outputs should remain outside Git unless explicitly reviewed for publication.

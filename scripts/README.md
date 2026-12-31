@@ -17,19 +17,19 @@ Run scripts from any working directory; each resolves the repository root itself
 | `--env-file PATH` | Advanced override for the shared configuration path (default: repository-root `.env`) |
 | `--non-interactive` | Disable prompts; only explicitly selected options are enabled |
 
-Secrets are not accepted as command-line arguments. Interactive production setup asks for the backend's `DEVICE_API_KEY` with hidden input. Automation should export only `BACKEND_API_KEY` before running setup; the backend issues the per-node secret during enrollment. The script stores these in the shared repository-root `.env` with mode `0600`. Telegram setup similarly prompts for `BOT_TOKEN` (hidden) and an authorised chat ID; the bot refuses to start without a numeric allowlist.
+Secrets are not accepted as command-line arguments. A new node can be installed without a token: its first runtime start generates and logs a persistent installation UUID. An authenticated ADMIN/OPERATOR then requests a 15-minute token bound to that UUID; add the token as `PI_ENROLLMENT_TOKEN` in the private `.env` and restart. If a token has already been issued, automation may export `PI_ENROLLMENT_TOKEN` before setup. The backend returns the node ID and per-node device secret. Existing nodes retain their identity and do not re-enrol. Telegram setup similarly prompts for `BOT_TOKEN` (hidden) and an authorised chat ID; the bot refuses to start without a numeric allowlist.
 
 Examples:
 
 ```bash
 ./scripts/setup.sh
 ./scripts/setup.sh --profile pi --no-train --production --service
-BACKEND_API_KEY="$DEVICE_API_KEY" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
+PI_ENROLLMENT_TOKEN="$ONE_TIME_TOKEN" ./scripts/setup.sh --profile linux --production --no-train --non-interactive
 ./scripts/setup.sh --profile linux --train --no-production
 ./scripts/setup.sh --profile pi --production --service --telegram-bot
 ```
 
-The backend assigns each installation a unique node ID and display name during enrollment. Production REST authentication uses the shared backend `DEVICE_API_KEY` as `BACKEND_API_KEY`. MQTT remains separate and requires its own broker configuration; the node identity and per-node credential are backend-issued.
+The backend assigns each installation a unique node ID and display name during enrollment. `PI_ENROLLMENT_TOKEN` is a first-time-only, 15-minute token bound to the Pi's installation UUID. After enrollment, routine REST requests use the backend-issued per-node secret; existing nodes skip enrollment. MQTT remains separate and requires its own broker configuration.
 
 ## Other operator commands
 
