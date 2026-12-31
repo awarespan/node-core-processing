@@ -208,66 +208,6 @@ class ThreatFusionEngine:
                 )
             )
 
-        # Case E: Person Presence Detected
-        person_evidence = [e for e in self._recent_evidence if e.class_id == "human.presence.person"]
-        if person_evidence and not any(e.class_id.startswith("weapon.") for e in self._recent_evidence) and not any(e.class_id.startswith("audio.threat.") for e in self._recent_evidence):
-            p = max(person_evidence, key=lambda x: x.confidence)
-            assessments.append(
-                FusedThreatAssessment(
-                    assessment_id=f"fused-person-{now_ms}",
-                    timestamp_iso=datetime.now(timezone.utc).isoformat(),
-                    threat_tier=0,
-                    threat_category="human",
-                    primary_class_id=p.class_id,
-                    confidence=p.confidence,
-                    evidence=[p],
-                    is_cross_modal=False,
-                    is_shadow_only=p.is_shadow,
-                    recommended_actions=["log_only", "screen_indicator"],
-                    reasoning=f"Person presence detected with confidence {p.confidence:.2f}.",
-                )
-            )
-
-        # Case F: Aggression/Fighting Detected
-        aggression_evidence = [e for e in self._recent_evidence if e.class_id == "human_activity.violence.fighting"]
-        if aggression_evidence and not any(e.class_id.startswith("weapon.") for e in self._recent_evidence):
-            a = max(aggression_evidence, key=lambda x: x.confidence)
-            assessments.append(
-                FusedThreatAssessment(
-                    assessment_id=f"fused-aggression-{now_ms}",
-                    timestamp_iso=datetime.now(timezone.utc).isoformat(),
-                    threat_tier=2,
-                    threat_category="human_activity",
-                    primary_class_id=a.class_id,
-                    confidence=a.confidence,
-                    evidence=[a],
-                    is_cross_modal=False,
-                    is_shadow_only=a.is_shadow,
-                    recommended_actions=["cloud_alert", "telegram_alert", "siren"],
-                    reasoning=f"Aggression/fighting detected with confidence {a.confidence:.2f}.",
-                )
-            )
-
-        # Case G: Dog Behaviour Detection
-        dog_evidence = [e for e in self._recent_evidence if e.class_id == "animal.companion.dog"]
-        if dog_evidence and not any(e.class_id.startswith("weapon.") for e in self._recent_evidence):
-            d = max(dog_evidence, key=lambda x: x.confidence)
-            assessments.append(
-                FusedThreatAssessment(
-                    assessment_id=f"fused-dog-{now_ms}",
-                    timestamp_iso=datetime.now(timezone.utc).isoformat(),
-                    threat_tier=0,
-                    threat_category="animal",
-                    primary_class_id=d.class_id,
-                    confidence=d.confidence,
-                    evidence=[d],
-                    is_cross_modal=False,
-                    is_shadow_only=d.is_shadow,
-                    recommended_actions=["log_only"],
-                    reasoning=f"Dog behaviour detected with confidence {d.confidence:.2f}.",
-                )
-            )
-
         return assessments
 
     def _deduplicate_visual(self, evidence_list: List[CorrelatedEvidence]) -> List[CorrelatedEvidence]:

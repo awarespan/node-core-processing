@@ -111,3 +111,69 @@ def test_human_feedback_recording():
         lines = fb_path.read_text(encoding="utf-8").strip().split("\n")
         assert len(lines) == 1
         assert "CONFIRMED" in lines[0]
+
+
+def test_person_presence_is_not_a_fused_threat_assessment():
+    engine = ThreatFusionEngine()
+    prediction = StandardModelPrediction(
+        model_id="general-person",
+        model_version="1.0.0",
+        modality="visual",
+        task="object_detection",
+        taxonomy_version="1.0.0",
+        predictions=[
+            StandardDetectionPrediction(
+                class_id="human.presence.person",
+                confidence=0.96,
+                raw_label="person",
+                bounding_box=[10, 10, 90, 180],
+            )
+        ],
+        inference_latency_ms=8.0,
+    )
+    assert engine.ingest_predictions([prediction], current_time_ms=300000) == []
+
+
+def test_unvalidated_fighting_label_is_not_a_production_threat():
+    engine = ThreatFusionEngine()
+    prediction = StandardModelPrediction(
+        model_id="research-human-action",
+        model_version="research",
+        modality="video",
+        task="temporal_action_recognition",
+        taxonomy_version="1.0.0",
+        predictions=[
+            StandardDetectionPrediction(
+                class_id="human_activity.violence.fighting",
+                confidence=0.98,
+                raw_label="fighting",
+            )
+        ],
+        inference_latency_ms=25.0,
+    )
+    assert engine.ingest_predictions([prediction], current_time_ms=400000) == []
+
+
+def test_dog_presence_remains_a_non_threat_animal_observation():
+    engine = ThreatFusionEngine()
+    prediction = StandardModelPrediction(
+        model_id="general-dog",
+        model_version="1.0.0",
+        modality="visual",
+        task="object_detection",
+        taxonomy_version="1.0.0",
+        predictions=[
+            StandardDetectionPrediction(
+                class_id="animal.companion.dog",
+                confidence=0.93,
+                raw_label="dog",
+                bounding_box=[20, 20, 120, 140],
+            )
+        ],
+        inference_latency_ms=8.0,
+    )
+    assessments = engine.ingest_predictions([prediction], current_time_ms=500000)
+    assert len(assessments) == 1
+    assert assessments[0].threat_tier == 0
+    assert assessments[0].threat_category == "animal"
+    assert "siren" not in assessments[0].recommended_actions
