@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "dataset_name": "Diverse Video Violence Database (DVD)",
+  "source_id": "dvd_2025",
+  "dataset_doi": "UNCONFIRMED",
+  "paper_url": "https://arxiv.org/abs/2506.05372",
+  "official_access_page": "https://sites.google.com/view/dimitrioskollias/databases/dvd",
+  "dataset_version": "UNCONFIRMED",
+  "dataset_license_spdx": "NOASSERTION",
+  "dataset_license_reference": "Academic Research EULA required; the linked EULA contents have not yet been reviewed.",
+  "attribution": "DVD: A Comprehensive Dataset for Advancing Violence Detection in Real-World Scenarios. Cite the official paper and any attribution wording required by the signed EULA.",
+  "rights_status": "access_controlled_eula_required",
+  "file_manifest_verified": false,
+  "media_checksums_verified": false,
+  "evaluation_authorized": false,
+  "owner_research_authorized": true,
+  "commercial_use_authorized": false,
+  "permitted_use": "academic_noncommercial_research_pending_signed_eula",
+  "variant": "unverified",
+  "group_unit": "source_recording",
+  "identity_note": "A source_video_id is a recording-level group for keeping windows from one video together. A reported participant count is not participant identity. Do not claim participant-independent metrics without a permitted, verified participant-to-video mapping.",
+  "access": {
+    "lead_researcher_requirement": "Permanent, continuing, tenure-track, or equivalent independent academic appointment at a university; official university email and official university profile link.",
+    "student_route": "The official page says PhD students and postdoctoral researchers should apply through their supervisor as Lead Researcher. Undergraduate eligibility is not specified and must be confirmed with the curator.",
+    "curator_contact": "d.kollias@qmul.ac.uk",
+    "required_subject": "DVD request by academic",
+    "eula_url": "https://drive.google.com/file/d/1j3J6tM57nhRYCODH3mb-TaBKrdhBloAv/view?usp=sharing",
+    "eula_contents_reviewed": false,
+    "faculty_request_submitted": false,
+    "student_permitted_researcher_confirmed": false,
+    "signed_eula_obtained": false,
+    "eula_usage_terms_approved": false
+  },
+  "reported_dataset_facts": {
+    "videos": 500,
+    "frames_approx": 2700000,
+    "violent_frames_approx": 900000,
+    "nonviolent_frames_approx": 1600000,
+    "duration_min_seconds": 15,
+    "duration_max_seconds": 1200,
+    "official_partition": {"train_percent": 55, "validation_percent": 15, "test_percent": 30},
+    "annotation": "Frame-level violence annotation with four annotators and cross-annotation review; metadata includes event type/description, footage type, indoor/outdoor, number of people and sound association.",
+    "footage_types": ["mobile_phone", "CCTV", "body_camera", "dashcam", "in_vehicle_camera", "camcorder", "doorbell_camera"],
+    "source_note": "The paper reports that videos were sourced from YouTube. Dataset access under the EULA must not be assumed to permit redistribution or publication of source videos."
+  },
+  "aawarespan_task_mapping": {
+    "target": "human_physical_aggression",
+    "physical_aggression": "Map only reviewed frame/window annotations that specifically represent physical aggression.",
+    "other_violence": "Crowd violence, weapon-only incidents, explosions and other violence types must remain separate/excluded; do not map them to ordinary or to physical aggression.",
+    "non_violent": "Only fully reviewed non-violent windows with complete annotation coverage.",
+    "uncertain": "Exclude or abstain when annotations are ambiguous or incomplete."
+  },
+  "data_handling": {
+    "media_may_be_uploaded_to_github": false,
+    "media_redistribution_authorized": false,
+    "model_commercial_use_authorized": false,
+    "test_partition_reuse_authorized": false
+  },
+  "evaluation_gate": {
+    "required_before_use": [
+      "eligible faculty Lead Researcher confirms the undergraduate project member can be a permitted researcher",
+      "full EULA is reviewed and signed",
+      "EULA explicitly permits the contemplated model evaluation and retention/publication of derived metrics",
+      "official archive/file manifest, file IDs, variants, sizes and checksums are recorded",
+      "permitted source-video and participant/group identifiers are verified",
+      "dataset annotation semantics are mapped to the AWARESPAN physical-aggression task without collapsing other violence types"
+    ],
+    "blocked_reason": "No EULA, official files or media checksums have been obtained; no access or evaluation is authorized."
+  }
+}

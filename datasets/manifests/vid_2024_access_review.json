@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "dataset_name": "VID: A Comprehensive Dataset for Violence Detection in Various Contexts",
+  "source_id": "vid_harvard_2024",
+  "dataset_doi": "10.7910/DVN/N4LNZD",
+  "paper_doi": "10.1016/j.dib.2024.110875",
+  "dataset_version": "2.0",
+  "attribution": "Mahi, A. B. S., Eshita, F. S., Chowdhury, T., Rahman, R., and Helaly, T. VID: A Comprehensive Dataset for Violence Detection in Various Contexts. Data in Brief 57 (2024), 110875. https://doi.org/10.1016/j.dib.2024.110875",
+  "paper_license": "CC BY-NC 4.0",
+  "dataset_license": "CC0-1.0 as recorded in the DataCite DOI rightsList metadata deposited for the dataset. This is distinct from the DataCite metadata service's own CC0 policy and from the paper's CC BY-NC 4.0 license.",
+  "dataset_license_spdx": "CC0-1.0",
+  "data_cite_rights_record": {
+    "checked_at": "2026-12-26",
+    "endpoint": "https://api.datacite.org/dois/10.7910/DVN/N4LNZD",
+    "http_status": 200,
+    "version": "2.0",
+    "rights": "Creative Commons Zero v1.0 Universal",
+    "rights_identifier": "cc0-1.0",
+    "rights_uri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+    "recorded_by": "DataCite DOI metadata supplied for Harvard Dataverse record"
+  },
+  "harvard_dataverse_file_access": {
+    "dataset_page": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/N4LNZD",
+    "api_endpoints_attempted": [
+      "dataset metadata endpoint",
+      "latest-version endpoint",
+      "version 2 endpoint",
+      "dataset search endpoint"
+    ],
+    "result": "HTTP 403 from repository load balancer / automated bot challenge",
+    "file_manifest_verified": false,
+    "media_checksums_verified": false,
+    "media_downloaded": false
+  },
+  "third_party_license_claim": {
+    "claim": "A third-party model card independently describes a blurred VID variant as CC0-1.0.",
+    "source": "https://huggingface.co/Blaize-AI/STGCNPP_VID",
+    "used_as_authoritative_evidence": false
+  },
+  "rights_status": "doi_metadata_verified_file_manifest_unverified",
+  "file_manifest_verified": false,
+  "media_checksums_verified": false,
+  "evaluation_authorized": false,
+  "owner_research_authorized": true,
+  "commercial_use_authorized": false,
+  "permitted_use": "academic_noncommercial_research",
+  "variant": "blurred",
+  "group_unit": "clip_only",
+  "group_identity_note": "The paper reports 72 volunteers, but participant-to-clip mapping has not been verified. Do not claim participant-independent evaluation unless official metadata proves that mapping.",
+  "reported_composition": {
+    "unique_clip_contents": 3020,
+    "violent": 1510,
+    "non_violent": 1510,
+    "additional_processed_or_masked_representations": 3020,
+    "reported_total_representation_files": 6040,
+    "volunteer_participants": 72,
+    "cctv_violent_clips_reported": 10,
+    "cctv_non_violent_clips_reported": 10,
+    "capture_note": "Most clips are volunteer-recorded smartphone material; only a small CCTV subset is described."
+  },
+  "variant_policy": "Use one face-blurred RGB representation per source clip. Do not treat raw and processed/masked variants as independent samples. Verify the official file structure before mapping files to this variant.",
+  "evaluation_gate": {
+    "required_before_use": [
+      "retrieve the official Dataverse file manifest and exact release version",
+      "verify file-level terms/custom terms are consistent with the DOI rights metadata",
+      "identify the face-blurred video files and confirm the selected variant",
+      "record each official file ID, filename, size, provider checksum and locally computed SHA-256",
+      "confirm academic non-commercial evaluation is permitted for the selected files"
+    ],
+    "blocked_reason": "Dataset-level CC0 rights are recorded in DataCite metadata, but official file IDs, exact file variant, file-level terms, and media checksums are not yet verified."
+  }
+}
