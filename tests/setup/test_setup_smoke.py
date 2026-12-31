@@ -12,7 +12,7 @@ pytestmark = pytest.mark.setup
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _run_setup(tmp_path, *options, api_key=None, profile="linux", python_minor="3.11", old_venv_minor=None,
+def _run_setup(tmp_path, *options, enrollment_token=None, profile="linux", python_minor="3.11", old_venv_minor=None,
                bot_token=None, primary_chat_id=None, allowed_chat_ids=None, discover_python=False):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir(exist_ok=True)
@@ -63,13 +63,13 @@ def _run_setup(tmp_path, *options, api_key=None, profile="linux", python_minor="
         "AWARESPAN_TEST_INSTALL_LOG": str(log),
         "AWARESPAN_TEST_PY_MINOR": python_minor,
     })
-    for key in ("BACKEND_API_KEY", "PI_DEVICE_SECRET", "PI_NODE_ID", "BOT_TOKEN", "PRIMARY_CHAT_ID", "ALLOWED_CHAT_IDS"):
+    for key in ("PI_ENROLLMENT_TOKEN", "PI_DEVICE_SECRET", "PI_NODE_ID", "BOT_TOKEN", "PRIMARY_CHAT_ID", "ALLOWED_CHAT_IDS"):
         env.pop(key, None)
     env.pop("AWARESPAN_PYTHON_BIN", None)
     if not discover_python:
         env["AWARESPAN_PYTHON_BIN"] = str(bootstrap)
-    if api_key:
-        env["BACKEND_API_KEY"] = api_key
+    if enrollment_token:
+        env["PI_ENROLLMENT_TOKEN"] = enrollment_token
     if bot_token is not None:
         env["BOT_TOKEN"] = bot_token
     if primary_chat_id is not None:
@@ -99,7 +99,7 @@ def test_linux_setup_option_matrix(tmp_path):
         options = ["--train" if train else "--no-train",
                    "--production" if production else "--no-production"]
         result, home, log = _run_setup(case_dir, *options,
-                                       api_key="smoke-test-key" if production else None)
+                                       enrollment_token="smoke-test-key" if production else None)
         assert result.returncode == 0, result.stdout + result.stderr
         install_lines = log.read_text().splitlines()
         bootstrap_install = next(i for i, line in enumerate(install_lines)
@@ -135,7 +135,7 @@ def test_linux_setup_option_matrix(tmp_path):
         assert values["PI_DEVICE_SECRET"] == ""
         assert values["MQTT_CLIENT_ID"] == ""
         assert not (home / ".config/awarespan/node.env").exists()
-        assert values["BACKEND_API_KEY"] == ("smoke-test-key" if production else "")
+        assert values["PI_ENROLLMENT_TOKEN"] == ("smoke-test-key" if production else "")
         assert "# COMMON" in config.read_text()
         assert "# ML" in config.read_text()
         assert "# TELEGRAM" in config.read_text()
@@ -169,11 +169,15 @@ def test_pi_profile_rejects_training_before_install(tmp_path):
     assert not log.exists()
 
 
-def test_noninteractive_production_requires_api_key_before_install(tmp_path):
-    result, _, log = _run_setup(tmp_path, "--production", "--no-train")
-    assert result.returncode == 2
-    assert "requires BACKEND_API_KEY" in result.stderr
-    assert not log.exists()
+def test_noninteractive_production_can_prepare_unprovisioned_node_without_shared_key(tmp_path):
+    config = tmp_path / "operator-config" / "node.env"
+    result, _, log = _run_setup(tmp_path, "--production", "--no-train", "--env-file", str(config))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "installation ID" in result.stdout
+    values = _config_values(config)
+    assert values.get("PI_ENROLLMENT_TOKEN", "") == ""
+    assert "BACKEND_API_KEY" not in values
+    assert log.exists()
 
 
 def test_custom_backend_env_file_and_backend_owned_identity(tmp_path):
@@ -181,7 +185,7 @@ def test_custom_backend_env_file_and_backend_owned_identity(tmp_path):
     result, _, log = _run_setup(
         tmp_path, "--train", "--production",
         "--backend-url", "https://backend.example.test", "--env-file", str(custom_env),
-        api_key="smoke-test-key",
+        enrollment_token="smoke-test-key",
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert any("requirements/training.txt" in line for line in log.read_text().splitlines())
@@ -189,7 +193,7 @@ def test_custom_backend_env_file_and_backend_owned_identity(tmp_path):
     assert values["PI_NODE_ID"] == ""
     assert values["PI_DEVICE_SECRET"] == ""
     assert values["BACKEND_API_URL"] == "https://backend.example.test"
-    assert values["BACKEND_API_KEY"] == "smoke-test-key"
+    assert values["PI_ENROLLMENT_TOKEN"] == "smoke-test-key"
     assert values["MQTT_CLIENT_ID"] == ""
 
     reject_dir = tmp_path / "reject-node-id"
@@ -336,7 +340,7 @@ def test_env_migration_reorganises_sections_without_losing_secrets_or_custom_key
     env_path = tmp_path / ".env"
     env_path.write_text(
         "PI_NODE_ID=old-node\n"
-        "BACKEND_API_KEY=preserve-this-test-key\n"
+        "PI_ENROLLMENT_TOKEN=preserve-this-test-key\n"
         "BOT_TOKEN=123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_1234567890\n"
         "CUSTOM_OPERATOR_FLAG=keep-me\n"
     )
@@ -349,7 +353,7 @@ def test_env_migration_reorganises_sections_without_losing_secrets_or_custom_key
     values = _config_values(env_path)
     assert content.index("# COMMON") < content.index("# BACKEND") < content.index("# ML") < content.index("# TELEGRAM")
     assert values["PI_NODE_ID"] == "old-node"
-    assert values["BACKEND_API_KEY"] == "preserve-this-test-key"
+    assert values["PI_ENROLLMENT_TOKEN"] == "preserve-this-test-key"
     assert values["BOT_TOKEN"] == "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_1234567890"
     assert values["CUSTOM_OPERATOR_FLAG"] == "keep-me"
     assert "# CUSTOM / LEGACY SETTINGS" in content
@@ -380,3 +384,17 @@ def test_installer_discovers_python_312_without_an_override(tmp_path):
                                 python_minor="3.12", discover_python=True)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "requirements/bootstrap.txt" in log.read_text()
+
+
+def test_production_setup_removes_legacy_shared_key_from_existing_node_env(tmp_path):
+    config = tmp_path / "operator-config" / "node.env"
+    config.parent.mkdir(parents=True)
+    config.write_text("PI_NODE_ID=node-existing\nPI_DEVICE_SECRET=existing-secret\nMQTT_CLIENT_ID=node-existing\nBACKEND_API_KEY=legacy-shared-key\nPI_ENROLLMENT_TOKEN=stale-token\n")
+    result, _, log = _run_setup(tmp_path, "--production", "--no-train", "--env-file", str(config))
+    assert result.returncode == 0, result.stdout + result.stderr
+    values = _config_values(config)
+    assert values["PI_NODE_ID"] == "node-existing"
+    assert values["PI_DEVICE_SECRET"] == "existing-secret"
+    assert values["MQTT_CLIENT_ID"] == "node-existing"
+    assert "BACKEND_API_KEY" not in values
+    assert "PI_ENROLLMENT_TOKEN" not in values

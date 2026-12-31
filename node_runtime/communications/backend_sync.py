@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
-from dotenv import set_key
+from dotenv import set_key, unset_key
 
 from shared.config.settings import get_settings
 from shared.logging.logger import get_logger
@@ -222,12 +222,16 @@ class IncidentQueue:
 class BackendSync:
     """REST synchronization with AWARESPAN central API."""
 
-    def __init__(self, api_url: Optional[str] = None, api_key: Optional[str] = None,
+    def __init__(self, api_url: Optional[str] = None, provisioning_token: Optional[str] = None,
                  auto_enroll: bool = True):
         self.settings = get_settings()
         self.api_url = (api_url or self.settings.backend_api_url).rstrip("/")
-        self.api_key = api_key if api_key is not None else self.settings.backend_api_key
-        if auto_enroll:
+        self.provisioning_token = (provisioning_token if provisioning_token is not None
+                                   else self.settings.enrollment_token)
+        self.last_enrollment_error = ""
+        # An already provisioned node must never re-enrol at startup. Its own
+        # backend-issued credential is sufficient for all routine requests.
+        if auto_enroll and not (self.settings.node_id and self.settings.device_secret):
             self._enroll_with_backend()
         self.node_id = self.settings.node_id
         self.device_secret = self.settings.device_secret
@@ -244,10 +248,9 @@ class BackendSync:
 
     def _enroll_with_backend(self) -> bool:
         """Obtain the public node ID, display name and per-node secret from the backend."""
-        if not self.api_url or not self.api_key:
-            log.warning("Node enrollment skipped: BACKEND_API_URL or BACKEND_API_KEY is missing")
-            self.settings.node_id = ""
-            self.settings.device_secret = ""
+        if not self.api_url:
+            self.last_enrollment_error = "BACKEND_API_URL is missing"
+            log.warning("First-time node enrollment skipped: %s", self.last_enrollment_error)
             return False
 
         state_dir = Path(self.settings.state_dir).expanduser()
@@ -266,24 +269,29 @@ class BackendSync:
                 installation_id = str(uuid.uuid4())
                 installation_file.write_text(installation_id + "\n")
                 os.chmod(installation_file, 0o600)
+            if not self.provisioning_token:
+                self.last_enrollment_error = "PI_ENROLLMENT_TOKEN is missing"
+                log.warning(
+                    "Node provisioning is pending. installationId=%s; ask an authenticated ADMIN/OPERATOR "
+                    "to issue a one-time token bound to this installation ID.", installation_id)
+                return False
             response = requests.post(
                 f"{self.api_url}/api/v1/nodes/enroll",
                 json={"installationId": installation_id},
-                headers={"Content-Type": "application/json", "X-API-Key": self.api_key},
+                headers={"Content-Type": "application/json", "X-Node-Provisioning-Token": self.provisioning_token},
                 timeout=10,
             )
             if response.status_code != 200:
-                log.error("Backend node enrollment failed (HTTP %d): %s", response.status_code, response.text[:200])
-                self.settings.node_id = ""
-                self.settings.device_secret = ""
+                self.last_enrollment_error = f"HTTP {response.status_code}: {response.text[:200]}"
+                log.error("Backend node enrollment failed (%s); retaining any locally provisioned identity",
+                          self.last_enrollment_error)
                 return False
             data = response.json()
             node_id = str(data.get("nodeId") or "").strip()
             device_secret = str(data.get("deviceSecret") or "").strip()
             if not node_id or not device_secret:
-                log.error("Backend node enrollment response omitted its assigned identity or device credential")
-                self.settings.node_id = ""
-                self.settings.device_secret = ""
+                self.last_enrollment_error = "Backend enrollment response omitted nodeId or deviceSecret"
+                log.error("%s; retaining any locally provisioned identity", self.last_enrollment_error)
                 return False
 
             self.settings.node_id = node_id
@@ -297,13 +305,18 @@ class BackendSync:
                 set_key(str(env_file), "PI_NODE_ID", node_id)
                 set_key(str(env_file), "PI_DEVICE_SECRET", device_secret)
                 set_key(str(env_file), "MQTT_CLIENT_ID", node_id)
+                unset_key(str(env_file), "PI_ENROLLMENT_TOKEN")
                 os.chmod(env_file, 0o600)
+            os.environ.pop("PI_ENROLLMENT_TOKEN", None)
+            self.settings.enrollment_token = ""
+            self.provisioning_token = ""
+            self.last_enrollment_error = ""
             log.info("Node enrolled successfully; backend assigned identity %s", node_id)
             return True
         except Exception as exc:
-            log.error("Backend node enrollment failed: %s", exc)
-            self.settings.node_id = ""
-            self.settings.device_secret = ""
+            self.last_enrollment_error = f"{type(exc).__name__}: {exc}"
+            log.error("Backend node enrollment failed: %s; retaining any locally provisioned identity",
+                      self.last_enrollment_error)
             return False
 
     def _build_incident_payload(self, event: ThreatEvent, model: str = "",

@@ -30,8 +30,8 @@ def get_known_secrets() -> Set[str]:
             secrets.add(settings.bot_token)
         if settings.device_secret and len(settings.device_secret) > 3 and settings.device_secret != "changeme":
             secrets.add(settings.device_secret)
-        if settings.backend_api_key and len(settings.backend_api_key) > 5:
-            secrets.add(settings.backend_api_key)
+        if settings.enrollment_token and len(settings.enrollment_token) > 5:
+            secrets.add(settings.enrollment_token)
         if settings.mqtt_password and len(settings.mqtt_password) > 3:
             secrets.add(settings.mqtt_password)
         if getattr(settings, "totp_secret", "") and len(settings.totp_secret) > 3:
@@ -42,7 +42,7 @@ def get_known_secrets() -> Set[str]:
         pass
 
     # Also check common environment variables
-    for env_var in ("BOT_TOKEN", "PI_DEVICE_SECRET", "BACKEND_API_KEY", "MQTT_PASSWORD", "SSH_PASSWORD", "TOTP_SECRET", "TURN_PASSWORD"):
+    for env_var in ("BOT_TOKEN", "PI_DEVICE_SECRET", "PI_ENROLLMENT_TOKEN", "MQTT_PASSWORD", "SSH_PASSWORD", "TOTP_SECRET", "TURN_PASSWORD"):
         val = os.getenv(env_var)
         if val and len(val.strip()) > 3 and val.strip() != "changeme":
             secrets.add(val.strip())

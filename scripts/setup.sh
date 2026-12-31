@@ -58,19 +58,22 @@ Options:
   --non-interactive           Do not prompt; defaults are safe/off unless flags set
   -h, --help                  Show this help
 
-Secrets are never accepted as command-line arguments. For automation, export
-BACKEND_API_KEY before invoking this script; the backend issues PI_DEVICE_SECRET during enrollment.
-For an interactive production setup, the API key is requested with hidden input.
+Secrets are never accepted as command-line arguments. A new node may be set up
+without a token: its first runtime start prints a persistent installation ID.
+An authenticated backend operator issues a short-lived token bound to that ID;
+add it to the private .env as PI_ENROLLMENT_TOKEN and restart. Existing nodes
+with PI_NODE_ID and PI_DEVICE_SECRET do not need an enrollment token.
 
 Examples:
   ./scripts/setup.sh
   ./scripts/setup.sh --profile linux --production --no-train
-  BACKEND_API_KEY="$DEVICE_API_KEY" ./scripts/setup.sh --production --non-interactive
+  PI_ENROLLMENT_TOKEN="$ONE_TIME_TOKEN" ./scripts/setup.sh --production --non-interactive
   ./scripts/setup.sh --profile linux --train --no-production
 
-The production backend key is the backend's DEVICE_API_KEY. It is stored in the
-root .env file as BACKEND_API_KEY. The same .env is shared by runtime, ML,
-Telegram and other components; do not commit it.
+A new node receives a short-lived PI_ENROLLMENT_TOKEN from the backend. The
+backend returns PI_NODE_ID and PI_DEVICE_SECRET after successful enrollment.
+The runtime deletes PI_ENROLLMENT_TOKEN after use. The private .env is shared
+by runtime, ML, Telegram and other components; do not commit it.
 USAGE
 }
 
@@ -159,19 +162,6 @@ if [[ "$ENV_TARGET" == "$ROOT/.env" && ! -f "$ENV_TARGET" ]]; then
   done
 fi
 
-if [[ "$PRODUCTION" == yes && "$NON_INTERACTIVE" == 1 && -z "${BACKEND_API_KEY:-}" ]]; then
-  EXISTING_KEY=""
-  KEY_SOURCE="$ENV_TARGET"
-  [[ -f "$KEY_SOURCE" ]] || KEY_SOURCE="$LEGACY_ENV_SOURCE"
-  if [[ -n "$KEY_SOURCE" && -f "$KEY_SOURCE" ]]; then
-    EXISTING_KEY="$(grep -m1 '^BACKEND_API_KEY=' "$KEY_SOURCE" | cut -d= -f2- || true)"
-  fi
-  if [[ -z "$EXISTING_KEY" ]]; then
-    echo "Non-interactive production setup requires BACKEND_API_KEY in the environment or existing env file." >&2
-    echo "Export the backend DEVICE_API_KEY and re-run. The secret is never accepted as a CLI argument." >&2
-    exit 2
-  fi
-fi
 
 echo "AWARESPAN setup"
 echo "  OS / architecture : $OS / $ARCH"
@@ -350,10 +340,7 @@ backend_url, production, train, root = sys.argv[2:]
 root = pathlib.Path(root)
 lines = path.read_text().splitlines() if path.exists() else []
 updates = {
-    # The backend owns the public node identity and per-node secret.
-    "PI_NODE_ID": "",
-    "PI_DEVICE_SECRET": "",
-    "MQTT_CLIENT_ID": "",
+    # Never overwrite backend-issued node identity/credentials during setup reruns.
     "AWARESPAN_STATE_DIR": os.environ.get("AWARESPAN_STATE_DIR", "") or str(root / ".state"),
     "ML_TRAINING_ENABLED": "true" if train == "yes" else "false",
     "ML_DATASET_DIR": str(root / "datasets"),
@@ -434,54 +421,44 @@ PYTELEGRAM
 fi
 
 if [[ "$PRODUCTION" == yes ]]; then
-  API_KEY="${BACKEND_API_KEY:-}"
-  if [[ -z "$API_KEY" && -f "$ENV_TARGET" ]]; then
-    API_KEY="$(ENV_TARGET="$ENV_TARGET" "$PYTHON" - <<'PYKEY'
-import os, pathlib
-for line in pathlib.Path(os.environ["ENV_TARGET"]).read_text().splitlines():
-    if line.startswith("BACKEND_API_KEY="):
-        print(line.split("=", 1)[1])
-        break
-PYKEY
-)"
+  KEY_SOURCE="$ENV_TARGET"
+  [[ -f "$KEY_SOURCE" ]] || KEY_SOURCE="$LEGACY_ENV_SOURCE"
+  ENROLLMENT_TOKEN="${PI_ENROLLMENT_TOKEN:-}"
+  EXISTING_NODE_ID="${PI_NODE_ID:-}"
+  EXISTING_DEVICE_SECRET="${PI_DEVICE_SECRET:-}"
+  if [[ -n "$KEY_SOURCE" && -f "$KEY_SOURCE" ]]; then
+    if [[ -z "$ENROLLMENT_TOKEN" ]]; then
+      ENROLLMENT_TOKEN="$(grep -m1 '^PI_ENROLLMENT_TOKEN=' "$KEY_SOURCE" | cut -d= -f2- || true)"
+    fi
+    if [[ -z "$EXISTING_NODE_ID" ]]; then
+      EXISTING_NODE_ID="$(grep -m1 '^PI_NODE_ID=' "$KEY_SOURCE" | cut -d= -f2- || true)"
+    fi
+    if [[ -z "$EXISTING_DEVICE_SECRET" ]]; then
+      EXISTING_DEVICE_SECRET="$(grep -m1 '^PI_DEVICE_SECRET=' "$KEY_SOURCE" | cut -d= -f2- || true)"
+    fi
   fi
-  if [[ -z "$API_KEY" && "$NON_INTERACTIVE" == 0 ]]; then
-    read -r -s -p "Paste backend DEVICE_API_KEY (input hidden): " API_KEY
-    echo
+  if [[ -n "$EXISTING_NODE_ID" && -n "$EXISTING_DEVICE_SECRET" ]]; then
+    ENROLLMENT_TOKEN=""
+  elif [[ -z "$ENROLLMENT_TOKEN" ]]; then
+    echo "No node provisioning token supplied. The first runtime start will print an installation ID; an authenticated operator must issue a token bound to that ID."
   fi
-  if [[ -z "$API_KEY" ]]; then
-    echo "Production selected, but BACKEND_API_KEY is missing." >&2
-    echo "Export BACKEND_API_KEY and re-run, or run interactively to enter it." >&2
-    exit 2
-  fi
-  DEVICE_SECRET="${PI_DEVICE_SECRET:-}"
-  if [[ -z "$DEVICE_SECRET" && -f "$ENV_TARGET" ]]; then
-    DEVICE_SECRET="$(ENV_TARGET="$ENV_TARGET" "$PYTHON" - <<'PYSECRET'
-import os, pathlib
-for line in pathlib.Path(os.environ["ENV_TARGET"]).read_text().splitlines():
-    if line.startswith("PI_DEVICE_SECRET="):
-        print(line.split("=", 1)[1])
-        break
-PYSECRET
-)"
-  fi
-  if [[ -z "$DEVICE_SECRET" && "$NON_INTERACTIVE" == 0 ]]; then
-    read -r -s -p "Optional per-node PI_DEVICE_SECRET (Enter to skip): " DEVICE_SECRET
-    echo
-  fi
-  # Write secrets without exposing them in process arguments or shell history.
-  API_KEY="$API_KEY" DEVICE_SECRET="$DEVICE_SECRET" ENV_TARGET="$ENV_TARGET" "$PYTHON" - <<'PY'
+  # Store only the one-time enrollment token; the runtime removes it after use.
+  PI_ENROLLMENT_TOKEN_VALUE="$ENROLLMENT_TOKEN" ENV_TARGET="$ENV_TARGET" "$PYTHON" - <<'PYENV'
 import os, pathlib
 p = pathlib.Path(os.environ["ENV_TARGET"])
-lines = p.read_text().splitlines()
-updates = {"BACKEND_API_KEY": os.environ["API_KEY"]}
-if os.environ.get("DEVICE_SECRET"):
-    updates["PI_DEVICE_SECRET"] = os.environ["DEVICE_SECRET"]
+lines = p.read_text().splitlines() if p.exists() else []
+updates = {}
+if os.environ.get("PI_ENROLLMENT_TOKEN_VALUE"):
+    updates["PI_ENROLLMENT_TOKEN"] = os.environ["PI_ENROLLMENT_TOKEN_VALUE"]
 seen = set()
 out = []
 for line in lines:
     if "=" in line and not line.lstrip().startswith("#"):
         key = line.split("=", 1)[0].strip()
+        if key in {"BACKEND_API_KEY", "DEVICE_API_KEY"}:
+            continue
+        if key == "PI_ENROLLMENT_TOKEN" and not os.environ.get("PI_ENROLLMENT_TOKEN_VALUE"):
+            continue
         if key in updates:
             out.append(f"{key}={updates[key]}")
             seen.add(key)
@@ -492,9 +469,9 @@ for key, value in updates.items():
         out.append(f"{key}={value}")
 p.write_text("\n".join(out) + "\n")
 os.chmod(p, 0o600)
-PY
-  unset API_KEY DEVICE_SECRET
-  echo "Production REST sync enabled. The backend assigns node identity during enrollment."
+PYENV
+  unset ENROLLMENT_TOKEN EXISTING_NODE_ID EXISTING_DEVICE_SECRET
+  echo "Production REST sync enabled. Existing nodes use their per-node credential; new nodes use one-time provisioning."
 else
   echo "Production backend connection disabled."
 fi
