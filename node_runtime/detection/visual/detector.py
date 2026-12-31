@@ -9,6 +9,9 @@ Contact: awarespan@bchbenjamin.in
 """
 
 import os
+
+# Keep Ultralytics from trying to mutate the system Python on the edge device.
+os.environ.setdefault("YOLO_AUTOINSTALL", "false")
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -52,7 +55,7 @@ class VisualDetector:
         elif self.model_path and os.path.exists(self.model_path):
             try:
                 log.info("Loading YOLO model from %s (imgsz=%d, conf=%.2f)...", self.model_path, self.imgsz, self.conf)
-                self.model = YOLO(self.model_path)
+                self.model = YOLO(self.model_path, task="detect")
                 log.info("Model loaded successfully. Classes: %s", getattr(self.model, "names", {}))
             except Exception as exc:
                 log.error("Failed to load YOLO model: %s", exc)

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
@@ -58,6 +59,12 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def resolve_model_artifact_path(artifact_path: str, repo_root: Path) -> Path:
+    """Resolve repo-relative paths and portable per-user model-cache paths."""
+    expanded = Path(os.path.expandvars(os.path.expanduser(artifact_path)))
+    return expanded if expanded.is_absolute() else repo_root / expanded
+
+
 def build_visual_detector(
     manifest_path: Optional[Path] = None,
     profile: Optional[str] = None,
@@ -90,9 +97,7 @@ def build_visual_detector(
         if entry.get("modality") != "visual":
             continue
 
-        artifact = Path(entry.get("artifact_path", ""))
-        if not artifact.is_absolute():
-            artifact = root / artifact
+        artifact = resolve_model_artifact_path(str(entry.get("artifact_path", "")), root)
         if not artifact.is_file():
             log.warning("Skipping %s: model artifact is unavailable at %s", model_id, artifact)
             continue
