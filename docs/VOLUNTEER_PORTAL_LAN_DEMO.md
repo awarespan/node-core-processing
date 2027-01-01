@@ -5,11 +5,11 @@ The volunteer portal is part of the Node runtime and is served by its volunteer 
 ## Start on any Linux device
 
 1. Clone the Node repository and run `./scripts/setup.sh --profile linux --no-train` (or the Pi profile on the Pi).
-2. Build the portal if `static/volunteer/index.html` is missing or stale:
+2. Build the canonical `temp_frontend` snapshot into the gateway's static directory:
 
    ```bash
    cd web/volunteer-portal && npm ci && npm test && npm run build
-   rsync -a --delete dist/ ../../static/volunteer/
+   ../../scripts/build-volunteer-portal.sh
    cd ../..
    ```
 
@@ -41,7 +41,7 @@ cd web/volunteer-portal
 npm ci
 npm test
 npm run build
-rsync -a --delete dist/ ../../static/volunteer/
+../../scripts/build-volunteer-portal.sh
 ```
 
 ## Media and hardware boundaries

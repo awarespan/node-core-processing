@@ -63,7 +63,7 @@ export const OverviewSection: React.FC = () => {
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-[#ff4f2b]" />
             <h2 className="text-xs font-mono uppercase tracking-wider text-[#bfbfbf]">
-              TARGET LINUX EDGE NODE
+              TARGET RASPBERRY PI EDGE NODE
             </h2>
           </div>
           <div className="text-lg font-mono font-medium text-[#f5f5f5] mt-1 flex items-center gap-3">
@@ -102,7 +102,7 @@ export const OverviewSection: React.FC = () => {
       )}
 
       {/* Grid of operational indicators */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
         <div className="bg-[#000000] border border-[#3c3c3c] p-3">
           <span className="text-[11px] font-mono uppercase text-[#737373] block mb-1">
             NODE STATUS

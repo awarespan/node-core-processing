@@ -8,8 +8,8 @@ if [[ ! -x "${PYTHON}" ]]; then
   exit 2
 fi
 if [[ ! -f "${ROOT}/static/volunteer/index.html" ]]; then
-  echo "Volunteer portal build is missing. Build web/volunteer-portal and sync dist/ to static/volunteer/." >&2
-  exit 2
+  echo "Volunteer portal bundle is missing; building the vendored source."
+  "${ROOT}/scripts/build-volunteer-portal.sh"
 fi
 export AWARESPAN_ENV_FILE="${AWARESPAN_ENV_FILE:-${ROOT}/.env}"
 # The portal build always lives beside this checkout; ignore stale absolute paths

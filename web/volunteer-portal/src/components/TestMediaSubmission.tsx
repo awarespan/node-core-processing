@@ -10,43 +10,47 @@ interface NodeInfo {
 
 export const TestMediaSubmission: React.FC = () => {
   const [nodes, setNodes] = useState<NodeInfo[]>([]);
+  const [nodesLoading, setNodesLoading] = useState(true);
+  const [nodesError, setNodesError] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
   const [mediaType, setMediaType] = useState<'IMAGE' | 'VIDEO' | 'AUDIO'>('IMAGE');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const [uploadStatus, setUploadStatus] = useState<'IDLE' | 'UPLOADING' | 'DISPATCHED' | 'PROCESSING' | 'COMPLETED' | 'FAILED'>('IDLE');
+  const [uploadStatus, setUploadStatus] = useState<'IDLE' | 'UPLOADING' | 'DISPATCHED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'TIMED_OUT'>('IDLE');
   const [progress, setProgress] = useState<number>(0);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [result, setResult] = useState<any>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const backendBaseUrl = 'https://api.awarespan.bchbenjamin.in';
+  const backendBaseUrl = import.meta.env.VITE_BACKEND_API_URL || 'https://api.awarespan.bchbenjamin.in';
 
   useEffect(() => {
-    // This portal is hosted by the active node. Resolve its backend-assigned
-    // identity locally; never fall back to fabricated node IDs.
-    fetch(`${window.location.origin}/api/volunteer/config`)
+    let active = true;
+    fetch(`${backendBaseUrl}/api/v1/nodes`)
       .then(async (res) => {
-        if (!res.ok) throw new Error(`Local node config returned HTTP ${res.status}`);
-        return res.json();
+        if (res.status === 401 || res.status === 403) throw new Error('Backend operator authentication is required to load registered nodes. The Pi volunteer login is separate.');
+        if (!res.ok) throw new Error(`Node discovery failed with HTTP ${res.status}.`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('The backend returned an invalid node list.');
+        return data.map((n: any) => ({ id: String(n.id || ''), name: n.name || n.id, status: n.status || 'UNKNOWN', batteryLevel: n.batteryLevel })).filter((n: NodeInfo) => n.id);
       })
-      .then((data) => {
-        const nodeId = typeof data.node_id === 'string' ? data.node_id.trim() : '';
-        if (!nodeId) throw new Error('The local node has not completed backend enrollment.');
-        setNodes([{ id: nodeId, name: `Local AWARESPAN node (${nodeId})`, status: 'LOCAL' }]);
-        setSelectedNodeId(nodeId);
-        setStatusMessage('Connected to the active local node identity.');
+      .then((registeredNodes: NodeInfo[]) => {
+        if (!active) return;
+        setNodes(registeredNodes);
+        setSelectedNodeId(registeredNodes[0]?.id || '');
+        if (registeredNodes.length === 0) setNodesError('No registered Raspberry Pi nodes are available.');
       })
-      .catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        setNodes([]);
-        setSelectedNodeId('');
-        setUploadStatus('FAILED');
-        setStatusMessage(`Cannot identify the active node: ${message}`);
-      });
-  }, []);
+      .catch((err: unknown) => {
+        if (!active) return;
+        setNodes([]); setSelectedNodeId('');
+        setNodesError(err instanceof Error ? err.message : 'Could not load registered Raspberry Pi nodes.');
+      })
+      .finally(() => { if (active) setNodesLoading(false); });
+    return () => { active = false; if (pollTimerRef.current) clearInterval(pollTimerRef.current); };
+  }, [backendBaseUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -66,86 +70,73 @@ export const TestMediaSubmission: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    if (!selectedFile || !selectedNodeId) {
-      setUploadStatus('FAILED');
-      setStatusMessage('No enrolled local node is available.');
-      return;
-    }
+    if (!selectedFile || !selectedNodeId || !nodes.some((node) => node.id === selectedNodeId) || nodesLoading) return;
 
     setUploadStatus('UPLOADING');
-    setProgress(10);
-    setResult(null);
-    setStatusMessage(`Uploading ${mediaType.toLowerCase()} to the AWARESPAN backend...`);
-    console.info('[AWARESPAN upload] Starting upload', {
-      nodeId: selectedNodeId,
-      mediaType,
-      filename: selectedFile.name,
-      sizeBytes: selectedFile.size,
-    });
+    setProgress(15);
+    setStatusMessage(`Uploading ${mediaType.toLowerCase()} to Central Backend...`);
 
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
       formData.append('nodeId', selectedNodeId);
       formData.append('mediaType', mediaType);
-      setProgress(35);
+
+      setProgress(40);
 
       const response = await fetch(`${backendBaseUrl}/api/v1/media/upload`, {
         method: 'POST',
         body: formData,
       });
+
       if (!response.ok) {
-        const detail = (await response.text()).slice(0, 240);
-        throw new Error(`Upload rejected (HTTP ${response.status}): ${detail || response.statusText}`);
+        if (response.status === 401 || response.status === 403) throw new Error('Backend operator authentication is required to submit test media.');
+        throw new Error(`Upload failed with HTTP ${response.status}`);
       }
 
       const data = await response.json();
-      const currentMediaId = String(data.mediaId || '');
-      if (!currentMediaId) throw new Error('Backend accepted the request without returning a media ID.');
-      console.info('[AWARESPAN upload] Backend accepted media', {
-        mediaId: currentMediaId,
-        nodeId: selectedNodeId,
-        sizeBytes: data.sizeBytes,
-        commandId: data.commandId,
-      });
-      setProgress(55);
-      setUploadStatus('PROCESSING');
-      setStatusMessage(`Backend accepted ${currentMediaId}. Waiting for node inference...`);
+      setProgress(75);
+      setUploadStatus('DISPATCHED');
+      setStatusMessage(`Media routed to Raspberry Pi node [${selectedNodeId}]. Inference active...`);
 
-      for (let attempt = 0; attempt < 40; attempt += 1) {
-        await new Promise(resolve => window.setTimeout(resolve, 1500));
-        const pollRes = await fetch(`${backendBaseUrl}/api/v1/media/${encodeURIComponent(currentMediaId)}/result`);
-        if (!pollRes.ok) {
-          throw new Error(`Could not read processing result (HTTP ${pollRes.status}).`);
-        }
-        const resData = await pollRes.json();
-        if (resData.status === 'INCIDENT_GENERATED' || resData.status === 'PROCESSED') {
-          setProgress(100);
-          setUploadStatus('COMPLETED');
-          setResult(resData);
-          setStatusMessage(
-            resData.incidentId
-              ? `Inference completed. Incident ${resData.incidentId} was generated.`
-              : resData.message || 'Inference completed; no qualifying threat was detected.'
-          );
-          console.info('[AWARESPAN upload] Node reported processing result', resData);
-          return;
-        }
-        if (resData.status === 'FAILED' || resData.status === 'ERROR') {
-          throw new Error(resData.message || 'The node reported a media processing failure.');
-        }
-        setProgress(Math.min(90, 55 + Math.round(((attempt + 1) / 40) * 35)));
-      }
+      // Poll for processing outcome
+      const currentMediaId = data.mediaId;
+      if (!currentMediaId) throw new Error('The backend returned no media ID; processing cannot be tracked.');
+      let attempts = 0;
+      pollTimerRef.current = setInterval(async () => {
+        attempts++;
+        try {
+          const pollRes = await fetch(`${backendBaseUrl}/api/v1/media/${currentMediaId}/result`);
+          if (pollRes.ok) {
+            const resData = await pollRes.json();
+            if (resData.status === 'INCIDENT_GENERATED' || resData.status === 'PROCESSED') {
+              if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+              pollTimerRef.current = null;
+              setProgress(100);
+              setUploadStatus('COMPLETED');
+              setResult(resData);
+              setStatusMessage(
+                resData.incidentId
+                  ? `Genuine incident [${resData.incidentId}] detected by node YOLOv8 pipeline!`
+                  : `Media processed: ${resData.message || 'Completed'}`
+              );
+              return;
+            }
+          }
+        } catch (_) {}
 
+        if (attempts >= 15) {
+          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+          pollTimerRef.current = null;
+          setUploadStatus('TIMED_OUT');
+          setProgress(85);
+          setStatusMessage('Upload was dispatched, but the Pi result was not confirmed. Check node connectivity before retrying.');
+        }
+      }, 1500);
+
+    } catch (err: any) {
       setUploadStatus('FAILED');
-      setProgress(100);
-      setStatusMessage(`Backend accepted ${currentMediaId}, but the node did not report an inference result within 60 seconds. Check the node command-polling and runtime logs; this upload is NOT marked completed.`);
-      console.error('[AWARESPAN upload] Processing acknowledgement timed out', { mediaId: currentMediaId, nodeId: selectedNodeId });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      setUploadStatus('FAILED');
-      setStatusMessage(`Submission failed: ${message}`);
-      console.error('[AWARESPAN upload] Submission failed', err);
+      setStatusMessage(`Submission failed: ${err.message || String(err)}`);
     }
   };
 
@@ -167,7 +158,7 @@ export const TestMediaSubmission: React.FC = () => {
       {/* Target Node Selection */}
       <div className="mb-4">
         <label className="block text-xs font-mono uppercase text-[#737373] mb-1.5">
-          Target AWARESPAN Edge Node:
+          Target Raspberry Pi Edge Node:
         </label>
         <div className="relative">
           <select
@@ -175,18 +166,19 @@ export const TestMediaSubmission: React.FC = () => {
             onChange={(e) => setSelectedNodeId(e.target.value)}
             className="w-full bg-[#000000] border border-[#3c3c3c] text-[#f5f5f5] text-xs font-mono px-3 py-2.5 rounded-none focus:outline-none focus:border-[#ff4f2b] transition-colors"
           >
-            {nodes.length === 0 && <option value="">Resolving enrolled local node...</option>}
             {nodes.map(n => (
               <option key={n.id} value={n.id}>
-                {n.name} [{n.status}]
+                {n.name} [{n.status}] {n.batteryLevel ? `• Battery: ${n.batteryLevel}%` : ''}
               </option>
             ))}
           </select>
         </div>
+        {nodesLoading && <p className="mt-2 text-[11px] text-[#737373]">Loading registered nodes…</p>}
+        {nodesError && <p role="alert" className="mt-2 text-[11px] text-amber-300">{nodesError}</p>}
       </div>
 
       {/* Media Type Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+      <div className="grid grid-cols-3 gap-2 mb-4">
         <button
           type="button"
           onClick={() => { setMediaType('IMAGE'); setSelectedFile(null); setPreviewUrl(null); }}
@@ -278,7 +270,7 @@ export const TestMediaSubmission: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <button
           type="button"
-          disabled={!selectedFile || !selectedNodeId || uploadStatus === 'UPLOADING' || uploadStatus === 'PROCESSING'}
+          disabled={!selectedFile || !selectedNodeId || nodesLoading || nodes.length === 0 || uploadStatus === 'UPLOADING' || uploadStatus === 'DISPATCHED'}
           onClick={handleSubmit}
           className="w-full sm:w-auto px-6 py-2.5 bg-[#ff4f2b] hover:bg-[#e03d1b] text-black font-mono text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
         >
@@ -290,7 +282,7 @@ export const TestMediaSubmission: React.FC = () => {
           <div className="text-xs font-mono text-[#bfbfbf] flex items-center gap-2">
             <span className={`w-2 h-2 rounded-full ${
               uploadStatus === 'COMPLETED' ? 'bg-emerald-500' :
-              uploadStatus === 'FAILED' ? 'bg-rose-500' : 'bg-[#ff4f2b] animate-pulse'
+              uploadStatus === 'FAILED' ? 'bg-rose-500' : uploadStatus === 'TIMED_OUT' ? 'bg-amber-400' : 'bg-[#ff4f2b] animate-pulse'
             }`} />
             <span>{statusMessage}</span>
           </div>
@@ -303,7 +295,7 @@ export const TestMediaSubmission: React.FC = () => {
           <div
             className={`h-full transition-all duration-300 ${
               uploadStatus === 'COMPLETED' ? 'bg-emerald-500' :
-              uploadStatus === 'FAILED' ? 'bg-rose-500' : 'bg-[#ff4f2b]'
+              uploadStatus === 'FAILED' ? 'bg-rose-500' : uploadStatus === 'TIMED_OUT' ? 'bg-amber-400' : 'bg-[#ff4f2b]'
             }`}
             style={{ width: `${progress}%` }}
           />
@@ -315,7 +307,7 @@ export const TestMediaSubmission: React.FC = () => {
         <div className="mt-4 border border-[#ff4f2b] bg-[#1a0a05] p-3 text-xs font-mono space-y-1">
           <div className="text-[#ff4f2b] font-semibold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" />
-            <span>THREAT INCIDENT GENERATED BY AWARESPAN EDGE NODE</span>
+            <span>REAL THREAT INCIDENT GENERATED BY RASPBERRY PI</span>
           </div>
           <div className="text-[#f5f5f5]">
             Incident ID: <code className="bg-[#000000] px-1 py-0.5 border border-[#3c3c3c] text-[#ff4f2b]">{result.incidentId}</code>
@@ -324,7 +316,7 @@ export const TestMediaSubmission: React.FC = () => {
             Threat Type: <b>{result.tier?.toUpperCase()} ({result.labels?.join(', ')})</b> • Confidence: <b>{(result.confidence * 100).toFixed(1)}%</b>
           </div>
           <div className="text-emerald-400 text-[11px] pt-1">
-            ✓ Incident persisted by backend • ✓ Broadcast to connected Android clients
+            ✓ Dispatched to Central Backend • ✓ Broadcasted to Android App • ✓ Telegram Alert Sent
           </div>
         </div>
       )}

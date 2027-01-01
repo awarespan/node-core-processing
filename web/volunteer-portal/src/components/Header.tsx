@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useVolunteer } from '../context/VolunteerContext';
-import { StatusBadge } from './StatusBadge';
-import { Shield, Settings, LogOut, Lock, Radio } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { useVolunteer } from "../context/VolunteerContext";
+import { StatusBadge } from "./StatusBadge";
+import { Shield, Settings, LogOut, Lock, Radio } from "lucide-react";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -9,24 +9,28 @@ interface HeaderProps {
   onOpenDocs: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenConfig, onOpenDocs }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onOpenAuth,
+  onOpenConfig,
+  onOpenDocs,
+}) => {
   const { connectionState, session, logout, config } = useVolunteer();
-  const [timeLeft, setTimeLeft] = useState<string>('');
+  const [timeLeft, setTimeLeft] = useState<string>("");
 
   useEffect(() => {
     if (!session) {
-      setTimeLeft('');
+      setTimeLeft("");
       return;
     }
 
     const updateTimer = () => {
       const remainingMs = session.expiresAt - Date.now();
       if (remainingMs <= 0) {
-        setTimeLeft('EXPIRED');
+        setTimeLeft("EXPIRED");
       } else {
         const mins = Math.floor(remainingMs / 60000);
         const secs = Math.floor((remainingMs % 60000) / 1000);
-        setTimeLeft(`${mins}:${secs < 10 ? '0' : ''}${secs}`);
+        setTimeLeft(`${mins}:${secs < 10 ? "0" : ""}${secs}`);
       }
     };
 
@@ -36,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenConfig, onOpen
   }, [session]);
 
   return (
-    <header className="w-full bg-[#000000] border-b border-[#3c3c3c] sticky top-0 z-40">
+    <header className="w-full bg-[#000000] border-b border-[#3c3c3c] relative z-40">
       {/* Top micro banner for Dev/Mock notice */}
       {config.mockMode && (
         <div className="bg-[#1a1a1a] border-b border-[#3c3c3c] text-center py-1 px-4 text-xs font-mono text-[#bfbfbf] flex items-center justify-center gap-2">
@@ -46,41 +50,44 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenConfig, onOpen
             onClick={onOpenConfig}
             className="text-[#ff4f2b] underline hover:text-[#f5f5f5] ml-2 cursor-pointer"
           >
-            Switch to Live Node Target
+            Switch to Live Pi Target
           </button>
         </div>
       )}
 
-      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-y-2">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Brand Wordmark */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-3">
           <div className="w-7 h-7 bg-[#ff4f2b] flex items-center justify-center text-black font-mono font-bold text-sm tracking-tighter">
             AS
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-sm sm:text-base font-semibold tracking-wider text-[#f5f5f5]">
+              <span className="font-mono text-base font-normal tracking-wider text-[#f5f5f5]">
                 AWARESPAN
               </span>
-              <span className="hidden xs:inline text-[10px] font-mono uppercase bg-[#1a1a1a] text-[#bfbfbf] px-1.5 py-0.5 border border-[#3c3c3c]">
+              <span className="text-[10px] font-mono uppercase bg-[#1a1a1a] text-[#bfbfbf] px-1.5 py-0.5 border border-[#3c3c3c]">
                 VOLUNTEER NODE
               </span>
             </div>
-            <span className="hidden sm:block text-[11px] font-mono text-[#737373] tracking-tight">
+            <span className="text-[11px] font-mono text-[#737373] tracking-tight">
               TEMPORARY MEDIA INGESTION PORTAL
             </span>
           </div>
         </div>
 
         {/* Center / Right controls */}
-        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
-          <StatusBadge state={connectionState} className="hidden md:inline-flex" />
+        <div className="flex items-center gap-3 sm:gap-4">
+          <StatusBadge
+            state={connectionState}
+            className="hidden md:inline-flex"
+          />
 
           {/* Node Docs Trigger */}
           <button
             onClick={onOpenDocs}
             className="text-xs font-mono text-[#bfbfbf] hover:text-[#f5f5f5] px-2.5 py-1.5 border border-[#3c3c3c] hover:border-[#bfbfbf] transition-colors flex items-center gap-1.5 cursor-pointer"
-            title="Inspect node backend contract"
+            title="Inspect Pi backend contract"
           >
             <Radio className="w-3.5 h-3.5 text-[#ff4f2b]" />
             <span className="hidden sm:inline">CONTRACT</span>
@@ -90,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenConfig, onOpen
           <button
             onClick={onOpenConfig}
             className="text-xs font-mono text-[#bfbfbf] hover:text-[#f5f5f5] p-1.5 border border-[#3c3c3c] hover:border-[#bfbfbf] transition-colors cursor-pointer"
-            title="Configure node target host & port"
+            title="Configure Pi Target Host & Port"
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -118,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenConfig, onOpen
           ) : (
             <button
               onClick={onOpenAuth}
-              className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#000000] bg-[#ff4f2b] hover:bg-[#e04523] px-2 sm:px-3.5 py-2 min-h-10 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="text-xs font-mono uppercase tracking-wider text-[#000000] bg-[#ff4f2b] hover:bg-[#e04523] px-3.5 py-1.5 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>AUTHENTICATE</span>

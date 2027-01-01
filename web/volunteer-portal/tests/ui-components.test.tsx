@@ -14,13 +14,13 @@ describe('AWARESPAN Volunteer Portal — UI Components Suite', () => {
     expect(screen.getByText('IDLE / DISCONNECTED')).toBeInTheDocument();
 
     rerender(<StatusBadge state="CONNECTING" />);
-    expect(screen.getByText('CONNECTING TO NODE...')).toBeInTheDocument();
+    expect(screen.getByText('CONNECTING TO PI...')).toBeInTheDocument();
 
     rerender(<StatusBadge state="CAMERA_CONNECTED" />);
-    expect(screen.getByText('CAMERA ACTIVE (NODE ACK)')).toBeInTheDocument();
+    expect(screen.getByText('CAMERA ACTIVE (PI ACK)')).toBeInTheDocument();
 
     rerender(<StatusBadge state="MICROPHONE_CONNECTED" />);
-    expect(screen.getByText('MIC ACTIVE (NODE ACK)')).toBeInTheDocument();
+    expect(screen.getByText('MIC ACTIVE (PI ACK)')).toBeInTheDocument();
 
     rerender(<StatusBadge state="BOTH_CONNECTED" />);
     expect(screen.getByText('BOTH SOURCES ACTIVE')).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe('AWARESPAN Volunteer Portal — UI Components Suite', () => {
     expect(screen.getByText('START VOLUNTEERING NOW')).toBeInTheDocument();
 
     // The live portal fails closed until the Pi advertises an audio input path.
-    expect(screen.getByText(/Audio donation is locked/i)).toBeInTheDocument();
+    expect(screen.getByText(/volunteer microphone-ingestion path.*unavailable/i)).toBeInTheDocument();
     expect(screen.getByText('02 // Microphone').closest('button')).toBeDisabled();
     fireEvent.click(screen.getByText('01 // Camera'));
     expect(screen.getByText('Target Video Camera')).toBeInTheDocument();
@@ -82,23 +82,23 @@ describe('AWARESPAN Volunteer Portal — UI Components Suite', () => {
       </VolunteerProvider>
     );
 
-    expect(screen.getByText('TARGET LINUX EDGE NODE')).toBeInTheDocument();
+    expect(screen.getByText('TARGET RASPBERRY PI EDGE NODE')).toBeInTheDocument();
     expect(screen.getByText('Probe Node Health')).toBeInTheDocument();
     expect(screen.getByText('NODE STATUS')).toBeInTheDocument();
   });
 
-  it('renders the node-owned audio hardware status without browser playback controls', () => {
+  it('renders the Pi-owned audio hardware status without browser playback controls', () => {
     render(
       <VolunteerProvider>
         <PiSpeakerStatusPanel />
       </VolunteerProvider>
     );
-    expect(screen.getByText('NODE AUDIO HARDWARE OWNERSHIP')).toBeInTheDocument();
-    expect(screen.getByText(/Waiting for the node to report audio capabilities/i)).toBeInTheDocument();
+    expect(screen.getByText('PI AUDIO HARDWARE OWNERSHIP')).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for the Pi to report audio capabilities/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /play deterrence tone/i })).not.toBeInTheDocument();
   });
 
-  it('renders the node detection evidence area before the first detection', () => {
+  it('renders the Pi detection evidence area before the first detection', () => {
     render(
       <VolunteerProvider>
         <DetectionEvidence />

@@ -100,3 +100,7 @@ Software tests on a workstation do not verify Pi boot, CSI camera, GPIO, audio h
 ## Secrets and local state
 
 The single canonical configuration is the repository-root `.env`, created from [`.env.example`](.env.example) by the setup wizard. It is shared by the node runtime, ML training tools, Telegram operator bot, MQTT and systemd services. Keep `.env` at mode `0600`; it is ignored by Git. Never commit provisioning tokens, device secrets, bot tokens, MQTT credentials, TOTP secrets or SSH credentials. `AWARESPAN_ENV_FILE` can explicitly point a process at that same file when launched outside the repository working directory. Training datasets, caches and run outputs should remain outside Git unless explicitly reviewed for publication.
+
+## Node-hosted volunteer portal
+
+The canonical portal source is [`awarespan/temp_frontend`](https://github.com/awarespan/temp_frontend) on `main`. This repository carries an offline-build snapshot at `web/volunteer-portal/`; `source.json` pins the exact source commit. The node gateway serves its built `static/volunteer/index.html` at `/` and the associated hashed assets from the same directory. Build and sync the snapshot with `scripts/build-volunteer-portal.sh`. The Pi's `VOLUNTEER_PORTAL_STATIC_DIR` must be `static/volunteer`; an empty override is treated as the default path.

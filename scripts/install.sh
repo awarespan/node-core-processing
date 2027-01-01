@@ -86,6 +86,12 @@ else
     exit 2
 fi
 
+# Ensure the node-hosted volunteer portal is available to the gateway.
+if [[ ! -s "${REPO_ROOT}/static/volunteer/index.html" ]]; then
+    echo "Building the node-hosted volunteer portal..."
+    "${REPO_ROOT}/scripts/build-volunteer-portal.sh"
+fi
+
 # 7. Configure and Deploy Systemd Services
 if command -v systemctl >/dev/null 2>&1 && [[ -d "/run/systemd/system" ]]; then
     echo "Configuring systemd service definitions..."

@@ -273,7 +273,8 @@ class Settings:
         default_factory=lambda: _get_int("VOLUNTEER_HEARTBEAT_TIMEOUT_SEC", 30)
     )
     volunteer_portal_static_dir: str = field(
-        default_factory=lambda: _get_str("VOLUNTEER_PORTAL_STATIC_DIR", str(REPO_ROOT / "static" / "volunteer"))
+        default_factory=lambda: _get_str("VOLUNTEER_PORTAL_STATIC_DIR", "").strip()
+        or str(REPO_ROOT / "static" / "volunteer")
     )
     totp_secret: str = field(
         default_factory=lambda: _get_str("TOTP_SECRET", "")
