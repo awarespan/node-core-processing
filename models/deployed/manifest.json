@@ -30,11 +30,11 @@
     },
     {
       "model_id": "awarespan-general-yolov8n",
-      "version": "1.0.0",
+      "version": "416-onnx-20261231",
       "role": "person_and_dog_presence_detection",
-      "artifact_path": "shared/models/yolov8n.pt",
-      "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
-      "framework": "ultralytics_yolov8",
+      "artifact_path": "shared/models/awarespan-general-yolov8n-416.onnx",
+      "sha256": "b53bec0e4fff0996be1912a6dd82fd47d6c0d4bc362872359adcebddb6d5ed06",
+      "framework": "ultralytics_yolov8_onnx",
       "modality": "visual",
       "supported_classes": [
         "human.presence.person",
@@ -50,7 +50,9 @@
       ],
       "imgsz": 416,
       "confidence_threshold": 0.4,
-      "validation_status": "local_pretrained_baseline_field_validation_pending"
+      "validation_status": "pi_cpu_onnx_smoke_passed_live_camera_pending",
+      "registry_repository": "awarespan/model-registry",
+      "registry_release_tag": "general-person-dog-yolov8n-416-20261231-rc1"
     },
     {
       "model_id": "awarespan-yamnet-audio",
