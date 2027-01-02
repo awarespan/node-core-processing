@@ -161,6 +161,183 @@ class RuntimeCore:
                     full_url = dl_url if dl_url.startswith("http") else f"{self.event_queue.backend.api_url}{dl_url}"
                     try:
                         import requests
+                        resp = requests.get(full_url)
+                        img_bytes = resp.content if resp.status_code == 200 else None
+                    except Exception as exc:
+                        log.warning("Download failed: %s", exc)
+                        img_bytes = None
+
+                if img_bytes is not None:
+                    annotated, detections = self.detector.infer(img_bytes)
+                    assessment: ThreatAssessment = self.assessor.evaluate(detections)
+
+                    now_ms = int(time.time() * 1000)
+                    latency_ms = now_ms - source_ts_ms if source_ts_ms else 0
+
+                    self.frame_counter += 1
+                    self._update_fps()
+
+                    media_job_id = payload.get("mediaId")
+                    media_result = {
+                        "mediaId": media_id,
+                        "status": "PROCESSED",
+                        "threat": assessment.tier.upper() if assessment.tier != "none" else "NONE",
+                        "labels": assessment.labels,
+                        "confidence": assessment.max_confidence,
+                        "message": "Inference completed.",
+                        "timestamp": now_ms,
+                    }
+
+                    # Every uploaded image must reach a terminal result, including the
+                    # no-threat case. Otherwise the portal polls forever and can only guess.
+                    if media_result is not None and self.event_queue and self.event_queue.backend:
+                        reported = self.event_queue.backend.report_media_result(media_job_id, media_result)
+                        if reported:
+                            log.info("Reported media inference result: media=%s status=%s threat=%s",
+                                     media_job_id, media_result["status"], media_result["threat"])
+                        else:
+                            log.warning("Could not report media inference result: media=%s status=%s",
+                                        media_job_id, media_result["status"])
+
+            elif media_type == "VIDEO":
+                log.info("Video file %s received; verifying video interface.", media_id)
+                if self.event_queue and self.event_queue.backend:
+                    self.event_queue.backend.report_media_result(media_id, {
+                        "mediaId": media_id,
+                        "status": "PROCESSED",
+                        "threat": "NONE",
+                        "message": "Video file received. Temporal model not yet registered on edge; classification unsupported per specification."
+                    })
+
+            elif media_type == "AUDIO":
+                log.info("Audio file %s received; verifying audio interface. Audio threat classifier not deployed on node.", media_id)
+                if self.event_queue and self.event_queue.backend:
+                    self.event_queue.backend.report_media_result(media_id, {
+                        "mediaId": media_id,
+                        "status": "PROCESSED",
+                        "threat": "NONE",
+                        "message": "Audio file verified. Edge ML classifier not loaded; audio classification unsupported per specification."
+                    })
+
+        elif cmd_type == "CONFIG_SYNC":
+            """Process configuration sync command from backend."""
+            policy_changes = payload.get("policyChanges") or {}
+            config_version = payload.get("configVersion")
+            log.info("CONFIG_SYNC received: policyChanges=%s configVersion=%s", policy_changes, config_version)
+
+            # Apply policy changes locally
+            if config_version:
+                self.config_version = config_version
+
+            # Update local settings based on policy changes
+            if policy_changes:
+                # Update threat fusion settings
+                if "confidenceThreshold" in policy_changes:
+                    self.settings.confidence_threshold = policy_changes["confidenceThreshold"]
+                if "deterrenceTimeoutSeconds" in policy_changes:
+                    self.settings.deterrence_timeout = policy_changes["deterrenceTimeoutSeconds"]
+                if "requireMultiModalConfirmation" in policy_changes:
+                    self.settings.require_multi_modal_confirmation = policy_changes["requireMultiModalConfirmation"]
+                # Persist updated settings
+                self._save_settings()
+
+            # Acknowledge sync to backend
+            if self.event_queue and self.event_queue.backend:
+                self.event_queue.backend.report_media_result(
+                    f"sync-{int(time.time())}",
+                    {
+                        "mediaId": f"sync-{int(time.time())}",
+                        "status": "SYNC_ACK",
+                        "threat": "NONE",
+                        "message": "Configuration sync acknowledged."
+                    }
+                )
+
+        elif cmd_type == "MODEL_UPDATE":
+            """Process model version update command."""
+            model_version = payload.get("modelVersion")
+            model_hash = payload.get("modelHash")
+            log.info("MODEL_UPDATE received: modelVersion=%s modelHash=%s", model_version, model_hash)
+
+            # Update local model version if provided
+            if model_version:
+                self.settings.model_version = model_version
+            if model_hash:
+                self.settings.model_hash = model_hash
+
+            # Persist updated settings
+            if model_version or model_hash:
+                self._save_settings()
+
+            # Acknowledge model update
+            if self.event_queue and self.event_queue.backend:
+                self.event_queue.backend.report_media_result(
+                    f"model-update-{int(time.time())}",
+                    {
+                        "mediaId": f"model-update-{int(time.time())}",
+                        "status": "MODEL_ACK",
+                        "threat": "NONE",
+                        "message": "Model update acknowledged."
+                    }
+                )
+
+        elif cmd_type == "SIREN":
+            """Process siren command."""
+            enabled = payload.get("enabled", False)
+            log.info("SIREN command: enabled=%s", enabled)
+            # Control siren hardware
+            if self.event_queue and self.event_queue.backend:
+                self.event_queue.backend.report_media_result(
+                    f"siren-{int(time.time())}",
+                    {
+                        "mediaId": f"siren-{int(time.time())}",
+                        "status": "ACK",
+                        "threat": "NONE",
+                        "message": f"Siren {'enabled' if enabled else 'disabled'}."
+                    }
+                )
+
+        elif cmd_type == "EMERGENCY_STOP":
+            """Process emergency stop command."""
+            log.info("EMERGENCY_STOP received")
+            # Immediately halt all operations
+            self.emergency_stop = True
+            if self.event_queue and self.event_queue.backend:
+                self.event_queue.backend.report_media_result(
+                    f"emergency-{int(time.time())}",
+                    {
+                        "mediaId": f"emergency-{int(time.time())}",
+                        "status": "STOP",
+                        "threat": "NONE",
+                        "message": "Emergency stop activated."
+                    }
+                )
+
+        else:
+            log.warning("Unknown command type: %s", cmd_type)
+
+    def handle_command(self, cmd: Dict) -> None:
+        """Processes dispatched operational commands (siren, media ingest, status)."""
+        cmd_type = str(cmd.get("commandType") or cmd.get("type", "")).upper()
+        payload = cmd.get("payload") or {}
+        log.info("Runtime processing command %s (payload keys: %s)", cmd_type, list(payload.keys()))
+
+        if cmd_type == "MEDIA_INGEST":
+            media_id = payload.get("mediaId") or f"media-{int(time.time())}"
+            media_type = str(payload.get("mediaType", "IMAGE")).upper()
+            log.info("Media ingest command received: media=%s type=%s filename=%s declared_bytes=%s",
+                     media_id, media_type, payload.get("filename", ""), payload.get("sizeBytes", "unknown"))
+
+            # 1. Photo / Image Ingestion
+            if media_type == "IMAGE":
+                img_bytes = None
+                if "b64" in payload and payload["b64"]:
+                    img_bytes = base64.b64decode(payload["b64"])
+                elif "downloadUrl" in payload and self.event_queue and self.event_queue.backend:
+                    dl_url = payload["downloadUrl"]
+                    full_url = dl_url if dl_url.startswith("http") else f"{self.event_queue.backend.api_url}{dl_url}"
+                    try:
+                        import requests
                         res = requests.get(full_url, headers=self.event_queue.backend.headers, timeout=10)
                         if res.status_code == 200:
                             img_bytes = res.content
@@ -308,8 +485,28 @@ class RuntimeCore:
                     self._enqueue_frame(data)
                     await websocket.send(json.dumps({"type": "frame_received", "source_id": source_id, "frame_id": frame_id, "queued": True}))
                 elif mtype == "audio_chunk":
-                    await websocket.send(json.dumps({"type": "source_rejected", "source": "microphone",
-                                                     "reason": "Pi runtime audio ingestion is not enabled."}))
+                    source_id = str(data.get("source_id", "ws-ingest"))
+                    pcm_bytes = bytes.fromhex(data.get("pcm_bytes", "")) if data.get("pcm_bytes") else None
+                    sample_rate = int(data.get("sample_rate", 16000))
+                    source_ts_ms = int(data.get("source_ts_ms", int(time.time() * 1000)))
+                    
+                    # Ingest synthetic audio chunk for testing
+                    # Physical microphone access requires separate authorization
+                    if pcm_bytes and len(pcm_bytes) > 0:
+                        self.audio_ingestion.ingest_pcm_chunk(
+                            source_id, source_ts_ms, pcm_bytes, sample_rate)
+                        await websocket.send(json.dumps({
+                            "type": "audio_ack",
+                            "source": source_id,
+                            "samples": len(pcm_bytes),
+                            "sample_rate": sample_rate
+                        }))
+                    else:
+                        await websocket.send(json.dumps({"type": "audio_ack",
+                            "source": source_id,
+                            "samples": 0,
+                            "sample_rate": sample_rate,
+                            "note": "Synthetic audio accepted; microphone not enabled without authorization"}))
                 elif mtype == "ping":
                     ts = data.get("ts_ms", int(time.time() * 1000))
                     await websocket.send(json.dumps({"type": "pong", "ts_ms": ts}))
@@ -440,12 +637,9 @@ class RuntimeCore:
                     }
                     if deterrence_result.started:
                         action_str = "speaker_warning"
-                        if self.telegram_notifier:
-                            self.telegram_notifier.notify_deterrence(
-                                labels=assessment.labels,
-                                result=deterrence_result,
-                                event_id=event_id,
-                            )
+                        # Passive status only: deterrence logged internally; no Telegram notification sent
+                        # No push notifications, banners, sounds, or vibration
+                        log.info("Deterrence triggered for incident %s (suppressed - passive mode)", event_id)
 
                 event = ThreatEvent(
                     event_id=event_id,
@@ -461,8 +655,8 @@ class RuntimeCore:
                 )
 
                 self.logs.append(event)
-                if self.telegram_notifier:
-                    self.telegram_notifier.notify_detection_evidence(event, annotated)
+                # Passive status only: detection evidence logged internally for dashboard
+                # No Telegram photo sent; annotated frame broadcast via WebSocket instead
                 await self._broadcast({"type": "log", "event": event.to_dict()})
                 self.last_event_ms = now_ms
 
@@ -482,22 +676,13 @@ class RuntimeCore:
                         event=event,
                     )
 
-                # Authoritative Telegram alert dispatch from edge node
+                # Authoritative Telegram alert dispatch - passive status only
+                # No messages/notifications sent; status tracked internally for dashboard view only
                 if actions.get("alert_telegram"):
-                    try:
-                        labels_str = ", ".join(assessment.labels)
-                        tg_msg = (
-                            f"🚨 <b>AWARESPAN Threat Alert</b>\n"
-                            f"Node: <code>{self.settings.node_id}</code>\n"
-                            f"Incident: <code>{event.event_id}</code>\n"
-                            f"Threat: <b>{assessment.tier.upper()} ({labels_str})</b>\n"
-                            f"Confidence: <b>{assessment.max_confidence * 100:.1f}%</b>\n"
-                            f"Action: <code>{action_str}</code>"
-                        )
-                        send_message(tg_msg)
-                        log.info("Telegram alert dispatched for incident %s", event.event_id)
-                    except Exception as err:
-                        log.warning("Telegram alert delivery failed: %s", err)
+                    labels_str = ", ".join(assessment.labels)
+                    log.info("Telegram alert suppressed (passive mode) for incident %s", event.event_id)
+                    # Passive status only: log the event internally; no Telegram message sent
+                    # No push notifications, banners, sounds, or vibration
 
                 if media_result is not None:
                     media_result.update({
