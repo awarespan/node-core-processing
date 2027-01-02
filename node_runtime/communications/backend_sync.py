@@ -96,13 +96,13 @@ class IncidentQueue:
         except Exception as exc:
             log.error("Failed to initialize SQLite incident queue at %s: %s", self.db_path, exc)
 
-    def enqueue(self, event: ThreatEvent, model: str = "", metadata: Optional[Dict[str, Any]] = None) -> None:
+    def enqueue(self, event: ThreatEvent, model: str = "", metadata: Optional[Dict[str, Any]] = None) -> bool:
         """Enqueue an incident for deferred delivery."""
         try:
             with self._get_connection() as conn:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO incident_queue (id, event_json, model, attempts, created_at, status, metadata_json)
+                    INSERT OR IGNORE INTO incident_queue (id, event_json, model, attempts, created_at, status, metadata_json)
                     VALUES (?, ?, ?, 0, ?, 'pending', ?)
                     """,
                     (
@@ -115,8 +115,10 @@ class IncidentQueue:
                 )
                 conn.commit()
             log.info("Incident %s enqueued to offline storage (depth=%d)", event.event_id, self.depth)
+            return True
         except Exception as exc:
             log.error("Failed to enqueue incident %s: %s", event.event_id, exc)
+            return False
 
     def dequeue_all(self, limit: int = 50) -> List[Dict[str, Any]]:
         """Fetch pending queued items ordered by creation time."""

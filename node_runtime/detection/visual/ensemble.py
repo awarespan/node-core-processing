@@ -30,16 +30,31 @@ class VisualEnsembleDetector:
         self.model_path = ";".join(detector.model_path for detector in self.detectors)
         self.model_ids = [getattr(detector, "model_id", Path(detector.model_path).stem) for detector in self.detectors]
 
-    def infer(self, frame):
+    def infer(self, frame, *, uploaded=False):
         all_detections: List[Detection] = []
+        self.last_inference_error = None
         annotated = frame.copy()
         for detector in self.detectors:
             _, detections = detector.infer(frame)
+            if detector.last_inference_error:
+                self.last_inference_error = f"{getattr(detector, 'model_id', detector.model_path)}: {detector.last_inference_error}"
+            if uploaded and "dog" in getattr(detector, "allowed_labels", ()) and not self.last_inference_error:
+                from .multi_dog import detect
+                try:
+                    boxes = detect(detector.model, [frame])[0]
+                    detections = [d for d in detections if d.label.lower() != "dog"]
+                    detections.extend(Detection("dog", b[4], tuple(map(int, b[:4]))) for b in boxes)
+                except Exception:
+                    log.exception("Additional dog detection failed, using original detections")
             all_detections.extend(detections)
 
+        dog_number = 0
         for detection in all_detections:
             x1, y1, x2, y2 = detection.bbox
             label = f"{detection.label} {detection.confidence:.2f}"
+            if detection.label.lower() == "dog":
+                dog_number += 1
+                label = f"dog #{dog_number} {detection.confidence:.2f}"
             colour = (0, 165, 255) if detection.label.lower() in {"person", "dog"} else (0, 80, 255)
             cv2.rectangle(annotated, (x1, y1), (x2, y2), colour, 2)
             cv2.putText(annotated, label, (x1, max(18, y1 - 7)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, colour, 2, cv2.LINE_AA)

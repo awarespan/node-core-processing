@@ -83,10 +83,7 @@ class EventQueueManager:
         event: Optional[ThreatEvent] = None,
     ) -> None:
         """
-        Handle a newly fired threat event:
-        1. Attempt immediate delivery via MQTT.
-        2. Fall back to REST API.
-        3. Persist in SQLite offline queue if both fail.
+        Persist before transmission so an interrupted delivery can be replayed.
         """
         if event is None:
             event = build_threat_event(
@@ -101,6 +98,10 @@ class EventQueueManager:
                 event_id=event_id,
             )
 
+        if not self.queue or not self.queue.enqueue(event, model=model, metadata={"deterrence": deterrence or {}}):
+            log.error("Incident %s could not be stored; delivery postponed", event.event_id)
+            return
+
         sent = False
         # 1. Authoritative REST API delivery to Central Backend
         if self.backend:
@@ -110,15 +111,15 @@ class EventQueueManager:
                 sent = True
 
         # 2. Real-time MQTT edge fanout
-        if self.mqtt and self.mqtt.connected:
+        if not sent and self.mqtt and self.mqtt.connected:
             mqtt_ok = self.mqtt.publish_incident(event, model=model, deterrence=deterrence)
             if mqtt_ok:
                 log.info("Incident %s dispatched via MQTT", event.event_id)
                 sent = True
 
-        # 3. Durable offline SQLite queue if both fail
-        if not sent and self.queue:
-            self.queue.enqueue(event, model=model, metadata={"deterrence": deterrence or {}})
+        if sent:
+            self.queue.mark_success(event.event_id)
+        else:
             log.warning("Incident %s stored in offline SQLite queue", event.event_id)
 
     def _worker_loop(self) -> None:

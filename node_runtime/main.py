@@ -17,6 +17,7 @@ import signal
 import ssl
 import sys
 import time
+import uuid
 from pathlib import Path
 from collections import deque
 from dataclasses import asdict
@@ -389,7 +390,15 @@ class RuntimeCore:
                     continue
 
             # Run inference
-            annotated, detections = self.detector.infer(frame)
+            from node_runtime.detection.visual.ensemble import VisualEnsembleDetector
+            if packet.get("media_id") and isinstance(self.detector, VisualEnsembleDetector):
+                annotated, detections = self.detector.infer(frame, uploaded=True)
+            else:
+                annotated, detections = self.detector.infer(frame)
+            dog_count = sum(d.label.lower() == "dog" for d in detections)
+            if getattr(self.detector, "last_inference_error", None):
+                log.error("Frame inference failed: %s", self.detector.last_inference_error)
+                continue
             assessment: ThreatAssessment = self.assessor.evaluate(detections)
 
             now_ms = int(time.time() * 1000)
@@ -414,12 +423,15 @@ class RuntimeCore:
                     ),
                 }
 
+            if media_result and dog_count:
+                media_result["message"] = f"Dogs detected: {dog_count}. " + media_result["message"]
+
             if assessment.tier != "none" and self._cooldown_passed(now_ms):
                 actions = self.response_selector.select_response(assessment)
 
                 # The Pi is the sole owner of its attached audio output.
                 action_str = "alert"
-                event_id = f"evt-{now_ms}"
+                event_id = f"evt-{now_ms}-{uuid.uuid4().hex[:12]}"
                 deterrence_metadata = {"attempted": False, "started": False, "reason": "not_requested"}
                 if actions.get("siren"):
                     deterrence_result = self.deterrence.trigger(assessment.labels, threat_level=assessment.threat_level)
@@ -534,7 +546,7 @@ class RuntimeCore:
                     )
 
                 frame_msg = self._build_frame_message(
-                    annotated, latency_ms, frame_id, source_id=source_id, ts_ms=source_ts_ms
+                    annotated, latency_ms, frame_id, source_id=source_id, ts_ms=source_ts_ms, detections=detections
                 )
                 self.latest_frame_message = frame_msg
                 await self._broadcast_raw(frame_msg)
@@ -560,7 +572,7 @@ class RuntimeCore:
             self.fps_window_start = time.time()
 
     def _build_frame_message(
-        self, frame, latency_ms: int, frame_id: int, source_id: str = "builtin", ts_ms: int = 0
+        self, frame, latency_ms: int, frame_id: int, source_id: str = "builtin", ts_ms: int = 0, detections=()
     ) -> str:
         ok, buffer = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
         if not ok:
@@ -572,6 +584,8 @@ class RuntimeCore:
             "ts_ms": ts_ms,
             "source_id": source_id,
             "annotated_b64": b64,
+            "detections": [d.to_dict() for d in detections],
+            "dog_count": sum(d.label.lower() == "dog" for d in detections),
             "latency_ms": latency_ms,
             "fps": self.current_fps,
         }

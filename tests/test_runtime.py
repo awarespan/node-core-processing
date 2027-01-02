@@ -10,25 +10,28 @@ from node_runtime.processing.response_selector import ResponseSelector
 from node_runtime.communications.backend_sync import IncidentQueue
 
 
-def test_threat_assessor_tier2_priority():
+def test_person_weapon_association_and_ordinary_presence():
     assessor = ThreatAssessor(
         tier1_labels={"person", "dog"},
         tier2_labels={"knife", "gun"},
         min_confidence=0.4,
     )
-    # Both dog (Tier 1) and knife (Tier 2) detected
     detections = [
         Detection(label="dog", confidence=0.85, bbox=(10, 10, 50, 50)),
-        Detection(label="knife", confidence=0.75, bbox=(100, 100, 150, 150)),
+        Detection(label="person", confidence=0.85, bbox=(100, 100, 250, 300)),
+        Detection(label="knife", confidence=0.75, bbox=(140, 170, 150, 190)),
     ]
     assessment = assessor.evaluate(detections)
     assert assessment.tier == "tier2"
     assert "knife" in assessment.labels
     assert assessment.is_weapon is True
     assert assessment.threat_level == "CRITICAL"
+    assert assessment.reason == "person_weapon_spatial_association"
+    assert assessor.evaluate(detections[:2]).tier == "none"
+    assert assessor.evaluate([detections[1], Detection("knife", 0.75, (400, 400, 420, 440))]).tier == "none"
 
 
-def test_threat_assessor_tier1():
+def test_dog_presence_does_not_create_threat():
     assessor = ThreatAssessor(
         tier1_labels={"person", "dog"},
         tier2_labels={"knife", "gun"},
@@ -38,7 +41,7 @@ def test_threat_assessor_tier1():
         Detection(label="dog", confidence=0.75, bbox=(10, 10, 50, 50)),
     ]
     assessment = assessor.evaluate(detections)
-    assert assessment.tier == "tier1"
+    assert assessment.tier == "none"
     assert "dog" in assessment.labels
     assert assessment.is_weapon is False
 
@@ -55,8 +58,7 @@ def test_threat_assessor_low_confidence():
 def test_response_selector():
     selector = ResponseSelector(siren_enabled=True)
     assessor = ThreatAssessor()
-    # Tier 2 triggers alert + siren
-    assessment = assessor.evaluate([Detection(label="gun", confidence=0.8, bbox=(0, 0, 10, 10))])
+    assessment = assessor.evaluate([Detection("person", 0.8, (0, 0, 100, 200)), Detection("gun", 0.8, (30, 30, 40, 50))])
     actions = selector.select_response(assessment)
     assert actions["alert_backend"] is True
     assert actions["alert_telegram"] is True
@@ -98,6 +100,33 @@ def test_sqlite_incident_queue():
 
         q.mark_success("evt-test-1")
         assert q.depth == 0
+
+
+def test_incident_is_durable_before_delivery_and_replayable():
+    from node_runtime.communications.event_queue import EventQueueManager
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        path = str(Path(tmp_dir) / "queue.db")
+        manager = EventQueueManager()
+        manager.queue = IncidentQueue(db_path=path)
+
+        class FailingBackend:
+            def send_incident(self, event, **kwargs):
+                assert IncidentQueue(db_path=path).depth == 1
+                return False
+
+        manager.backend = FailingBackend()
+        manager.enqueue_event("tier2", ["person", "knife"], .8, event_id="stable-id")
+        assert IncidentQueue(db_path=path).depth == 1
+
+        class SucceedingBackend:
+            def send_incident(self, event, **kwargs):
+                assert IncidentQueue(db_path=path).depth == 1
+                return True
+
+        manager.backend = SucceedingBackend()
+        manager._replay_offline_queue()
+        assert IncidentQueue(db_path=path).depth == 0
 
 
 def test_backend_sync_headers_and_endpoints(monkeypatch):

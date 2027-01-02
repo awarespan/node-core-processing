@@ -45,6 +45,7 @@ class VisualDetector:
         self.model_path = self._resolve_model_path(model_path or settings.default_model)
 
         self.model = None
+        self.last_inference_error: Optional[str] = None
         self.enabled = YOLO is not None
 
         if not self.enabled:
@@ -90,7 +91,9 @@ class VisualDetector:
         Run inference on an OpenCV BGR frame.
         Returns (annotated_frame, list_of_detections).
         """
+        self.last_inference_error = None
         if not self.enabled or self.model is None:
+            self.last_inference_error = "model_unavailable"
             annotated = frame.copy()
             cv2.putText(
                 annotated,
@@ -143,5 +146,6 @@ class VisualDetector:
             return annotated, detections
 
         except Exception as exc:
+            self.last_inference_error = str(exc)
             log.error("Inference exception: %s", exc)
             return frame.copy(), []
